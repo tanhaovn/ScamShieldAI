@@ -47,4 +47,18 @@ jobs:
           python -m pip install torch==2.4.1 torchvision==0.19.1 --index-url https://download.pytorch.org/whl/cpu
           python -m pip install -r requirements-dev.txt
       - name: Run isolated backend tests
-        run: python -m pytest -q
+        run: python -m pytest -q --junitxml=.codex-work/pytest.xml
+      - name: Report backend test failures
+        if: always()
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          report = Path('.codex-work/pytest.xml')
+          if report.exists():
+              for case in ET.parse(report).iter('testcase'):
+                  for issue in list(case.findall('failure')) + list(case.findall('error')):
+                      message = f"{case.get('classname', '')}.{case.get('name', '')}: {issue.text or issue.get('message', '')}"
+                      message = message[:6000].replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+                      print(f'::error title=Backend test failure::{message}')
+          PY
