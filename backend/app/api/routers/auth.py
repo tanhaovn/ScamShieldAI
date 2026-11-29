@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 
 from backend.app.api.dependencies import get_current_user
 from backend.app.core.config import GOOGLE_CLIENT_ID
@@ -48,7 +49,11 @@ def register_user(payload: RegisterRequest, db: Session = Depends(get_db)):
         is_active=True,
     )
     db.add(user)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Email đã được sử dụng") from exc
     db.refresh(user)
     return auth_response(user)
 

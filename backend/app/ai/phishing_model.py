@@ -5,11 +5,12 @@ from threading import Lock
 
 from PIL import Image, ImageStat
 
-MODEL_PATH = Path("models/phishing_resnet18.pt")
+MODEL_PATH = Path(__file__).resolve().parents[3] / "models" / "phishing_resnet18.pt"
 
 _classifier = None
 _classifier_load_error = ""
 _inference_lock = Lock()
+_load_lock = Lock()
 
 
 @dataclass
@@ -26,6 +27,11 @@ class PhishingImageResult:
 
 
 def _load_classifier():
+    with _load_lock:
+        return _load_classifier_once()
+
+
+def _load_classifier_once():
     global _classifier, _classifier_load_error
     if _classifier is not None:
         return _classifier

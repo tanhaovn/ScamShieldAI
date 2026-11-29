@@ -1,0 +1,240 @@
+/* Administration uses the same palette and spacing as the public checker. */
+.admin-shell.route-admin-dataset .admin-dataset-page .dataset-summary { display: flex; flex-wrap: wrap; gap: 28px; padding: 18px 22px; margin: 0 0 24px; background: var(--ui-soft, #f3f7f4); border: 0; border-radius: 6px; }
+.admin-shell.route-admin-dataset .admin-dataset-page .dataset-summary > div { display: flex; align-items: baseline; flex-direction: row-reverse; justify-content: flex-end; gap: 9px; padding: 0; border: 0; }
+.admin-shell.route-admin-dataset .admin-dataset-page .dataset-summary span { font-size: 13px; color: var(--ui-muted, #5e7466); }
+.admin-shell.route-admin-dataset .admin-dataset-page .dataset-summary strong { font-size: 22px; color: var(--ui-ink, #244c38); }
+.admin-shell.route-admin-dataset .admin-dataset-page .dataset-add-disclosure { position: static; margin: 0; }
+.admin-shell.route-admin-dataset .admin-dataset-page .dataset-add-disclosure > summary { position: absolute; top: 30px; right: 28px; min-height: 40px; padding: 10px 17px; font-size: 14px; box-sizing: border-box; }
+.admin-shell.route-admin-dataset .admin-dataset-page .dataset-table { min-width: 0; table-layout: fixed; }
+.admin-shell.route-admin-dataset .admin-dataset-page .dataset-table th { font-size: 12px; color: var(--ui-muted, #597061); }
+.admin-shell.route-admin-dataset .admin-dataset-page .dataset-table td { font-size: 13px; color: var(--ui-ink, #3f594a); height: 66px; padding: 12px 16px; }
+.admin-shell.route-admin-dataset .admin-dataset-page .dataset-table td:first-child { min-width: 0; max-width: none; }
+.admin-shell.route-admin-dataset .admin-dataset-page .dataset-toolbar > input { font-size: 14px; height: 42px; }
+.admin-shell.route-admin-dataset .admin-dataset-page .dataset-filters button { font-size: 14px; }
+@media(max-width:600px) {
+  .admin-shell.route-admin-dataset .admin-dataset-page .dataset-add-disclosure > summary { position: static; margin-bottom: 18px; }
+  .admin-shell.route-admin-dataset .admin-dataset-page .dataset-summary { padding: 14px; gap: 12px; }
+  .admin-shell.route-admin-dataset .admin-dataset-page .dataset-summary span { font-size: 11px; }
+}
+.admin-shell.route-admin-dataset .app-content { width: 100%; max-width: 1360px; margin-inline: auto; }
+.admin-shell.route-admin-dataset .admin-grid { width: 100%; max-width: none; }
+.admin-shell.route-admin-dataset .admin-dataset-page { position: relative; padding: 28px; font-family: "Segoe UI", Arial, sans-serif; }
+.admin-shell .admin-dataset-page .admin-section-intro { padding-bottom: 0; padding-right: 150px; margin-bottom: 22px; border: 0; }
+.admin-shell .admin-dataset-page .admin-section-intro h3 { font-size: 24px; color: var(--ui-ink, #183b36); }
+.admin-shell .admin-dataset-page .admin-section-intro p { font-size: 14px; color: var(--ui-muted, #6b7c73); }
+.admin-shell.route-admin-dataset .dataset-add-disclosure { margin: 0; }
+.admin-shell.route-admin-dataset .dataset-add-disclosure > summary { position: absolute; top: 30px; right: 28px; min-height: 40px; padding: 10px 17px; font-size: 14px; box-sizing: border-box; }
+.admin-shell.route-admin-dataset .dataset-summary { display: flex; gap: 28px; padding: 18px 22px; margin: 0 0 24px; background: var(--ui-soft, #f3f7f4); border: 0; border-radius: 6px; }
+.admin-shell.route-admin-dataset .dataset-summary > div { display: flex; align-items: baseline; flex-direction: row-reverse; justify-content: flex-end; gap: 9px; padding: 0; border: 0; }
+.admin-shell.route-admin-dataset .dataset-summary span { font-size: 13px; color: var(--ui-muted, #5e7466); }
+.admin-shell.route-admin-dataset .dataset-summary strong { font-size: 22px; color: var(--ui-ink, #244c38); }
+.admin-shell.route-admin-dataset .dataset-toolbar { margin-bottom: 18px; gap: 16px; }
+.admin-shell.route-admin-dataset .dataset-filters { gap: 18px; border-bottom: 1px solid var(--ui-line, #e5ebe6); }
+.admin-shell.route-admin-dataset .dataset-filters button { min-height: 42px; padding: 10px 0; font-size: 14px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--ui-muted, #64766b); }
+.admin-shell.route-admin-dataset .dataset-filters button[aria-pressed=true] { background: transparent; color: var(--ui-muted, #187c4b); border-bottom: 2px solid #1baa69; }
+.admin-shell.route-admin-dataset .dataset-toolbar > input { height: 42px; font-size: 14px; width: 300px; background: var(--ui-surface, #fff); }
+.admin-shell.route-admin-dataset .dataset-table { min-width: 0; table-layout: fixed; }
+.admin-shell.route-admin-dataset .dataset-table th { padding: 14px 16px; color: var(--ui-muted, #597061); background: var(--ui-soft, #f4f7f5); font-size: 12px; }
+.admin-shell.route-admin-dataset .dataset-table th:first-child { width: 34%; }
+.admin-shell.route-admin-dataset .dataset-table td { height: 66px; box-sizing: border-box; padding: 12px 16px; color: var(--ui-ink, #3f594a); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.admin-shell.route-admin-dataset .dataset-table td:first-child { min-width: 0; max-width: none; }
+.admin-shell .dataset-file { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.admin-shell .dataset-file > div { min-width: 0; }
+.admin-shell .dataset-file strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ui-ink, #284d3b); font-size: 13px; font-weight: 600; }
+.admin-shell .dataset-file-icon { display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 40px; background: var(--ui-soft, #edf3ef); border: 1px solid var(--ui-line, #dce6df); border-radius: 5px; }
+.admin-shell .dataset-file-icon svg { width: 19px; fill: none; stroke: var(--ui-muted, #749782); stroke-width: 1.5; stroke-linejoin: round; }
+.admin-shell.route-admin-dataset .dataset-source { font-size: 11px; margin-top: 3px; color: var(--ui-muted, #809185); }
+.admin-shell.route-admin-dataset .dataset-status { font-size: 11px; padding: 4px 8px; white-space: normal; }
+.admin-shell.route-admin-dataset .dataset-pagination { padding-top: 18px; font-size: 12px; color: var(--ui-muted, #728579); }
+.admin-shell.route-admin-dataset .app-footer { padding: 20px 0; border-top: 1px solid var(--ui-line, #dce6df); background: transparent; color: var(--ui-muted, #718378); }
+.admin-shell.route-admin-dataset .app-footer-grid { display: none; }
+@media(max-width:1100px) {
+  .admin-shell.route-admin-dataset .dataset-table th:nth-child(n+4),.admin-shell.route-admin-dataset .dataset-table td:nth-child(n+4) { display: none; }
+  .admin-shell.route-admin-dataset .dataset-table th:first-child { width: 45%; }
+  .admin-shell.route-admin-dataset .dataset-summary { gap: 16px; flex-wrap: wrap; }
+}
+@media(max-width:600px) {
+  .admin-shell.route-admin-dataset .admin-dataset-page { padding: 20px 16px; }
+  .admin-shell .admin-dataset-page .admin-section-intro { padding-right: 0; }
+  .admin-shell.route-admin-dataset .dataset-add-disclosure > summary { position: static; margin-bottom: 18px; width: fit-content; }
+  .admin-shell.route-admin-dataset .dataset-summary { padding: 14px; gap: 10px 20px; }
+  .admin-shell.route-admin-dataset .dataset-summary span { font-size: 11px; }
+  .admin-shell.route-admin-dataset .dataset-filters { gap: 13px; }
+  .admin-shell.route-admin-dataset .dataset-filters button { font-size: 12px; }
+  .admin-shell.route-admin-dataset .dataset-table th,.admin-shell.route-admin-dataset .dataset-table td { padding: 12px 9px; }
+  .admin-shell .dataset-file-icon { display: none; }
+}
+.admin-shell .admin-dataset-page .dataset-summary { display: grid; grid-template-columns: repeat(3,1fr); margin: 22px 0; border: 1px solid var(--ui-line, #e0e8e2); border-radius: 3px; }
+.admin-shell .admin-dataset-page .dataset-summary > div { display: grid; gap: 8px; padding: 20px; border-right: 1px solid var(--ui-line, #e0e8e2); }
+.admin-shell .admin-dataset-page .dataset-summary > div:last-child { border: 0; }
+.admin-shell .admin-dataset-page .dataset-summary span { color: var(--ui-muted, #7c9284); font-size: 12px; }
+.admin-shell .admin-dataset-page .dataset-summary strong { color: var(--ui-ink, #264e3b); font-size: 28px; font-weight: 600; }
+.admin-shell .admin-dataset-page .dataset-add-disclosure { margin: 0 0 24px; }
+.admin-shell .admin-dataset-page .dataset-add-disclosure > summary { display: flex; gap: 9px; align-items: center; width: fit-content; padding: 10px 16px; color: #fff; background: #1baa69; border-radius: 3px; cursor: pointer; list-style: none; font-size: 12px; }
+.admin-shell .admin-dataset-page .dataset-add-disclosure > summary::-webkit-details-marker { display: none; }
+.admin-shell .admin-dataset-page .dataset-add-disclosure[open] > summary span { transform: rotate(45deg); }
+.admin-shell .admin-dataset-page .dataset-toolbar { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; }
+.admin-shell .admin-dataset-page .dataset-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.admin-shell .admin-dataset-page .dataset-filters button { padding: 8px 11px; color: var(--ui-muted, #7a8e80); border: 1px solid transparent; background: transparent; border-radius: 3px; font-size: 12px; }
+.admin-shell .admin-dataset-page .dataset-filters button[aria-pressed=true] { color: var(--ui-muted, #266847); border-color: var(--ui-line, #d7e4da); background: var(--ui-soft, #f1f7f3); }
+.admin-shell .admin-dataset-page .dataset-toolbar > input { min-height: 38px; width: 280px; max-width: 100%; padding: 9px 12px; border: 1px solid var(--ui-line, #d7e2da); border-radius: 3px; color: var(--ui-ink, #315740); background: var(--ui-surface, #fafcfb); font-size: 12px; box-sizing: border-box; }
+.admin-shell .admin-dataset-page .dataset-table-scroll { overflow-x: auto; border: 1px solid var(--ui-line, #e0e8e2); border-radius: 3px; }
+.admin-shell .admin-dataset-page .dataset-table { width: 100%; min-width: 720px; border-collapse: collapse; text-align: left; }
+.admin-shell .admin-dataset-page .dataset-table th { padding: 13px 16px; color: var(--ui-muted, #7a9081); background: var(--ui-soft, #f6f9f7); border-bottom: 1px solid var(--ui-line, #e0e8e2); font-size: 11px; font-weight: 600; white-space: nowrap; }
+.admin-shell .admin-dataset-page .dataset-table td { padding: 16px; color: var(--ui-muted, #607a69); font-size: 12px; border-bottom: 1px solid var(--ui-line, #edf1ee); vertical-align: middle; }
+.admin-shell .admin-dataset-page .dataset-table tbody tr:last-child td { border-bottom: 0; }
+.admin-shell .admin-dataset-page .dataset-table tbody tr:hover { background: var(--ui-surface, #fbfdfb); }
+.admin-shell .admin-dataset-page .dataset-table td:first-child { min-width: 170px; max-width: 280px; }
+.admin-shell .admin-dataset-page .dataset-table td > strong { color: var(--ui-ink, #315a42); font-size: 13px; font-weight: 600; }
+.admin-shell .admin-dataset-page .dataset-source { display: block; max-width: 240px; margin-top: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ui-muted, #8b9c90); font-size: 11px; }
+.admin-shell .admin-dataset-page .dataset-status { display: inline-block; padding: 4px 7px; border-radius: 3px; font-size: 10px; white-space: nowrap; }
+.admin-shell .admin-dataset-page .dataset-status.verified { color: var(--ui-muted, #3d8157); background: var(--ui-soft, #edf5ef); }
+.admin-shell .admin-dataset-page .dataset-status.pending { color: var(--ui-muted, #90743a); background: var(--ui-soft, #faf5e9); }
+.admin-shell .admin-dataset-page .dataset-empty { padding: 42px 20px; text-align: center; color: var(--ui-muted, #8a9c8e); }
+.admin-shell .admin-dataset-page .dataset-pagination { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 12px; padding-top: 16px; color: var(--ui-muted, #8a9b8f); font-size: 11px; }
+.admin-shell .admin-dataset-page .dataset-pagination > div { display: flex; align-items: center; gap: 12px; }
+.admin-shell .admin-dataset-page .dataset-pagination button { min-height: 32px; padding: 6px 12px; border: 1px solid var(--ui-line, #dce6de); color: var(--ui-muted, #637f6c); background: var(--ui-surface, #fff); border-radius: 3px; }
+.admin-shell .admin-dataset-page summary:focus-visible { outline: 3px solid #67cba1; outline-offset: 3px; }
+@media(max-width:600px) {
+  .admin-shell .admin-dataset-page .dataset-summary > div { padding: 14px 11px; }
+  .admin-shell .admin-dataset-page .dataset-summary span { font-size: 10px; }
+  .admin-shell .admin-dataset-page .dataset-summary strong { font-size: 24px; }
+  .admin-shell .admin-dataset-page .dataset-toolbar > input { width: 100%; }
+}
+.admin-shell {
+  --console-bg: #f5f8f6; --console-surface: #fff; --console-surface-muted: #f8faf9;
+  --console-ink: #183d40; --console-muted: #75867d; --console-line: #dfe7e1;
+  --text: #183d40; --text-soft: #526b61; --muted: #75867d; --border: #dfe7e1;
+  --console-green: #1baa69; --console-green-dark: #17794c;
+  background: var(--ui-soft, #f5f8f6); color: var(--ui-ink, #183d40);
+}
+.admin-shell .admin-grid { width: min(100%,1200px); margin-inline: auto; isolation: auto; grid-template-columns: minmax(0,1fr); }
+.admin-shell.route-admin-dataset .app-content { max-width: none; width: 100%; }
+.admin-shell.route-admin-dataset .app-footer .footer-main { display: none; }
+.admin-shell.route-admin-dataset .app-footer .footer-legal { color: var(--ui-muted, #718378); border: 0; padding: 0; }
+.admin-shell .admin-grid::before,
+.admin-shell .admin-grid > .panel::before,
+.admin-shell .admin-grid > .panel::after,
+.admin-shell .admin-grid > .panel > h3::after,
+.admin-shell .admin-form button::after,
+.admin-shell .admin-grid .list > li::after { display: none; }
+.admin-shell .admin-grid * { animation: none; }
+.admin-shell .app-sidebar { background: #10373e; border: 0; box-shadow: none; }
+.admin-shell .sidebar-logo { border-radius: 3px; background: #1baa69; box-shadow: none; }
+.admin-shell .sidebar-nav-item { border-radius: 3px; font-size: 13px; }
+.admin-shell .sidebar-nav-item.active { background: #24564f; color: #b1e1c4; box-shadow: inset 3px 0 #38c383; }
+.admin-shell .sidebar-new-scan { background: #1baa69; border-radius: 3px; box-shadow: none; }
+.admin-shell .workspace-topbar { padding: 24px 26px; background: #10373e; color: #fff; border: 0; border-radius: 4px; }
+.admin-shell .workspace-topbar h1 { color: #fff; font-size: clamp(25px,3vw,34px); letter-spacing: -.025em; }
+.admin-shell .workspace-topbar p { color: #b8cfce; font-size: 13px; }
+.admin-shell .workspace-kicker { color: #81c9aa; font-size: 10px; letter-spacing: .1em; }
+.admin-shell .workspace-status { color: #b8cfce; background: #21474b; border: 1px solid #385b5d; border-radius: 3px; box-shadow: none; }
+.admin-shell .workspace-status strong { color: #c9e3d6; }
+.admin-shell .workspace-status small { color: #83a99b; }
+.admin-shell .preferences-control { color: #b8cfce; }
+.admin-shell .admin-grid > .panel { padding: 28px; background: var(--ui-surface, #fff); border: 1px solid var(--ui-line, #dfe7e1); border-radius: 4px; box-shadow: none; overflow: visible; }
+.admin-shell .admin-grid :is(h3,h4) { color: var(--ui-ink, #1c4140); letter-spacing: -.015em; }
+.admin-shell .admin-grid h3 { margin: 0 0 8px; padding-left: 0; font-size: 22px; font-weight: 650; }
+.admin-shell .admin-grid h4 { font-size: 15px; font-weight: 600; }
+.admin-shell .admin-grid p { color: var(--ui-muted, #718579); font-size: 13px; line-height: 1.7; }
+.admin-shell .admin-section-intro { margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid var(--ui-line, #e5ebe7); }
+.admin-shell .admin-section-intro p { margin: 0; }
+.admin-shell .admin-evaluation-heading { align-items: flex-start; gap: 20px; padding-bottom: 22px; margin-bottom: 22px; border-bottom: 1px solid var(--ui-line, #e5ebe7); }
+.admin-shell .admin-grid .eyebrow { color: var(--ui-muted, #83978a); font-size: 10px; letter-spacing: .08em; }
+.admin-shell .admin-grid .admin-evaluation-heading p { max-width: 650px; margin-bottom: 0; }
+.admin-shell .admin-grid button { box-shadow: none; border-radius: 3px; font-size: 12px; transition: background .15s ease; }
+.admin-shell .admin-grid button:hover { transform: none; box-shadow: none; }
+.admin-shell .admin-grid button:disabled { opacity: .5; }
+.admin-shell .admin-grid :is(button,input,select,textarea):focus-visible { outline: 3px solid #67cba1; outline-offset: 3px; }
+.admin-shell :is(.admin-refresh-button,.evaluation-run-button) { min-height: 38px; padding: 9px 14px; border-radius: 3px; box-shadow: none; white-space: nowrap; }
+.admin-shell .evaluation-run-button { background: #1baa69; color: #fff; border: 0; }
+.admin-shell .admin-refresh-button { color: var(--ui-muted, #517462); background: var(--ui-soft, #f8faf9); border: 1px solid var(--ui-line, #dce6de); }
+.admin-shell .admin-heading-actions { gap: 10px; flex-wrap: wrap; }
+.admin-shell .admin-evaluation-badge { color: var(--ui-muted, #698874); background: var(--ui-soft, #f2f6f3); border: 0; border-radius: 3px; font-size: 11px; box-shadow: none; }
+.admin-shell .admin-evaluation-badge i { background: #85ad94; box-shadow: none; }
+.admin-shell .admin-form { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 22px 0; padding: 20px; background: var(--ui-soft, #f7faf8); border: 1px solid var(--ui-line, #e1e9e3); border-radius: 3px; }
+.admin-shell .admin-form :is(input:not([type=checkbox]),select) { flex: 1 1 180px; width: auto; min-width: 0; min-height: 42px; padding: 10px 12px; color: var(--ui-ink, #31523f); background: var(--ui-surface, #fff); border: 1px solid var(--ui-line, #d2dfd5); border-radius: 3px; font-size: 13px; transform: none; box-shadow: none; }
+.admin-shell .admin-form input:focus,.admin-shell .admin-form select:focus { transform: none; box-shadow: none; }
+.admin-shell .admin-form input::placeholder { color: var(--ui-muted, #8a9b8f); }
+.admin-shell .admin-form .check-row { display: inline-flex; align-items: center; gap: 7px; padding: 0; color: var(--ui-muted, #637e6a); font-size: 12px; }
+.admin-shell .admin-form input[type=checkbox] { width: 16px; height: 16px; accent-color: #1baa69; }
+.admin-shell .admin-form button { min-height: 42px; padding: 10px 17px; background: #1baa69; color: #fff; border: 0; }
+.admin-shell .admin-form-caption { flex-basis: 100%; color: var(--ui-muted, #7a9080); font-size: 12px; }
+.admin-shell .admin-metric-field { display: grid; gap: 8px; flex: 1 1 150px; min-width: 0; }
+.admin-shell .admin-metric-field > span { color: var(--ui-muted, #718579); font-size: 11px; }
+.admin-shell .admin-form .admin-metric-field input { width: 100%; box-sizing: border-box; }
+.admin-shell .admin-grid .list { padding: 0; margin: 20px 0 0; gap: 0; list-style: none; }
+.admin-shell .admin-grid .list > li { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(100px,.7fr); align-items: center; gap: 18px; padding: 17px 0; background: transparent; border: 0; border-bottom: 1px solid var(--ui-line, #e7ede8); border-radius: 0; transform: none; }
+.admin-shell .admin-grid .list > li:hover { transform: none; background: var(--ui-surface, #fafcfb); }
+.admin-shell .admin-grid .list > li strong { font-size: 12px; color: var(--ui-muted, #567862); font-weight: 500; }
+.admin-shell .admin-grid .list > li span { color: var(--ui-ink, #365843); font-size: 13px; overflow-wrap: anywhere; }
+.admin-shell .admin-grid .list > li small { color: var(--ui-muted, #8a9a8d); font-size: 11px; }
+.admin-shell .admin-grid .list > li:last-child { border-bottom: 0; }
+.admin-shell :is(.evaluation-kpi-grid,.admin-metric-grid) { gap: 0; border: 1px solid var(--ui-line, #dfe7e1); border-radius: 3px; overflow: hidden; }
+.admin-shell :is(.evaluation-kpi-grid,.admin-metric-grid) > article { background: var(--ui-surface, #fff); padding: 22px; border: 0; border-right: 1px solid var(--ui-line, #e5ebe7); border-radius: 0; box-shadow: none; }
+.admin-shell :is(.evaluation-kpi-grid,.admin-metric-grid) > article:last-child { border-right: 0; }
+.admin-shell :is(.evaluation-kpi-grid,.admin-metric-grid) strong { color: var(--ui-ink, #183d40); font-size: 30px; }
+.admin-shell :is(.evaluation-kpi-grid,.admin-metric-grid) small { color: var(--ui-muted, #86988a); font-size: 11px; }
+.admin-shell :is(.evaluation-kpi-grid,.admin-metric-grid) article > span { color: var(--ui-muted, #66816e); font-size: 12px; }
+.admin-shell .admin-metric-grid article > div { height: 3px; background: var(--ui-soft, #eef3ef); }
+.admin-shell .admin-metric-grid article > div i { background: #719e80; }
+.admin-shell .evaluation-runtime-line { color: var(--ui-muted, #708877); background: var(--ui-soft, #f7faf8); border: 0; border-radius: 3px; padding: 12px; font-size: 11px; flex-wrap: wrap; }
+.admin-shell .evaluation-detail-grid { gap: 22px; }
+.admin-shell :is(.confusion-matrix-wrap,.evaluation-failures,.evaluation-run-results) { border-radius: 3px; box-shadow: none; background: transparent; }
+.admin-shell .confusion-matrix { width: 100%; font-size: 12px; border-collapse: collapse; }
+.admin-shell .confusion-matrix :is(th,td) { padding: 12px; border: 1px solid var(--ui-line, #e1e9e3); color: var(--ui-muted, #5c7765); }
+.admin-shell .confusion-matrix th { background: var(--ui-soft, #f6f9f7); font-weight: 500; }
+.admin-shell .confusion-matrix td.correct { background: var(--ui-soft, #edf5ef); color: var(--ui-muted, #368654); }
+.admin-shell .confusion-matrix td.incorrect { background: var(--ui-soft, #fff1ed); color: #b9614b; }
+.admin-shell :is(.evaluation-empty-state,.evaluation-all-pass,.admin-quality-summary) { background: var(--ui-soft, #f7faf8); border: 1px solid var(--ui-line, #e2eae4); border-radius: 3px; box-shadow: none; padding: 20px; }
+.admin-shell .evaluation-empty-state > span,.admin-shell .evaluation-all-pass > b { background: var(--ui-soft, #eef4ef); color: var(--ui-muted, #739780); border-radius: 3px; box-shadow: none; }
+.admin-shell .admin-quality-ring { box-shadow: none; }
+.admin-shell .evaluation-failures article { background: var(--ui-soft, #fff8f5); border: 1px solid var(--ui-line, #efded5); border-radius: 3px; box-shadow: none; }
+.admin-shell .keyword-rule-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 26px; }
+.admin-shell .keyword-rule-grid article { padding: 17px 0; background: transparent; border: 0; border-bottom: 1px solid var(--ui-line, #e5ebe7); border-radius: 0; box-shadow: none; }
+.admin-shell .keyword-rule-grid article > span { color: var(--ui-muted, #8a9b8f); font-size: 10px; background: transparent; }
+.admin-shell .keyword-rule-grid article strong { color: var(--ui-muted, #385e46); font-size: 14px; }
+.admin-shell .keyword-rule-grid article b { color: var(--ui-muted, #739c80); background: var(--ui-soft, #f2f6f3); border-radius: 3px; font-size: 12px; }
+.admin-shell .admin-feedback-list { gap: 0; }
+.admin-shell .admin-feedback-list article { padding: 20px 0; background: transparent; border: 0; border-bottom: 1px solid var(--ui-line, #e5ebe7); border-radius: 0; box-shadow: none; }
+.admin-shell .admin-feedback-list article header span { color: var(--ui-muted, #4a7458); background: var(--ui-soft, #f1f6f2); border-radius: 3px; font-size: 11px; }
+.admin-shell .admin-feedback-list article header time { color: var(--ui-muted, #8a9b8f); font-size: 11px; }
+.admin-shell .admin-feedback-list article > div strong { color: var(--ui-ink, #365843); font-size: 14px; }
+.admin-shell .admin-feedback-list article > div b { color: var(--ui-muted, #8a9b8f); font-size: 11px; background: transparent; }
+.admin-shell .admin-feedback-list article footer span { color: var(--ui-muted, #83998a); background: var(--ui-soft, #f7faf8); border: 0; border-radius: 3px; font-size: 10px; }
+.admin-shell .admin-device-kpis { gap: 14px; }
+.admin-shell .admin-device-kpis > span { color: var(--ui-muted, #82998a); background: var(--ui-soft, #f5f9f6); border: 1px solid var(--ui-line, #e0e8e2); border-radius: 3px; padding: 8px 13px; font-size: 10px; }
+.admin-shell .admin-device-kpis strong { color: var(--ui-ink, #355e45); font-size: 20px; }
+.admin-shell .admin-device-layout { gap: 20px; }
+.admin-shell .admin-device-list { border: 1px solid var(--ui-line, #dfe7e1); border-radius: 3px; background: var(--ui-surface, #fff); }
+.admin-shell .admin-device-list > button { border: 0; border-bottom: 1px solid var(--ui-line, #e7ede8); border-radius: 0; background: var(--ui-surface, #fff); padding: 15px; }
+.admin-shell .admin-device-list > button.active { background: var(--ui-soft, #f0f7f2); box-shadow: inset 3px 0 #1baa69; }
+.admin-shell .admin-device-list strong { color: var(--ui-ink, #365843); font-size: 13px; }
+.admin-shell .admin-device-list small { color: var(--ui-muted, #8a9b8f); font-size: 11px; }
+.admin-shell .admin-device-list b { color: var(--ui-muted, #6c8b76); background: var(--ui-soft, #f2f6f3); border-radius: 3px; font-size: 10px; }
+.admin-shell .admin-device-map { border: 1px solid var(--ui-line, #dfe7e1); border-radius: 3px; overflow: hidden; box-shadow: none; }
+.admin-shell .admin-map-caption { background: var(--ui-surface, #fff); color: var(--ui-muted, #54735f); border: 0; padding: 16px; }
+.admin-shell .admin-map-caption span { color: var(--ui-muted, #8a9b8f); font-size: 11px; }
+.admin-shell .admin-map-caption a { color: var(--ui-muted, #268153); font-size: 12px; }
+.admin-shell .admin-empty-state { padding: 35px 20px; color: var(--ui-muted, #819688); background: var(--ui-soft, #f8faf9); border: 1px dashed var(--ui-line, #dbe5de); border-radius: 3px; font-size: 13px; }
+@media(max-width:1000px) {
+  .admin-shell .workspace-topbar { flex-wrap: wrap; gap: 18px; }
+  .admin-shell .admin-device-layout,.admin-shell .evaluation-detail-grid { grid-template-columns: 1fr; }
+}
+@media(max-width:600px) {
+  .admin-shell .workspace-topbar { padding: 22px 18px; }
+  .admin-shell .admin-grid > .panel { padding: 20px 16px; }
+  .admin-shell .admin-grid h3 { font-size: 20px; }
+  .admin-shell .admin-evaluation-heading { flex-direction: column; }
+  .admin-shell .admin-form { padding: 15px; }
+  .admin-shell .admin-form :is(input:not([type=checkbox]),select) { flex-basis: 100%; }
+  .admin-shell .admin-form button { width: 100%; }
+  .admin-shell :is(.evaluation-kpi-grid,.admin-metric-grid) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .admin-shell :is(.evaluation-kpi-grid,.admin-metric-grid) > article { padding: 16px; border-bottom: 1px solid var(--ui-line, #e5ebe7); }
+  .admin-shell .keyword-rule-grid { grid-template-columns: 1fr; }
+  .admin-shell .admin-grid .list > li { grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
+  .admin-shell .admin-grid .list > li > small { grid-column: 1/-1; }
+  .admin-shell .admin-feedback-list article > div { flex-wrap: wrap; gap: 8px; }
+  .admin-shell .confusion-matrix-wrap { overflow-x: auto; }
+  .admin-shell .sidebar-nav-item { font-size: 10px; }
+}

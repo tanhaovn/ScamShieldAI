@@ -1,33 +1,37 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 
 class TrainingDatasetRequest(BaseModel):
-    image_url: str
-    scam_category_id: int | None = None
+    model_config = ConfigDict(str_strip_whitespace=True)
+    image_url: str = Field(min_length=1, max_length=1024)
+    scam_category_id: int | None = Field(default=None, gt=0)
     is_anonymized: bool = False
     is_verified: bool = False
 
 
 class AiModelRequest(BaseModel):
-    version_name: str
-    description: str | None = None
+    model_config = ConfigDict(str_strip_whitespace=True)
+    version_name: str = Field(min_length=1, max_length=100)
+    description: str | None = Field(default=None, max_length=10000)
     is_active: bool = False
 
 
 class SystemLogRequest(BaseModel):
-    action_type: str
-    description: str | None = None
+    model_config = ConfigDict(str_strip_whitespace=True)
+    action_type: str = Field(min_length=1, max_length=100)
+    description: str | None = Field(default=None, max_length=10000)
 
 
 class ModelEvaluationRequest(BaseModel):
-    ai_model_id: int
-    macro_f1: float | None = None
-    recall: float | None = None
-    false_alarm_rate: float | None = None
-    explanation_usefulness: float | None = None
+    ai_model_id: int = Field(gt=0)
+    macro_f1: float | None = Field(default=None, ge=0, le=1)
+    recall: float | None = Field(default=None, ge=0, le=1)
+    false_alarm_rate: float | None = Field(default=None, ge=0, le=1)
+    explanation_usefulness: float | None = Field(default=None, ge=0, le=1)
 
 
 class ScamKeywordRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
     keyword: str = Field(min_length=2, max_length=255)
     category: str = Field(min_length=2, max_length=100)
     weight: int = Field(ge=1, le=50)

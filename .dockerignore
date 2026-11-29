@@ -13,6 +13,10 @@ docs
 .pytest_cache
 .pytest-work
 .codex-work
+.tmp-whitebox
+outputs
+runtime
+cloudflared.exe
 tests
 flutter
 mobile_flutter

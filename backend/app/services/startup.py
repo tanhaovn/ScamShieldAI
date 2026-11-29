@@ -28,15 +28,9 @@ def seed_default_categories(db: Session) -> None:
 
     if ADMIN_SEED_ENABLED:
         admin = db.query(User).filter(User.email == ADMIN_EMAIL).first()
+        # Bootstrap once. Restarts must not reset passwords, reactivate locked
+        # accounts, promote an existing user or rename a different admin.
         if not admin:
-            admin = db.query(User).filter(User.role == "admin").order_by(User.id.asc()).first()
-        if admin:
-            admin.email = ADMIN_EMAIL
-            admin.password_hash = hash_password(ADMIN_PASSWORD)
-            admin.full_name = "Quản trị viên"
-            admin.role = "admin"
-            admin.is_active = True
-        else:
             db.add(
                 User(
                     email=ADMIN_EMAIL,

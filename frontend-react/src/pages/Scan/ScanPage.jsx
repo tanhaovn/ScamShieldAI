@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { exportScanReport } from "../../utils/reportExport";
+import { isValidUrlOrDomain } from "../../utils/inputValidation";
+import "./ScanPage.css";
+import "./scan-redesign.css";
 
 function ScanViewport({ imageSource, loading, result, mode, textPreview, documentName, language }) {
   const en = language === "en";
@@ -183,8 +187,8 @@ function AiExplanationAssistant({ result, apiBase, language, evidence }) {
   const quickQuestion = en ? "Why was this content flagged?" : "Tại sao nội dung này bị đánh dấu?";
   return <>
     <button type="button" className="scan-ai-ask-trigger" onClick={() => setOpen(true)}><span className="scan-ai-trigger-icon">AI</span>{en ? "Ask" : "Hỏi"}</button>
-    {open && <div className="scan-ai-dialog-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
-      <section className="scan-ai-assistant" role="dialog" aria-modal="true" aria-label={en ? "AI explanation assistant" : "Trợ lý AI giải thích kết quả"}>
+    {open && createPortal(<div className="scan-ai-dialog-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
+      <section className="scan-ai-assistant" role="dialog" aria-modal="false" aria-label={en ? "AI explanation assistant" : "Trợ lý AI giải thích kết quả"}>
         <header>
           <span className="scan-ai-avatar" aria-hidden="true"><i /><b>AI</b></span>
           <div><small>{en ? "AI EXPLANATION ASSISTANT" : "TRỢ LÝ AI GIẢI THÍCH"}</small><strong>{en ? "Ask why this result was produced" : "Hỏi thêm vì sao có kết quả này"}</strong></div>
@@ -203,7 +207,7 @@ function AiExplanationAssistant({ result, apiBase, language, evidence }) {
         </form>
         <p className="scan-ai-disclaimer">{en ? "The current result and extracted text are sent to the AI only when you ask. AI answers may be inaccurate." : "Kết quả hiện tại và văn bản trích xuất chỉ được gửi tới AI khi bạn đặt câu hỏi. Câu trả lời AI có thể chưa hoàn toàn chính xác."}</p>
       </section>
-    </div>}
+    </div>, document.body)}
   </>;
 }
 
@@ -248,8 +252,8 @@ function ResultFeedback({ result, apiBase, language }) {
   if (status === "sent") return <section className="scan-feedback-card is-sent"><span>✓</span><div><strong>{en ? "Thank you for validating this result" : "Cảm ơn bạn đã xác nhận kết quả"}</strong><p>{en ? "The feedback is queued for expert review and model evaluation." : "Phản hồi đã được đưa vào hàng chờ để kiểm định và đánh giá mô hình."}</p></div></section>;
   return (
     <section className="scan-feedback-card">
-      <header><div><small>{en ? "HUMAN VALIDATION" : "XÁC NHẬN TỪ NGƯỜI DÙNG"}</small><h3>{en ? "Was this result accurate?" : "Kết quả này có chính xác không?"}</h3></div><span><i />{en ? "Helps improve detection" : "Giúp cải thiện hệ thống"}</span></header>
-      <div className="scan-feedback-options">{options.map(([value, label, description, icon]) => <button type="button" aria-pressed={choice === value} className={`feedback-${value} ${choice === value ? "active" : ""}`} onClick={() => { setChoice(value); setStatus("idle"); }} key={value}><b>{icon}</b><span><strong>{label}</strong><small>{description}</small></span></button>)}</div>
+      <header><h3>{en ? "Was this result accurate?" : "Kết quả này có chính xác không?"}</h3></header>
+      <div className="scan-feedback-options">{options.map(([value, label, description]) => <button type="button" title={description} aria-pressed={choice === value} className={`feedback-${value} ${choice === value ? "active" : ""}`} onClick={() => { setChoice(value); setStatus("idle"); }} key={value}>{label}</button>)}</div>
       {choice && <div className="scan-feedback-detail"><textarea value={note} onChange={(event) => setNote(event.target.value)} maxLength={1000} placeholder={en ? "Optional: tell us what was right or wrong" : "Không bắt buộc: cho biết điểm nào đúng hoặc chưa đúng"} /><button type="button" onClick={submitFeedback} disabled={status === "sending"}>{status === "sending" ? (en ? "Sending..." : "Đang gửi...") : (en ? "Submit feedback" : "Gửi phản hồi")}</button></div>}
       {status === "error" && <p className="scan-feedback-error">{en ? "Could not save feedback. Please try again." : "Chưa lưu được phản hồi. Vui lòng thử lại."}</p>}
     </section>
@@ -302,6 +306,18 @@ function ResultConsole({ result, apiBase, language }) {
   const aiExplanationItems = Array.isArray(vlm.explanation_items) ? vlm.explanation_items : [];
   const hasAiExplanation = vlm.explanation_source === "vision_language_model"
     && aiExplanationItems.length > 0;
+  const breakdown = result.analysis_breakdown || {};
+  const explanationComponents = Array.isArray(breakdown.components) ? breakdown.components : [];
+  const assistantEvidence = hasAiExplanation
+    ? aiExplanationItems
+    : explanationComponents.flatMap((component) => {
+      const findings = Array.isArray(component.findings) ? component.findings : [];
+      if (!findings.length) return [{ observation: component.title, why_risky: component.summary }];
+      return findings.map((finding) => ({
+        observation: component.title,
+        why_risky: `${component.summary || ""}${component.summary ? " " : ""}${finding}`,
+      }));
+    });
   return (
     <section className="scan-result-console">
       <header className="scan-result-header">
@@ -322,23 +338,118 @@ function ResultConsole({ result, apiBase, language }) {
         </div>
       </header>
 
+      <details className="check-text-disclosure">
+        <summary>{en ? "View text" : "Xem văn bản"}<span aria-hidden="true">⌄</span></summary>
+        <div className="scan-highlighted-text">
+          <HighlightedContent text={result.extracted_text} terms={result.highlighted_terms} urls={suspiciousUrls} language={language} />
+        </div>
+        {(result.highlighted_terms?.length > 0 || suspiciousUrls.length > 0) && (
+          <p className="scan-highlight-note">{en ? "Highlighted words and links need attention." : "Từ và đường link được tô nền là nội dung cần chú ý."}</p>
+        )}
+      </details>
+
       <section className={`scan-plain-verdict ${result.risk_level}`}>
         <span>{levelCopy.icon || "i"}</span>
-        <h3>{levelCopy.title || level}</h3>
+        <div className="scan-verdict-copy">
+          <small>{en ? "RESULT EXPLANATION" : "GIẢI THÍCH KẾT QUẢ"}</small>
+          <h3>{levelCopy.title || level}</h3>
+          <p>{breakdown.verdict?.reason || result.explanation || (en ? "The system summarizes the signals used for this result." : "Hệ thống tổng hợp các tín hiệu đã dùng để đưa ra kết quả.")}</p>
+        </div>
       </section>
 
-      {result.source_type === "image" && (
-        <section className={`scan-gradcam-card ${gradcam.available ? "available" : "unavailable"}`}>
-          <header>
-            <div>
-              <small>PYTORCH GRAD-CAM · RESNET18</small>
-              <h3>{en ? "Why did the image model make this prediction?" : "Vì sao mô hình ảnh đưa ra dự đoán này?"}</h3>
-            </div>
-            <span>{gradcamTargetLabel} · {gradcamTargetScore}%</span>
-          </header>
+      <section className={`scan-gemini-explanation ${hasAiExplanation ? "has-analysis" : "ask-only"}`}>
+        <header>
+          <div>
+            <small>SCAM DETECTOR</small>
+            <h3>{hasAiExplanation
+              ? (en ? "Result explanation" : "Giải thích kết quả")
+              : (en ? "Ask about this result" : "Hỏi thêm về kết quả này")}</h3>
+          </div>
+          <AiExplanationAssistant key={result.id || result.created_at || result.scan_id || "result"} result={result} apiBase={apiBase} language={language} evidence={assistantEvidence} />
+        </header>
+        {hasAiExplanation ? (
+          <ol className="scan-ai-evidence-list">
+            {aiExplanationItems.map((item, index) => (
+              <li key={`${item.observation}-${index}`}>
+                <strong>{item.observation}</strong>
+                <p>{item.why_risky}</p>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p>{en
+            ? "Ask Scam Detector to explain the result in simpler language."
+            : "Bấm AI Hỏi để Scam Detector giải thích kết quả theo cách dễ hiểu hơn."}</p>
+        )}
+      </section>
 
-          {gradcam.available && gradcam.image_url ? (
-            <>
+      {result.suggested_action && (
+        <section className="scan-primary-action">
+          <span>✓</span>
+          <div>
+            <small>{en ? "WHAT TO DO NOW" : "BẠN NÊN LÀM GÌ"}</small>
+            <strong>{en ? "Recommended safe action" : "Cách xử lý an toàn"}</strong>
+            <p>{result.suggested_action}</p>
+          </div>
+        </section>
+      )}
+
+      <details className="scan-evidence-disclosure">
+        <summary>
+          <div>
+            <h3>{en ? "Evidence and explanation" : "Bằng chứng và giải thích"}</h3>
+          </div>
+          <span className="scan-evidence-toggle-text">
+            <i aria-hidden="true">+</i>
+          </span>
+        </summary>
+        <div className="scan-evidence-disclosure-body">
+          {explanationComponents.length > 0 ? (
+            <div className="scan-explanation-components">
+              {explanationComponents.map((component, index) => (
+                <article className={component.status || "safe"} key={`${component.key || component.title}-${index}`}>
+                  <span className="scan-explanation-number">{String(index + 1).padStart(2, "0")}</span>
+                  <div>
+                    <div className="scan-explanation-component-title">
+                      <strong>{component.title}</strong>
+                      <b>{component.score}/100 · {component.status_label}</b>
+                    </div>
+                    <p>{component.summary}</p>
+                    {Array.isArray(component.findings) && component.findings.length > 0 && (
+                      <ul>{component.findings.map((finding, findingIndex) => <li key={`${finding}-${findingIndex}`}>{finding}</li>)}</ul>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="scan-explanation-fallback">
+              {String(result.explanation || "").split("\n").filter(Boolean).map((line, index) => <p key={`${line}-${index}`}>{line}</p>)}
+            </div>
+          )}
+        </div>
+      </details>
+
+      {result.source_type === "image" && (
+        <details className={`scan-gradcam-card scan-technical-disclosure ${gradcam.available ? "available" : "unavailable"}`}>
+          <summary>
+            <div>
+              <h3>{en ? "Image analysis" : "Phân tích hình ảnh"}</h3>
+            </div>
+            <span><i aria-hidden="true">+</i></span>
+          </summary>
+
+          <div className="scan-gradcam-body">
+            <header>
+              <div>
+                <small>PYTORCH GRAD-CAM · RESNET18</small>
+                <h3>{en ? "Why did the image model make this prediction?" : "Vì sao mô hình ảnh đưa ra dự đoán này?"}</h3>
+              </div>
+              <span>{gradcamTargetLabel} · {gradcamTargetScore}%</span>
+            </header>
+
+            {gradcam.available && gradcam.image_url ? (
+              <>
               <div className="scan-gradcam-comparison">
                 {result.image_url && (
                   <figure>
@@ -354,65 +465,27 @@ function ResultConsole({ result, apiBase, language }) {
               <div className="scan-gradcam-legend" aria-label={en ? "Grad-CAM color scale" : "Thang màu Grad-CAM"}>
                 <span>{en ? "Lower contribution" : "Ít tác động"}</span><i /><span>{en ? "Higher contribution" : "Tác động mạnh"}</span>
               </div>
-              <div className="scan-gradcam-explanation">
-                <div className="scan-explanation-title-row">
-                  <h4>{en ? "Explanation" : "Giải thích"}</h4>
-                  <AiExplanationAssistant key={result.id || result.created_at || result.scan_id || "result"} result={result} apiBase={apiBase} language={language} evidence={aiExplanationItems} />
-                </div>
-                {hasAiExplanation ? (
-                  <ol className="scan-ai-evidence-list">
-                    {aiExplanationItems.map((item, index) => (
-                      <li key={`${item.observation}-${index}`}>
-                        <strong>{item.observation}</strong>
-                        <p>{item.why_risky}</p>
-                      </li>
-                    ))}
-                  </ol>
-                ) : (
-                  <div className="scan-ai-explanation-unavailable">
-                    <strong>{en ? "A visual-language explanation is not available" : "Chưa có lời giải thích từ AI thị giác"}</strong>
-                    <p>{vlm.note || (en
-                      ? "Grad-CAM can localize influential pixels, but it cannot explain their semantic meaning by itself."
-                      : "Grad-CAM chỉ định vị vùng tác động, tự nó không hiểu ý nghĩa và không thể nói vì sao nội dung đó là lừa đảo.")}</p>
-                  </div>
-                )}
+              </>
+            ) : (
+              <div className="scan-gradcam-unavailable">
+                <strong>{en ? "No Grad-CAM map is available for this check" : "Chưa tạo được bản đồ Grad-CAM cho lần kiểm tra này"}</strong>
+                <p>{gradcam.note || (!hasGradcamPayload
+                  ? (en
+                    ? "This result came from an older backend response. Restart the backend, then scan the image again."
+                    : "Kết quả này được trả từ backend phiên bản cũ. Hãy khởi động lại backend rồi quét lại ảnh.")
+                  : (en
+                    ? "The ResNet18 image model or Grad-CAM dependency was unavailable."
+                    : "Model ResNet18 hoặc thư viện Grad-CAM chưa sẵn sàng."))}</p>
               </div>
-            </>
-          ) : (
-            <div className="scan-gradcam-unavailable">
-              <strong>{en ? "No Grad-CAM map is available for this check" : "Chưa tạo được bản đồ Grad-CAM cho lần kiểm tra này"}</strong>
-              <p>{gradcam.note || (!hasGradcamPayload
-                ? (en
-                  ? "This result came from an older backend response. Restart the backend, then scan the image again."
-                  : "Kết quả này được trả từ backend phiên bản cũ. Hãy khởi động lại backend rồi quét lại ảnh.")
-                : (en
-                  ? "The ResNet18 image model or Grad-CAM dependency was unavailable."
-                  : "Model ResNet18 hoặc thư viện Grad-CAM chưa sẵn sàng."))}</p>
-            </div>
-          )}
-        </section>
+            )}
+          </div>
+        </details>
       )}
 
-      <div className="scan-readable-content">
-          <details className="scan-ocr-console" open>
-            <summary>
-              <span className="scan-section-index">03</span>
-              <div>
-                <small>{en ? "CONTENT READ BY THE SYSTEM" : "NỘI DUNG HỆ THỐNG ĐÃ ĐỌC"} · {result.extracted_text?.trim() ? `${result.extracted_text.trim().length} ${en ? "CHARACTERS" : "KÝ TỰ"}` : (en ? "NO DATA" : "KHÔNG CÓ DỮ LIỆU")}</small>
-                <strong>{result.source_type === "image" ? (en ? "Text read from the image" : "Văn bản AI đọc được từ ảnh") : (en ? "Content submitted for analysis" : "Nội dung được đưa vào phân tích")}</strong>
-              </div>
-              <b>⌄</b>
-            </summary>
-            <div className="scan-highlighted-text">
-              <HighlightedContent text={result.extracted_text} terms={result.highlighted_terms} urls={suspiciousUrls} language={language} />
-            </div>
-            {(result.highlighted_terms?.length > 0 || suspiciousUrls.length > 0) && (
-              <p className="scan-highlight-note"><mark>{en ? "Bold yellow highlights" : "Chữ nền vàng, in đậm"}</mark> {en ? "mark words or links that need attention." : "là từ hoặc đường link hệ thống cho rằng cần chú ý."}</p>
-            )}
-          </details>
+      {(result.qr_codes?.length > 0 || result.document_info) && <div className="scan-readable-content">
 
           {result.qr_codes?.length > 0 && (
-            <details className="scan-qr-console" open>
+            <details className="scan-qr-console">
               <summary>
                 <span className="scan-section-index">QR</span>
                 <div><small>QR DECODE · {result.qr_codes.length} {en ? "RESULTS" : "KẾT QUẢ"}</small><strong>{en ? "QR code content found" : "Nội dung mã QR tìm thấy"}</strong></div>
@@ -428,7 +501,7 @@ function ResultConsole({ result, apiBase, language }) {
               <div><strong>{result.document_info.processed_pages}/{result.document_info.page_count} {en ? "pages read" : "trang đã đọc"}</strong><small>{result.document_info.truncated ? (en ? "Limited to the first 10 pages" : "Giới hạn xử lý 10 trang đầu") : (en ? "Entire document processed" : "Đã xử lý toàn bộ tài liệu")}</small></div>
             </div>
           )}
-      </div>
+      </div>}
 
       <ResultFeedback result={result} apiBase={apiBase} language={language} />
 
@@ -450,9 +523,6 @@ export default function ScanPage({
   setTextInput,
   urlInput,
   setUrlInput,
-  batchInput,
-  setBatchInput,
-  batchResults,
   documentFile,
   handleDocumentSelect,
   onOpenCamera,
@@ -472,30 +542,32 @@ export default function ScanPage({
   const imageSource = imagePreview || (result?.image_url ? `${apiBase}${result.image_url}` : "");
   const textPreview = scanMode === "text"
     ? textInput.trim().slice(0, 180)
-    : scanMode === "url" ? urlInput.trim().slice(0, 180) : scanMode === "batch" ? batchInput.trim().slice(0, 180) : "";
+    : scanMode === "url" ? urlInput.trim().slice(0, 180) : "";
+  const urlIsValid = isValidUrlOrDomain(urlInput);
   const sourceReady = scanMode === "image"
     ? Boolean(imagePreview)
     : scanMode === "text"
       ? Boolean(textInput.trim())
       : scanMode === "url"
-        ? Boolean(urlInput.trim())
-        : scanMode === "batch" ? Boolean(batchInput.trim()) : Boolean(documentFile);
+        ? urlIsValid
+        : Boolean(documentFile);
   const modes = [
     ["image", en ? "Image & QR" : "Ảnh & QR", "▣"],
     ["text", en ? "Message" : "Tin nhắn", "Aa"],
     ["url", en ? "Link" : "Đường link", "⌁"],
     ["pdf", en ? "Document" : "Tài liệu", "▤"],
-    ["batch", en ? "Batch" : "Hàng loạt", "≣"],
   ];
 
   return (
-    <div className={`scan-experience ${loading ? "loading" : ""} ${result ? "has-result" : ""} ${sourceReady ? "has-source" : ""}`}>
-      <section className="scan-command-banner">
+    <div className={`scan-experience scan-redesign ${loading ? "loading" : ""} ${result ? "has-result" : ""} ${sourceReady ? "has-source" : ""}`}>
+      <div className="check-stage">
+      <section className="check-intro">
         <div>
-          <span className="scan-banner-live"><i /> {en ? "SAFETY CHECK" : "KIỂM TRA AN TOÀN"}</span>
-          <h2>{en ? "Submit suspicious content for review" : "Gửi nội dung đáng ngờ để kiểm tra"}</h2>
-          <p>{en ? "Choose a content type below. You will receive a clear result and safe next-step guidance." : "Chọn loại nội dung bên dưới. Bạn sẽ nhận được kết quả dễ hiểu và hướng dẫn xử lý an toàn."}</p>
+          <span className="check-kicker">{en ? "A MOMENT TO CHECK. A SAFER CHOICE." : "CHẬM MỘT NHỊP. AN TOÀN HƠN."}</span>
+          <h2>{en ? "Something feels wrong?" : "Có gì đó không ổn?"}<br /><em>{en ? "Check before you trust." : "Kiểm tra trước khi tin."}</em></h2>
+          <p>{en ? "A strange message, an unfamiliar link, a tempting offer. Take a moment to check before clicking or sending money." : "Một tin nhắn lạ, một đường link mới, một lời mời hấp dẫn. Dành chút thời gian kiểm tra trước khi bấm vào hay chuyển tiền."}</p>
         </div>
+        <div className="check-intro-mark" aria-hidden="true"><svg viewBox="0 0 120 140"><path d="M60 7 108 25v40c0 31-20 53-48 68C32 118 12 96 12 65V25Z" /><path d="m37 68 16 16 31-35" /></svg></div>
       </section>
 
       {["offline", "waking"].includes(backendStatus?.state) && (
@@ -505,11 +577,11 @@ export default function ScanPage({
         </div>
       )}
 
-      <div className="scan-workbench">
+      <div className="scan-workbench check-workbench">
         <section className="scan-control-panel panel">
-          <header className="scan-panel-heading">
-            <div><span className="eyebrow">{en ? "CONTENT TO CHECK" : "NỘI DUNG CẦN KIỂM TRA"}</span><h3>{en ? "Choose what you received" : "Chọn loại nội dung bạn nhận được"}</h3></div>
-            <span className="scan-private-badge">🔒 {en ? "PROTECTED" : "ĐƯỢC BẢO VỆ"}</span>
+          <header className="check-form-heading">
+            <h3>{en ? "What would you like to check?" : "Bạn cần kiểm tra gì?"}</h3>
+            <p>{en ? "Choose a type below to get started." : "Chọn loại nội dung bên dưới để bắt đầu."}</p>
           </header>
 
           <div className="scan-source-tabs" role="tablist" aria-label={en ? "Choose content source" : "Chọn nguồn cần kiểm tra"}>
@@ -531,10 +603,10 @@ export default function ScanPage({
             {scanMode === "image" && (
               <label className={`scan-upload-zone ${imagePreview ? "has-file" : ""}`}>
                 <input type="file" accept="image/*" onChange={onImageSelect} />
-                <span className="scan-upload-icon">
+                {imagePreview ? <img className="check-upload-preview" src={imagePreview} alt={en ? "Selected image" : "Ảnh đã chọn"} /> : <span className="scan-upload-icon">
                   <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 22V7m0 0-6 6m6-6 6 6M6 20v5h20v-5" /></svg>
-                </span>
-                <strong>{imagePreview ? (en ? "Image loaded · Choose another" : "Ảnh đã được nạp · Chọn ảnh khác") : (en ? "Drop an image or tap to choose" : "Kéo ảnh vào hoặc nhấn để chọn")}</strong>
+                </span>}
+                <strong>{imagePreview ? (en ? "Image selected · Click to change" : "Đã chọn ảnh · Bấm để đổi ảnh") : (en ? "Select an image to check" : "Chọn ảnh cần kiểm tra")}</strong>
                 <small>JPG · PNG · WEBP · {en ? "AUTOMATIC QR SCAN" : "TỰ ĐỘNG QUÉT QR"}</small>
                 <div className="scan-upload-corners"><i /><i /><i /><i /></div>
               </label>
@@ -557,8 +629,12 @@ export default function ScanPage({
             {scanMode === "url" && (
               <label className="scan-direct-input scan-url-input">
                 <span>{en ? "Enter a URL or domain to check" : "Nhập URL hoặc tên miền cần kiểm tra"}</span>
-                <div><b>URL</b><input value={urlInput} onChange={(event) => setUrlInput(event.target.value)} placeholder="https://example.com/xac-minh-tai-khoan" /></div>
-                <small>{en ? "Only the URL structure is analyzed; the link is never opened." : "Hệ thống chỉ phân tích cấu trúc URL, không tự mở liên kết."}</small>
+                <div><b>URL</b><input value={urlInput} onChange={(event) => setUrlInput(event.target.value)} aria-invalid={Boolean(urlInput.trim()) && !urlIsValid} placeholder="https://example.com/xac-minh-tai-khoan" /></div>
+                <small className={urlInput.trim() && !urlIsValid ? "scan-input-error" : ""}>
+                  {urlInput.trim() && !urlIsValid
+                    ? (en ? "Enter a valid URL or domain, such as https://example.com/login." : "Hãy nhập URL hoặc tên miền hợp lệ, ví dụ https://example.com/login.")
+                    : (en ? "Only the URL structure is analyzed; the link is never opened." : "Hệ thống chỉ phân tích cấu trúc URL, không tự mở liên kết.")}
+                </small>
               </label>
             )}
 
@@ -572,16 +648,14 @@ export default function ScanPage({
               </label>
             )}
 
-            {scanMode === "batch" && <label className="scan-direct-input"><span>{en ? "Paste up to 50 URLs, one per line" : "Dán tối đa 50 URL, mỗi dòng một URL"}</span><textarea rows="10" value={batchInput} onChange={(event) => setBatchInput(event.target.value)} placeholder={"https://example.com\nhttps://suspicious-domain.top/login"} /><small>{batchInput.split(/[\r\n,;]+/).filter((value) => value.trim()).length}/50 URL</small></label>}
-
             <div className="scan-input-actions">
               {scanMode === "image" ? (
                 <button type="button" className="scan-camera-button" onClick={onOpenCamera}>
                   <span>◎</span> {en ? "Use camera" : "Chụp bằng camera"}
                 </button>
-              ) : <span className="scan-local-storage-note">✓ {en ? "Results saved in this browser" : "Kết quả lưu trên trình duyệt"}</span>}
+              ) : <span className="check-input-hint">{en ? "Ready when you are." : "Kiểm tra trước, an tâm hơn."}</span>}
               <button className="scan-launch-button" disabled={loading || !sourceReady}>
-                {loading ? <><i /> {en ? "Analyzing..." : "Đang phân tích..."}</> : <>{en ? "Analyze now" : "Phân tích ngay"} <span>→</span></>}
+                {loading ? <><i /> {en ? "Checking..." : "Đang kiểm tra..."}</> : <>{en ? "Check now" : "Kiểm tra ngay"} <span>↗</span></>}
               </button>
             </div>
             <p className="scan-safe-browsing-notice">
@@ -593,16 +667,26 @@ export default function ScanPage({
 
         </section>
 
-        <section className="scan-viewer-panel panel">
-          <header className="scan-panel-heading">
-            <div><span className="eyebrow">{en ? "SAFE PREVIEW" : "XEM TRƯỚC AN TOÀN"}</span><h3>{en ? "Preview before analysis" : "Xem trước trước khi phân tích"}</h3></div>
-            <span className={`scan-viewer-status ${loading ? "active" : ""}`}><i /> {loading ? (en ? "SCANNING" : "ĐANG QUÉT") : result ? (en ? "COMPLETE" : "HOÀN TẤT") : (en ? "READY" : "SẴN SÀNG")}</span>
-          </header>
-          <ScanViewport imageSource={scanMode === "image" ? imageSource : ""} loading={loading} result={result} mode={scanMode} textPreview={textPreview} documentName={scanMode === "pdf" ? documentFile?.name : ""} language={language} />
-        </section>
+        <details className="mobile-scan-guide">
+          <summary>{en ? "How to check safely" : "Cách kiểm tra an toàn"}</summary>
+          <ol>
+            <li>{en ? "Choose the original image, message, link or PDF." : "Chọn ảnh gốc, tin nhắn, đường link hoặc PDF."}</li>
+            <li>{en ? "Read the warning signs and explanation." : "Đọc dấu hiệu cảnh báo và phần giải thích."}</li>
+            <li>{en ? "Verify through an official channel before responding." : "Xác minh qua kênh chính thức trước khi phản hồi."}</li>
+          </ol>
+        </details>
+        <aside className="check-note">
+          <span className="check-note-number">01 — 03</span>
+          <h3>{en ? "Trust your instinct.\nCheck the details." : "Thấy đáng ngờ,\nđừng vội làm theo."}</h3>
+          <ol>
+            <li><span>01</span><div><strong>{en ? "Send what you received" : "Gửi đúng nội dung bạn nhận"}</strong><p>{en ? "Use the original image, message or link." : "Ảnh chụp đoạn chat, tin nhắn hay đường link đều được."}</p></div></li>
+            <li><span>02</span><div><strong>{en ? "Read the explanation" : "Đọc giải thích từ Scam Detector"}</strong><p>{en ? "Understand the warning signs. Ask AI if anything is unclear." : "Hiểu dấu hiệu đáng ngờ. Chưa rõ chỗ nào, bấm AI Hỏi ngay chỗ đó."}</p></div></li>
+            <li><span>03</span><div><strong>{en ? "Choose your next step" : "Biết bước tiếp theo nên làm"}</strong><p>{en ? "Review the recommended action before responding." : "Xem cách xử lý an toàn trước khi trả lời hoặc giao dịch."}</p></div></li>
+          </ol>
+          <p className="check-note-foot">{en ? "Never share a password or OTP to verify an account." : "Không cung cấp mật khẩu hoặc mã OTP để xác minh tài khoản."}</p>
+        </aside>
       </div>
-
-      {batchResults?.length > 0 && <section className="batch-result-panel panel"><header><div><span className="eyebrow">BATCH SCAN</span><h3>{en ? "Batch results" : "Kết quả quét hàng loạt"}</h3></div><button type="button" onClick={() => { const rows = ["url,risk_score,risk_level", ...batchResults.map((item) => `"${String(item.url).replaceAll('"','""')}",${item.risk_score},${item.risk_level}`)]; const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8" }); const anchor = document.createElement("a"); anchor.href = URL.createObjectURL(blob); anchor.download = "scam-detector-batch.csv"; anchor.click(); URL.revokeObjectURL(anchor.href); }}>{en ? "Download CSV" : "Tải CSV"}</button></header><div>{batchResults.map((item) => <article className={item.risk_level} key={item.url}><code>{item.url}</code><strong>{item.status === "invalid" ? (en ? "Invalid" : "Không hợp lệ") : `${item.risk_score}/100`}</strong><span>{item.risk_level}</span></article>)}</div></section>}
+      </div>
 
       {result && <ResultConsole result={result} apiBase={apiBase} language={language} />}
 

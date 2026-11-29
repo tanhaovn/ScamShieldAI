@@ -25,6 +25,7 @@ def list_scan_history(
         details = row.highlighted_regions if isinstance(row.highlighted_regions, dict) else {}
         results.append(
             {
+                **(details.get("analysis") if isinstance(details.get("analysis"), dict) else {}),
                 "id": row.id,
                 "image_url": row.image_url,
                 "original_filename": row.original_filename,
@@ -44,6 +45,7 @@ def list_scan_history(
                 "analysis_breakdown": details.get("analysis_breakdown"),
                 "vlm_analysis": details.get("vlm_analysis"),
                 "image_model_gradcam": details.get("image_model_gradcam"),
+                "document_info": details.get("document_info"),
                 "source_type": details.get("source_type", "image"),
                 "created_at": row.created_at,
             }

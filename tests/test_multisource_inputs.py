@@ -1,15 +1,21 @@
 import cv2
 import fitz
+import pytest
 from fastapi.testclient import TestClient
 
 from backend.app.main import app
 
 
-client = TestClient(app)
 SUSPICIOUS_URL = "https://tiktokshopseller-vn.com/login"
 
 
-def test_direct_text_and_url_inputs_use_shared_risk_pipeline():
+@pytest.fixture(scope="module")
+def client():
+    with TestClient(app) as test_client:
+        yield test_client
+
+
+def test_direct_text_and_url_inputs_use_shared_risk_pipeline(client):
     text_response = client.post(
         "/check-text",
         json={"text": f"Tài khoản sẽ bị khóa. Xác minh OTP ngay tại {SUSPICIOUS_URL}"},
@@ -24,12 +30,12 @@ def test_direct_text_and_url_inputs_use_shared_risk_pipeline():
     assert url_response.json()["phishvn_urls"]
 
 
-def test_invalid_direct_url_is_rejected():
+def test_invalid_direct_url_is_rejected(client):
     response = client.post("/check-url", json={"url": "đây không phải URL"})
     assert response.status_code == 422
 
 
-def test_pdf_embedded_text_is_extracted_and_analyzed(tmp_path):
+def test_pdf_embedded_text_is_extracted_and_analyzed(client, tmp_path):
     pdf_path = tmp_path / "payment-notice.pdf"
     document = fitz.open()
     page = document.new_page()
@@ -53,7 +59,7 @@ def test_pdf_embedded_text_is_extracted_and_analyzed(tmp_path):
     assert "tiktokshopseller" in payload["extracted_text"].lower()
 
 
-def test_qr_in_image_is_decoded_before_url_analysis(tmp_path):
+def test_qr_in_image_is_decoded_before_url_analysis(client, tmp_path):
     image_path = tmp_path / "qr.png"
     qr_image = cv2.QRCodeEncoder_create().encode(SUSPICIOUS_URL)
     qr_image = cv2.resize(

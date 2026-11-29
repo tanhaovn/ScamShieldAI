@@ -133,12 +133,12 @@ def check_urls_batch(
 
 
 @router.post("/check-document")
-async def check_document(
+def check_document(
     file: UploadFile = File(...),
     current_user: User | None = Depends(get_optional_current_user),
     db: Session = Depends(get_db),
 ):
-    filename = file.filename or "document.pdf"
+    filename = (file.filename or "document.pdf")[:512]
     if file.content_type != "application/pdf" and not filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Tài liệu phải là file PDF")
 
@@ -146,7 +146,7 @@ async def check_document(
     try:
         with saved_path.open("wb") as buffer:
             received_size = 0
-            while chunk := await file.read(1024 * 1024):
+            while chunk := file.file.read(1024 * 1024):
                 received_size += len(chunk)
                 if received_size > 15 * 1024 * 1024:
                     raise HTTPException(status_code=413, detail="PDF tối đa 15 MB")
@@ -192,7 +192,7 @@ async def check_document(
 
 
 @router.post("/check-image")
-async def check_image(
+def check_image(
     file: UploadFile = File(...),
     scam_category_id: int | None = Form(default=None),
     db: Session = Depends(get_db),
@@ -210,13 +210,19 @@ async def check_image(
     try:
         received_size = 0
         with saved_path.open("wb") as buffer:
-            while chunk := await file.read(1024 * 1024):
+            while chunk := file.file.read(1024 * 1024):
                 received_size += len(chunk)
                 if received_size > 10 * 1024 * 1024:
                     raise HTTPException(status_code=413, detail="Ảnh tối đa 10 MB")
                 buffer.write(chunk)
         try:
             with Image.open(saved_path) as image:
+                width, height = image.size
+                if width < 16 or height < 16 or width * height > 25_000_000:
+                    raise HTTPException(
+                        status_code=400,
+                        detail="Kích thước ảnh không hợp lệ hoặc vượt quá 25 megapixel",
+                    )
                 image.verify()
             with Image.open(saved_path) as image:
                 width, height = image.size
@@ -234,7 +240,7 @@ async def check_image(
                     status_code=400,
                     detail="Kích thước ảnh không hợp lệ hoặc vượt quá 25 megapixel",
                 )
-        except (UnidentifiedImageError, OSError, ValueError) as exc:
+        except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError) as exc:
             raise HTTPException(
                 status_code=400,
                 detail="File không phải ảnh hợp lệ hoặc đã bị hỏng",
@@ -245,6 +251,8 @@ async def check_image(
         saved_name = final_path.name
 
         category_id = scam_category_id
+        if category_id is not None and not db.get(ScamCategory, category_id):
+            raise HTTPException(status_code=422, detail="Danh mục lừa đảo không tồn tại")
         if category_id is None:
             category = db.query(ScamCategory).filter(
                 ScamCategory.code == "phishing_screenshot"
@@ -286,7 +294,7 @@ async def check_image(
                 current_user,
                 analysis,
                 source_type="image",
-                original_filename=file.filename or "Ảnh kiểm tra",
+                original_filename=(file.filename or "Ảnh kiểm tra")[:512],
                 image_url=f"/uploads/{saved_name}",
                 scam_category_id=category_id,
                 extra_details={

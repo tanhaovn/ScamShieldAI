@@ -9,7 +9,7 @@ Feature routes live in ``backend.app.api.routers``. Business logic belongs in
 """
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -78,6 +78,14 @@ def dashboard():
     if dist_index.exists():
         return FileResponse(dist_index)
     return FileResponse(FRONTEND_DIR / "index.html")
+
+
+@app.get("/sw.js", include_in_schema=False)
+def service_worker():
+    worker = dist_dir / "sw.js"
+    if not worker.is_file():
+        raise HTTPException(status_code=404, detail="Frontend chưa được build")
+    return FileResponse(worker, media_type="application/javascript", headers={"Cache-Control": "no-cache"})
 
 
 app.include_router(api_router)

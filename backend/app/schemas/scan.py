@@ -1,4 +1,10 @@
-from pydantic import BaseModel, Field
+from typing import Annotated
+
+from pydantic import BaseModel, Field, StringConstraints
+
+
+NonBlankText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=20000)]
+UrlInput = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=4096)]
 
 
 class ScanImageRequest(BaseModel):
@@ -7,15 +13,15 @@ class ScanImageRequest(BaseModel):
 
 
 class TextCheckRequest(BaseModel):
-    text: str = Field(min_length=1, max_length=20000)
+    text: NonBlankText
 
 
 class UrlCheckRequest(BaseModel):
-    url: str = Field(min_length=3, max_length=4096)
+    url: UrlInput
 
 
 class BatchUrlRequest(BaseModel):
-    urls: list[str] = Field(min_length=1, max_length=50)
+    urls: list[UrlInput] = Field(min_length=1, max_length=50)
 
 
 class ExplanationEvidence(BaseModel):

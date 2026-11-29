@@ -26,6 +26,18 @@ def save_scan_history(
         "analysis_breakdown": analysis.get("analysis_breakdown"),
         "vlm_analysis": analysis.get("vlm_analysis"),
         "image_model_gradcam": analysis.get("image_model_gradcam"),
+        "analysis": {
+            key: analysis[key]
+            for key in (
+                "text_risk_score", "visual_risk_score", "scam_type",
+                "phishvn_available", "phishvn_model", "phishvn_url_risk_score",
+                "phishvn_raw_score", "phishvn_calibrated_score",
+                "google_safe_browsing", "domain_intelligence",
+                "image_model_available", "image_model_label", "image_model_score",
+                "detector",
+            )
+            if key in analysis
+        },
         **(extra_details or {}),
     }
     row = ScanHistory(

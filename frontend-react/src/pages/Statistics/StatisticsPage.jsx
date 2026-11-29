@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { API_BASE } from "../../hooks/useAppController";
+import "../account-pages.css";
 
 const iconPaths = {
   scan: ["M4 8V5a1 1 0 0 1 1-1h3", "M16 4h3a1 1 0 0 1 1 1v3", "M20 16v3a1 1 0 0 1-1 1h-3", "M8 20H5a1 1 0 0 1-1-1v-3", "M8 12h8"],
@@ -41,6 +43,7 @@ function SparkBars({ tone }) {
 
 export default function StatisticsPage({ history, onStartScan, language = "vi" }) {
   const en = language === "en";
+  const [mobilePanel, setMobilePanel] = useState("trend");
   const stats = history.reduce((summary, item) => {
     summary.total += 1;
     if (item.risk_level === "an_toan") summary.safe += 1;
@@ -68,16 +71,21 @@ export default function StatisticsPage({ history, onStartScan, language = "vi" }
   ];
 
   return (
-    <div className="console-overview statistics-page">
+    <div className="console-overview statistics-page account-design" data-mobile-panel={mobilePanel}>
       <section className="public-stat-heading statistics-heading">
-        <div><span>{en ? "YOUR SAFETY OVERVIEW" : "TỔNG QUAN AN TOÀN CỦA BẠN"}</span><h2>{en ? "Numbers that help you decide" : "Những con số giúp bạn quyết định"}</h2></div>
+        <div><span>SCAM DETECTOR</span><h2>{en ? "Your checks, at a glance." : "Nhìn lại những lượt kiểm tra."}</h2></div>
         <p>{en ? "Statistics are calculated from checks stored in your current profile." : "Số liệu được tổng hợp từ các lượt kiểm tra đang lưu trong hồ sơ hiện tại."}</p>
       </section>
 
       <section className="console-stat-grid">
-        {statCards.map((card) => <article className={`console-stat-card ${card.tone}`} key={card.label}><span className="console-stat-icon"><Icon name={card.icon} /></span><div><small>{card.label}</small><strong>{card.value}</strong><span>{card.note}</span></div><SparkBars tone={card.tone} /></article>)}
+        {statCards.map((card) => <article className={`console-stat-card ${card.tone}`} key={card.label}><div><small>{card.label}</small><strong>{card.value}</strong><span>{card.note}</span></div></article>)}
       </section>
 
+      <nav className="mobile-section-tabs" aria-label={en ? "Statistics sections" : "Nội dung thống kê"}>
+        {[["trend", en ? "Trend" : "Xu hướng"], ["distribution", en ? "Distribution" : "Phân bố"], ["recent", en ? "Recent" : "Gần đây"]].map(([id, label]) => (
+          <button type="button" key={id} aria-pressed={mobilePanel === id} onClick={() => setMobilePanel(id)}>{label}</button>
+        ))}
+      </nav>
       <section className="console-analytics-grid">
         <article className="console-panel console-trend-panel">
           <header><div><span>{en ? "RISK TELEMETRY" : "DỮ LIỆU RỦI RO"}</span><h3>{en ? "Recent risk trend" : "Xu hướng rủi ro"}</h3><p>{en ? "Last 10 checks" : "10 lượt kiểm tra gần nhất"}</p></div><b><i /> {en ? "Risk score" : "Điểm rủi ro"} <strong>0–100</strong></b></header>

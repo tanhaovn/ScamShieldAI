@@ -16,6 +16,7 @@ phishing_dataset/
 .pytest_cache/
 .pytest-work/
 .codex-work/
+.tmp-whitebox/
 outputs/
 artifacts/
 tmp_testplan/

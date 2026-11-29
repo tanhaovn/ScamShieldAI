@@ -5,13 +5,14 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+
 # AI modules read several feature flags at import time, so environment values
 # must be loaded before routers import the analysis service.
-load_dotenv()
+load_dotenv(PROJECT_ROOT / ".env")
 
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
 FRONTEND_DIR = PROJECT_ROOT / "frontend-react"
-UPLOAD_DIR = PROJECT_ROOT / "uploads"
+UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR") or PROJECT_ROOT / "uploads").resolve()
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 USE_DEEPFAKE_MODEL = os.getenv("USE_DEEPFAKE_MODEL", "false").lower() == "true"
@@ -22,7 +23,7 @@ APP_ENV = os.getenv(
     "production" if RENDER_RUNTIME else "development",
 ).strip().lower()
 
-if APP_ENV == "production" and JWT_SECRET == "dev-secret-key-change-me":
+if APP_ENV == "production" and (len(JWT_SECRET) < 32 or JWT_SECRET in {"dev-secret-key-change-me", "replace-with-a-long-random-secret"}):
     raise RuntimeError("JWT_SECRET bắt buộc phải được cấu hình an toàn trong production")
 
 ADMIN_EMAIL = os.getenv(

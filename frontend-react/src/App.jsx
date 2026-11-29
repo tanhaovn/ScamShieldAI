@@ -1,3 +1,4 @@
+import { browserStorage } from "./utils/browserStorage";
 import { useEffect, useState } from "react";
 import Button from "./components/Button";
 import Card from "./components/Card";
@@ -12,6 +13,8 @@ import OverviewPage from "./pages/Overview/OverviewPage";
 import ProfilePage from "./pages/Profile/ProfilePage";
 import ScanPage from "./pages/Scan/ScanPage";
 import StatisticsPage from "./pages/Statistics/StatisticsPage";
+import "./theme.css";
+import "./mobile.css";
 
 function StatusRadar() {
   return (
@@ -28,9 +31,9 @@ function StatusRadar() {
 
 function App() {
   const app = useAppController();
-  const [language, setLanguageState] = useState(() => localStorage.getItem("scam-language") || "vi");
+  const [language, setLanguageState] = useState(() => browserStorage.getItem("scam-language") || "vi");
   const [theme, setTheme] = useState(() => {
-    const savedTheme = localStorage.getItem("scam-theme");
+    const savedTheme = browserStorage.getItem("scam-theme");
     if (savedTheme) return savedTheme;
     return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   });
@@ -42,9 +45,9 @@ function App() {
     profile: ["Tài khoản của bạn", "Dữ liệu và lịch sử đang lưu trên thiết bị"],
     login: ["Tài khoản người dùng", "Đăng nhập để đồng bộ lịch sử kiểm tra"],
     "admin-login": ["Đăng nhập quản trị", "Khu vực dành riêng cho quản trị viên"],
-    "admin-dataset": ["Training Dataset", "Quản lý dữ liệu phục vụ huấn luyện"],
-    "admin-models": ["AI Models", "Quản lý các phiên bản mô hình"],
-    "admin-evaluations": ["Đánh giá Model", "Theo dõi chỉ số chất lượng mô hình"],
+    "admin-dataset": ["Dữ liệu huấn luyện", "Quản lý dữ liệu phục vụ huấn luyện"],
+    "admin-models": ["Mô hình AI", "Quản lý các phiên bản mô hình"],
+    "admin-evaluations": ["Đánh giá mô hình", "Theo dõi chỉ số chất lượng mô hình"],
     "admin-keywords": ["Từ khóa lừa đảo", "Quản lý quy tắc phát hiện đang hoạt động"],
     "admin-feedback": ["Phản hồi người dùng", "Xem xác nhận và góp ý từ các lượt kiểm tra"],
     "admin-devices": ["Quản lý thiết bị", "Theo dõi thiết bị truy cập và khu vực gần đúng theo IP"],
@@ -71,12 +74,12 @@ function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
-    localStorage.setItem("scam-theme", theme);
+    browserStorage.setItem("scam-theme", theme);
   }, [theme]);
 
   useEffect(() => {
     document.documentElement.lang = language;
-    localStorage.setItem("scam-language", language);
+    browserStorage.setItem("scam-language", language);
   }, [language]);
 
   function setLanguage(nextLanguage) {
@@ -109,7 +112,10 @@ function App() {
         <OverviewPage
           history={app.history}
           user={app.me}
-          onStartScan={() => app.navigate("scan")}
+          onStartScan={(mode) => {
+            if (typeof mode === "string") app.setScanMode(mode);
+            app.navigate("scan");
+          }}
           onOpenStatistics={() => app.navigate("statistics")}
           language={language}
           backendStatus={app.backendStatus}
@@ -188,6 +194,14 @@ function App() {
 
   const [pageTitle, pageDescription] =
     pageMeta[app.activePage] || ["Scam Detector", language === "en" ? "Risk analysis system" : "Hệ thống phân tích rủi ro"];
+  const preferences = (
+    <PreferencesControl
+      language={language}
+      setLanguage={setLanguage}
+      theme={theme}
+      toggleTheme={() => setTheme((current) => current === "dark" ? "light" : "dark")}
+    />
+  );
 
   return (
     <div className={`app-shell ${app.activePage.startsWith("admin-") ? "admin-shell" : "public-shell"} route-${app.activePage}`}>
@@ -199,6 +213,7 @@ function App() {
         onLogin={() => app.navigate("login")}
         onAdminLogin={() => app.navigate("admin-login")}
         language={language}
+        preferences={preferences}
       />
       <section className="app-stage">
         <header className="workspace-topbar">
@@ -208,12 +223,7 @@ function App() {
             <p>{pageDescription}</p>
           </div>
           <div className="workspace-actions">
-            <PreferencesControl
-              language={language}
-              setLanguage={setLanguage}
-              theme={theme}
-              toggleTheme={() => setTheme((current) => current === "dark" ? "light" : "dark")}
-            />
+            {app.activePage.startsWith("admin-") && preferences}
             <div className={`workspace-status backend-${app.backendStatus.state}`}>
               <StatusRadar />
               <div>

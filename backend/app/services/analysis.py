@@ -186,8 +186,11 @@ def analyze_content_payload(
         combined_score = max(combined_score, 60)
     if (
         trusted_domains_only
+        and domain_score < 20
         and int(text_result.risk_score) < 25
         and not safe_browsing_result.matches
+        # An official URL in OCR cannot establish safety of the whole image.
+        and (not image_path or vlm_confident_safe)
     ):
         combined_score = min(combined_score, 15)
 

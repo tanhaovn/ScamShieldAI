@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 const iconPaths = {
   scan: ["M4 8V5a1 1 0 0 1 1-1h3", "M16 4h3a1 1 0 0 1 1 1v3", "M20 16v3a1 1 0 0 1-1 1h-3", "M8 20H5a1 1 0 0 1-1-1v-3", "M8 12h8"],
   shield: ["M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6Z", "m9 12 2 2 4-5"],
@@ -19,6 +21,7 @@ function Icon({ name }) {
 
 export default function OverviewPage({ history, user, onStartScan, onOpenStatistics, language = "vi" }) {
   const en = language === "en";
+  const [mobilePanel, setMobilePanel] = useState("tools");
   const stats = history.reduce((summary, item) => {
     summary.total += 1;
     summary.score += Number(item.risk_score) || 0;
@@ -32,7 +35,7 @@ export default function OverviewPage({ history, user, onStartScan, onOpenStatist
   const firstName = (displayName || (en ? "Guest" : "bạn")).trim().split(/\s+/).pop();
 
   return (
-    <div className="console-overview">
+    <div className="console-overview" data-mobile-panel={mobilePanel}>
       <section className="console-hero">
         <div className="console-hero-copy">
           <span className="console-live"><i /> {en ? "FREE DIGITAL SAFETY CHECK" : "KIỂM TRA AN TOÀN SỐ MIỄN PHÍ"}</span>
@@ -50,17 +53,26 @@ export default function OverviewPage({ history, user, onStartScan, onOpenStatist
 
         <div className="public-protection-visual" aria-label={en ? `Average risk ${avgRisk} out of 100` : `Rủi ro trung bình ${avgRisk} trên 100`}>
           <span className="protection-orbit orbit-one" /><span className="protection-orbit orbit-two" /><span className="protection-orbit orbit-three" />
-          <div className="protection-eye-character" aria-hidden="true">
-            <div className="protection-eye-face">
-              <img className="protection-eye-asset" src="/static/hero-safety-eye.png" alt="" />
-              <span className="protection-eye-lid" />
-            </div>
+          <div className="protection-eye-character is-video" aria-hidden="true">
+            <svg className="protection-video-filter" width="0" height="0" focusable="false">
+              <filter id="remove-video-black" colorInterpolationFilters="sRGB">
+                <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  10 10 10 0 -1.15" />
+              </filter>
+            </svg>
+            <video className="protection-eye-video" autoPlay muted loop playsInline preload="auto" poster="/static/hero-safety-eye.png">
+              <source src="/static/hero-safety-eye.mp4" type="video/mp4" />
+            </video>
           </div>
           <span className="protection-tag protection-ai">AI</span><span className="protection-tag protection-url">URL</span><span className="protection-tag protection-ocr">OCR</span>
           <div className="protection-summary"><span><strong>{stats.total}</strong>{en ? "checks" : "lượt kiểm tra"}</span><span><strong>{safePercent}%</strong>{en ? "safe" : "an toàn"}</span></div>
         </div>
       </section>
 
+      <nav className="mobile-section-tabs" aria-label={en ? "Home sections" : "Nội dung trang chủ"}>
+        {[["tools", en ? "Quick check" : "Kiểm tra nhanh"], ["guide", en ? "Safety guide" : "Hướng dẫn"], ["activity", en ? "My activity" : "Hoạt động"]].map(([id, label]) => (
+          <button type="button" key={id} aria-pressed={mobilePanel === id} onClick={() => setMobilePanel(id)}>{label}</button>
+        ))}
+      </nav>
       <section className="public-services-section">
         <header><span>{en ? "FREE TOOLS" : "CÔNG CỤ MIỄN PHÍ"}</span><h3>{en ? "Check suspicious content in one place" : "Kiểm tra nội dung đáng ngờ tại một nơi"}</h3><p>{en ? "Choose the type of information you received. The same analysis flow will explain the risks and recommend next steps." : "Chọn loại thông tin bạn nhận được. Hệ thống sẽ giải thích tín hiệu rủi ro và đề xuất cách xử lý tiếp theo."}</p></header>
         <div className="public-service-grid">
@@ -69,7 +81,7 @@ export default function OverviewPage({ history, user, onStartScan, onOpenStatist
             ["link", en ? "Links & domains" : "Link & tên miền", en ? "Review URL structure and security intelligence." : "Đối chiếu cấu trúc URL và nguồn dữ liệu an toàn."],
             ["eye", en ? "Messages & email" : "Tin nhắn & email", en ? "Spot impersonation, urgency and payment traps." : "Phát hiện mạo danh, thúc ép và bẫy chuyển tiền."],
             ["brain", en ? "PDF documents" : "Tài liệu PDF", en ? "Extract and review notices, invoices and forms." : "Trích xuất và kiểm tra giấy báo, hóa đơn và biểu mẫu."],
-          ].map(([icon, title, copy]) => <button type="button" onClick={onStartScan} key={title}><span><Icon name={icon} /></span><strong>{title}</strong><p>{copy}</p></button>)}
+          ].map(([icon, title, copy], index) => <button type="button" onClick={() => onStartScan(["image", "url", "text", "pdf"][index])} key={title}><span><Icon name={icon} /></span><strong>{title}</strong><p>{copy}</p></button>)}
         </div>
       </section>
 

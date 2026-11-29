@@ -77,7 +77,7 @@ function NavGroup({ label, items, activePage, navigate, language, mobileAction }
   );
 }
 
-export default function Navbar({ activePage, navigate, user, onLogout, onLogin, onAdminLogin, language = "vi" }) {
+export default function Navbar({ activePage, navigate, user, onLogout, onLogin, onAdminLogin, language = "vi", preferences }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const isAdmin = user.role === "admin";
   const isAdminLayout = activePage.startsWith("admin-");
@@ -98,6 +98,7 @@ export default function Navbar({ activePage, navigate, user, onLogout, onLogin, 
 
   if (!isAdminLayout) {
     return (
+      <>
       <header className="site-header">
         <div className="site-header-inner">
           <button className="site-brand" onClick={() => goTo("overview")} aria-label={isEnglish ? "Scam Detector home" : "Trang chủ Scam Detector"}>
@@ -119,6 +120,7 @@ export default function Navbar({ activePage, navigate, user, onLogout, onLogin, 
             <button className="site-live-pill" type="button" onClick={() => goTo("scan")}><i />{isEnglish ? "Detector live" : "Bộ quét trực tuyến"}</button>
             {isAdmin && <button className="site-admin-link" onClick={() => goTo("admin-dataset")}>{isEnglish ? "Admin" : "Quản trị"}</button>}
             <button className="site-primary-action" onClick={() => goTo("scan")}>{isEnglish ? "Check now" : "Kiểm tra ngay"}</button>
+            {preferences}
             <button className="site-account-button" onClick={isSignedIn ? () => goTo("profile") : onLogin} title={displayName}>
               <span>{initials}</span><b>{isSignedIn ? displayName : (isEnglish ? "Sign in" : "Đăng nhập")}</b>
             </button>
@@ -133,8 +135,20 @@ export default function Navbar({ activePage, navigate, user, onLogout, onLogin, 
           {primaryItems.map((item) => <button key={item.page} className={activePage === item.page ? "active" : ""} onClick={() => goTo(item.page)}><NavIcon name={item.icon} />{item[language] || item.vi}</button>)}
           {isAdmin && <button onClick={() => goTo("admin-dataset")}><NavIcon name="database" />{isEnglish ? "Administration" : "Quản trị hệ thống"}</button>}
           {!isSignedIn && <button onClick={() => { setMobileOpen(false); onLogin(); }}><NavIcon name="login" />{isEnglish ? "Sign in / Register" : "Đăng nhập / Đăng ký"}</button>}
+          {isSignedIn && <button onClick={() => { setMobileOpen(false); onLogout(); }}><NavIcon name="logout" />{isEnglish ? "Sign out" : "Đăng xuất"}</button>}
         </div>
       </header>
+      <nav className="mobile-bottom-nav" aria-label={isEnglish ? "Quick navigation" : "Điều hướng nhanh"}>
+        {[primaryItems[0], primaryItems[1], primaryItems[3], primaryItems[2], primaryItems[4]].map((item) => (
+          <button type="button" key={item.page} onClick={() => goTo(item.page)}
+            className={activePage === item.page ? "active" : ""}
+            aria-current={activePage === item.page ? "page" : undefined}>
+            <NavIcon name={item.icon} />
+            <span>{item.page === "overview" ? (isEnglish ? "Home" : "Trang chủ") : item.page === "scan" ? (isEnglish ? "Check" : "Kiểm tra") : item[language] || item.vi}</span>
+          </button>
+        ))}
+      </nav>
+      </>
     );
   }
 

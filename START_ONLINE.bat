@@ -11,9 +11,15 @@ if not exist ".venv\Scripts\python.exe" (
 )
 
 echo Dang khoi dong he thong va tao link Online...
-".venv\Scripts\python.exe" scripts\run_online.py
+".venv\Scripts\python.exe" -u scripts\run_online.py %*
+set "ONLINE_EXIT_CODE=%ERRORLEVEL%"
 
 echo.
-echo He thong da dung.
+if not "%ONLINE_EXIT_CODE%"=="0" (
+    echo [LOI] Khong the duy tri che do online. Xem thong bao o tren.
+    echo Log chi tiet: runtime\online-backend.log va runtime\online-cloudflared.log
+) else (
+    echo He thong da dung.
+)
 pause
-endlocal
+exit /b %ONLINE_EXIT_CODE%

@@ -1,4 +1,7 @@
+import { browserStorage } from "../utils/browserStorage";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { readJsonResponse } from "../utils/apiResponse";
+import { createScanRequestGate } from "../utils/scanRequestGate";
 
 export const API_BASE = import.meta.env.VITE_API_BASE || (typeof window !== "undefined" && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1" ? "" : "http://localhost:8000");
 
@@ -9,28 +12,30 @@ const DEVICE_ID_KEY = "scam_detector_device_id";
 
 function loadGuestHistory() {
   try {
-    const value = JSON.parse(localStorage.getItem(GUEST_HISTORY_KEY) || "[]");
-    return Array.isArray(value) ? value : [];
+    const value = JSON.parse(browserStorage.getItem(GUEST_HISTORY_KEY) || "[]");
+    return Array.isArray(value) ? value.filter((item) => item && typeof item === "object" && !Array.isArray(item)) : [];
   } catch {
     return [];
   }
 }
 
 function saveGuestHistory(items) {
-  localStorage.setItem(GUEST_HISTORY_KEY, JSON.stringify(items));
+  if (!browserStorage.setItem(GUEST_HISTORY_KEY, JSON.stringify(items))) {
+    alert("Không lưu được lịch sử lâu dài trên trình duyệt. Kết quả hiện chỉ được giữ trong phiên này.");
+  }
   return items;
 }
 
 function createGuestUser() {
-  let createdAt = localStorage.getItem(GUEST_SINCE_KEY);
+  let createdAt = browserStorage.getItem(GUEST_SINCE_KEY);
   if (!createdAt) {
     createdAt = new Date().toISOString();
-    localStorage.setItem(GUEST_SINCE_KEY, createdAt);
+    browserStorage.setItem(GUEST_SINCE_KEY, createdAt);
   }
   return {
     id: "guest-device",
     email: "Không yêu cầu email",
-    full_name: localStorage.getItem(GUEST_NAME_KEY) || "Người dùng khách",
+    full_name: browserStorage.getItem(GUEST_NAME_KEY) || "Người dùng khách",
     role: "guest",
     is_active: true,
     created_at: createdAt,
@@ -39,10 +44,10 @@ function createGuestUser() {
 }
 
 function getDeviceId() {
-  let value = localStorage.getItem(DEVICE_ID_KEY);
+  let value = browserStorage.getItem(DEVICE_ID_KEY);
   if (!value) {
     value = globalThis.crypto?.randomUUID?.() || `device-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    localStorage.setItem(DEVICE_ID_KEY, value);
+    browserStorage.setItem(DEVICE_ID_KEY, value);
   }
   return value;
 }
@@ -105,17 +110,19 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 90000) {
 }
 
 export default function useAppController() {
-  const [token, setToken] = useState(localStorage.getItem("token") || "");
+  const [token, setToken] = useState(browserStorage.getItem("token") || "");
+  const tokenRef = useRef(token);
+  tokenRef.current = token;
   const [me, setMe] = useState(() => createGuestUser());
   const [form, setForm] = useState({ email: "", password: "", full_name: "" });
   const [authMode, setAuthMode] = useState("login");
   const [scanMode, setScanModeState] = useState("image");
   const [file, setFile] = useState(null);
+  const scanRequests = useRef(null);
+  if (!scanRequests.current) scanRequests.current = createScanRequestGate();
   const [imagePreview, setImagePreview] = useState("");
   const [textInput, setTextInput] = useState("");
   const [urlInput, setUrlInput] = useState("");
-  const [batchInput, setBatchInput] = useState("");
-  const [batchResults, setBatchResults] = useState([]);
   const [documentFile, setDocumentFile] = useState(null);
   const [isCameraOpen, setIsCameraOpen] = useState(false);
   const [cameraStream, setCameraStream] = useState(null);
@@ -169,6 +176,16 @@ export default function useAppController() {
     }),
     [token],
   );
+
+  useEffect(() => {
+    const syncPage = () => setActivePage(window.location.hash.replace("#", "") || "overview");
+    window.addEventListener("hashchange", syncPage);
+    return () => window.removeEventListener("hashchange", syncPage);
+  }, []);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [activePage]);
 
   async function refreshBackendStatus() {
     try {
@@ -227,10 +244,27 @@ export default function useAppController() {
     detectDeviceInfo().then((device) => locateByIp({ device_id: getDeviceId(), ...device }));
   }, []);
 
+  function invalidatePendingScan() {
+    scanRequests.current.invalidate();
+    setLoading(false);
+  }
+
   function setScanMode(mode) {
+    invalidatePendingScan();
     setScanModeState(mode);
     setResult(null);
-    setBatchResults([]);
+  }
+
+  function updateTextInput(value) {
+    invalidatePendingScan();
+    setTextInput(value);
+    setResult(null);
+  }
+
+  function updateUrlInput(value) {
+    invalidatePendingScan();
+    setUrlInput(value);
+    setResult(null);
   }
 
   useEffect(() => {
@@ -239,25 +273,29 @@ export default function useAppController() {
       setHistory(loadGuestHistory());
       return;
     }
-    fetch(`${API_BASE}/me`, { headers: authHeaders })
-      .then((res) => (res.ok ? res.json() : null))
+    let active = true;
+    fetchWithTimeout(`${API_BASE}/me`, { headers: authHeaders }, 15000)
+      .then(async (res) => {
+        if (res.status === 401 || res.status === 403) return null;
+        if (!res.ok) throw new Error("Account server unavailable");
+        return readJsonResponse(res);
+      })
       .then((data) => {
+        if (!active) return;
         if (data?.id) {
           setMe(data);
           return;
         }
-        localStorage.removeItem("token");
+        browserStorage.removeItem("token");
         setToken("");
         setMe(createGuestUser());
         setHistory(loadGuestHistory());
       })
       .catch(() => {
-        localStorage.removeItem("token");
-        setToken("");
-        setMe(createGuestUser());
-        setHistory(loadGuestHistory());
+        // A temporary network/server failure must not erase a valid session.
       });
-  }, [token, authHeaders]);
+    return () => { active = false; };
+  }, [token, authHeaders, backendStatus.state]);
 
   useEffect(() => {
     fetchCategories();
@@ -275,7 +313,7 @@ export default function useAppController() {
     } else if (!token) {
       setHistory(loadGuestHistory());
     }
-  }, [token, me?.role]);
+  }, [token, me?.role, backendStatus.state === "online"]);
 
   useEffect(() => {
     if (!token || me?.role !== "admin") return undefined;
@@ -290,6 +328,10 @@ export default function useAppController() {
   }, [activePage, token, me?.role]);
 
   useEffect(() => {
+    return () => { if (imagePreview.startsWith("blob:")) URL.revokeObjectURL(imagePreview); };
+  }, [imagePreview]);
+
+  useEffect(() => {
     if (videoRef.current && cameraStream)
       videoRef.current.srcObject = cameraStream;
   }, [cameraStream]);
@@ -298,75 +340,54 @@ export default function useAppController() {
     return () => cameraStream?.getTracks().forEach((track) => track.stop());
   }, [cameraStream]);
 
-  async function fetchCategories() {
-    const res = await fetch(`${API_BASE}/scam-categories`, {
-      headers: authHeaders,
-    });
-    if (res.ok) {
-      const data = await res.json();
-      setCategories(data);
-      if (data.length && !selectedCategoryId)
-        setSelectedCategoryId(String(data[0].id));
+  async function fetchList(path, apply) {
+    const requestToken = token;
+    try {
+      const res = await fetchWithTimeout(`${API_BASE}${path}`, { headers: authHeaders }, 15000);
+      if (!res.ok) return;
+      const data = await readJsonResponse(res);
+      if (tokenRef.current === requestToken && Array.isArray(data)) apply(data);
+    } catch {
+      // The health monitor retries after a connection failure. Keep current data.
     }
   }
 
-  async function fetchHistory() {
+  function fetchCategories() {
+    return fetchList("/scam-categories", (data) => {
+      setCategories(data);
+      if (data.length && !selectedCategoryId) setSelectedCategoryId(String(data[0].id));
+    });
+  }
+
+  function fetchHistory() {
     if (!token || me?.role === "guest") {
       setHistory(loadGuestHistory());
       return;
     }
-    const res = await fetch(`${API_BASE}/scan-history`, {
-      headers: authHeaders,
-    });
-    if (res.ok) {
-      const databaseHistory = await res.json();
-      setHistory(databaseHistory);
-    }
+    return fetchList("/scan-history", setHistory);
   }
 
-  async function fetchDatasets() {
-    const res = await fetch(`${API_BASE}/training-dataset`, {
-      headers: authHeaders,
-    });
-    if (res.ok) setDatasets(await res.json());
-  }
+  function fetchDatasets() { return fetchList("/training-dataset", setDatasets); }
+  function fetchModels() { return fetchList("/ai-models", setModels); }
+  function fetchEvaluations() { return fetchList("/model-evaluations", setEvaluations); }
+  function fetchLogs() { return fetchList("/system-logs", setLogs); }
+  function fetchKeywords() { return fetchList("/scam-keywords", setKeywords); }
+  function fetchFeedback() { return fetchList("/scan-feedback", setFeedback); }
+  function fetchDevices() { return fetchList("/admin/devices", setDevices); }
 
-  async function fetchModels() {
-    const res = await fetch(`${API_BASE}/ai-models`, { headers: authHeaders });
-    if (res.ok) setModels(await res.json());
-  }
-
-  async function fetchEvaluations() {
-    const res = await fetch(`${API_BASE}/model-evaluations`, {
-      headers: authHeaders,
-    });
-    if (res.ok) setEvaluations(await res.json());
-  }
-
-  async function fetchLogs() {
-    const res = await fetch(`${API_BASE}/system-logs`, {
-      headers: authHeaders,
-    });
-    if (res.ok) setLogs(await res.json());
-  }
-
-  async function fetchKeywords() {
-    const res = await fetch(`${API_BASE}/scam-keywords`, { headers: authHeaders });
-    if (res.ok) setKeywords(await res.json());
-  }
-
-  async function fetchFeedback() {
-    const res = await fetch(`${API_BASE}/scan-feedback`, { headers: authHeaders });
-    if (res.ok) setFeedback(await res.json());
-  }
-
-  async function fetchDevices() {
-    const res = await fetch(`${API_BASE}/admin/devices`, { headers: authHeaders });
-    if (res.ok) setDevices(await res.json());
+  function withRequestErrors(handler) {
+    return async (...args) => {
+      try { await handler(...args); }
+      catch (error) { alert(error.message || "Không kết nối được máy chủ. Vui lòng thử lại."); }
+    };
   }
 
   function completeAuth(data) {
-    localStorage.setItem("token", data.token);
+    invalidatePendingScan();
+    setResult(null);
+    setSelectedHistory(null);
+    setHistory([]);
+    browserStorage.setItem("token", data.token);
     setToken(data.token);
     setMe(data.user);
     setForm({ email: "", password: "", full_name: "" });
@@ -388,7 +409,7 @@ export default function useAppController() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
+      const data = await readJsonResponse(res);
       if (!res.ok) {
         setAuthError(data.detail || "Không thể xác thực tài khoản");
         return;
@@ -404,7 +425,7 @@ export default function useAppController() {
   async function updateProfile(fullName) {
     if (!token || me?.role === "guest") {
       const normalized = fullName.trim().replace(/\s+/g, " ");
-      localStorage.setItem(GUEST_NAME_KEY, normalized);
+      browserStorage.setItem(GUEST_NAME_KEY, normalized);
       const guest = { ...createGuestUser(), full_name: normalized };
       setMe(guest);
       return guest;
@@ -414,7 +435,7 @@ export default function useAppController() {
       headers: authHeaders,
       body: JSON.stringify({ full_name: fullName }),
     });
-    const data = await res.json();
+    const data = await readJsonResponse(res);
     if (!res.ok) {
       throw new Error(data.detail || "Không thể cập nhật hồ sơ");
     }
@@ -428,6 +449,7 @@ export default function useAppController() {
       alert("Vui lòng chọn ảnh trước khi phân tích");
       return;
     }
+    const request = scanRequests.current.begin();
     setLoading(true);
     const body = new FormData();
     body.append("file", file);
@@ -442,7 +464,8 @@ export default function useAppController() {
         headers: requestHeaders,
         body,
       });
-      const data = await res.json();
+      const data = await readJsonResponse(res);
+      if (!scanRequests.current.isCurrent(request)) return;
       if (!res.ok) {
         alert(data.detail || "Lỗi phân tích ảnh");
         return;
@@ -450,9 +473,10 @@ export default function useAppController() {
       setBackendStatus((current) => ({ ...current, state: "online", checkedAt: new Date().toISOString() }));
       finalizeAnalysis(data, file.name);
     } catch (error) {
+      if (!scanRequests.current.isCurrent(request)) return;
       alert(error.name === "AbortError" ? "Phân tích quá 90 giây. Máy chủ đã dừng chờ; vui lòng thử lại." : "Không kết nối được máy chủ phân tích");
     } finally {
-      setLoading(false);
+      if (scanRequests.current.isCurrent(request)) setLoading(false);
     }
   }
 
@@ -513,12 +537,6 @@ export default function useAppController() {
       const body = new FormData();
       body.append("file", documentFile);
       options.body = body;
-    } else if (scanMode === "batch") {
-      const urls = batchInput.split(/[\r\n,;]+/).map((value) => value.trim()).filter(Boolean);
-      if (!urls.length) { alert("Vui lòng nhập ít nhất một URL"); return; }
-      endpoint = "/check-urls-batch";
-      options.headers = { "Content-Type": "application/json" };
-      options.body = JSON.stringify({ urls: urls.slice(0, 50) });
     } else {
       return handleScan(event);
     }
@@ -530,29 +548,28 @@ export default function useAppController() {
       };
     }
 
+    const request = scanRequests.current.begin();
     setLoading(true);
     try {
-      const res = await fetchWithTimeout(`${API_BASE}${endpoint}`, options, scanMode === "batch" ? 180000 : 90000);
-      const data = await res.json();
+      const res = await fetchWithTimeout(`${API_BASE}${endpoint}`, options, 90000);
+      const data = await readJsonResponse(res);
+      if (!scanRequests.current.isCurrent(request)) return;
       if (!res.ok) {
         alert(data.detail || "Không thể phân tích nội dung");
         return;
       }
       setBackendStatus((current) => ({ ...current, state: "online", checkedAt: new Date().toISOString() }));
-      if (scanMode === "batch") {
-        setBatchResults(data.results || []);
-        if (token) fetchHistory();
-        return;
-      }
       finalizeAnalysis(data, fallbackName);
     } catch (error) {
+      if (!scanRequests.current.isCurrent(request)) return;
       alert(error.name === "AbortError" ? "Yêu cầu mất quá nhiều thời gian. Vui lòng thử lại với ít nội dung hơn." : "Không kết nối được máy chủ phân tích");
     } finally {
-      setLoading(false);
+      if (scanRequests.current.isCurrent(request)) setLoading(false);
     }
   }
 
   function handleImageSelect(event) {
+    invalidatePendingScan();
     const selectedFile = event.target.files[0];
     setFile(selectedFile || null);
     setImagePreview(selectedFile ? URL.createObjectURL(selectedFile) : "");
@@ -560,11 +577,13 @@ export default function useAppController() {
   }
 
   function handleDocumentSelect(event) {
+    invalidatePendingScan();
     const selectedFile = event.target.files[0];
     if (selectedFile && selectedFile.size > 15 * 1024 * 1024) {
       alert("PDF tối đa 15 MB");
       event.target.value = "";
       setDocumentFile(null);
+      setResult(null);
       return;
     }
     setDocumentFile(selectedFile || null);
@@ -621,6 +640,7 @@ export default function useAppController() {
         const capturedFile = new File([blob], `camera-${Date.now()}.jpg`, {
           type: "image/jpeg",
         });
+        invalidatePendingScan();
         setFile(capturedFile);
         setImagePreview(URL.createObjectURL(capturedFile));
         setResult(null);
@@ -645,7 +665,7 @@ export default function useAppController() {
         scam_category_id: Number(datasetForm.scam_category_id || 0) || null,
       }),
     });
-    const data = await res.json();
+    const data = await readJsonResponse(res);
     if (!res.ok) {
       alert(data.detail || "Không thể tạo dataset");
       return;
@@ -670,7 +690,7 @@ export default function useAppController() {
       headers: authHeaders,
       body: JSON.stringify(modelForm),
     });
-    const data = await res.json();
+    const data = await readJsonResponse(res);
     if (!res.ok) {
       alert(data.detail || "Không thể tạo model");
       return;
@@ -694,7 +714,7 @@ export default function useAppController() {
         ),
       }),
     });
-    const data = await res.json();
+    const data = await readJsonResponse(res);
     if (!res.ok) {
       alert(data.detail || "Không thể lưu đánh giá");
       return;
@@ -716,7 +736,7 @@ export default function useAppController() {
         method: "POST",
         headers: authHeaders,
       }, 180000);
-      const data = await res.json();
+      const data = await readJsonResponse(res);
       if (!res.ok) {
         alert(data.detail || "Không thể chạy bộ đánh giá tự động");
         return;
@@ -744,7 +764,7 @@ export default function useAppController() {
       headers: authHeaders,
       body: JSON.stringify(logForm),
     });
-    const data = await res.json();
+    const data = await readJsonResponse(res);
     if (!res.ok) {
       alert(data.detail || "Không thể ghi log");
       return;
@@ -756,14 +776,17 @@ export default function useAppController() {
   async function handleCreateKeyword(event) {
     event.preventDefault();
     const res = await fetch(`${API_BASE}/scam-keywords`, { method: "POST", headers: authHeaders, body: JSON.stringify({ ...keywordForm, weight: Number(keywordForm.weight) }) });
-    const data = await res.json();
+    const data = await readJsonResponse(res);
     if (!res.ok) { alert(data.detail || "Không thể thêm từ khóa"); return; }
     setKeywordForm({ keyword: "", category: "phishing", weight: "10" });
     fetchKeywords();
   }
 
   function logout() {
-    localStorage.removeItem("token");
+    invalidatePendingScan();
+    closeCamera();
+    setSelectedHistory(null);
+    browserStorage.removeItem("token");
     setToken("");
     setMe(createGuestUser());
     setResult(null);
@@ -809,12 +832,9 @@ export default function useAppController() {
     handleContentScan,
     handleImageSelect,
     textInput,
-    setTextInput,
+    setTextInput: updateTextInput,
     urlInput,
-    setUrlInput,
-    batchInput,
-    setBatchInput,
-    batchResults,
+    setUrlInput: updateUrlInput,
     documentFile,
     handleDocumentSelect,
     isCameraOpen,
@@ -843,7 +863,7 @@ export default function useAppController() {
     fetchDevices,
     keywordForm,
     setKeywordForm,
-    handleCreateKeyword,
+    handleCreateKeyword: withRequestErrors(handleCreateKeyword),
     datasetForm,
     setDatasetForm,
     modelForm,
@@ -852,9 +872,9 @@ export default function useAppController() {
     setEvaluationForm,
     logForm,
     setLogForm,
-    handleCreateDataset,
-    handleCreateModel,
-    handleCreateEvaluation,
-    handleCreateLog,
+    handleCreateDataset: withRequestErrors(handleCreateDataset),
+    handleCreateModel: withRequestErrors(handleCreateModel),
+    handleCreateEvaluation: withRequestErrors(handleCreateEvaluation),
+    handleCreateLog: withRequestErrors(handleCreateLog),
   };
 }

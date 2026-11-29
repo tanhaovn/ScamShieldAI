@@ -181,6 +181,7 @@ def main() -> int:
     parser.add_argument("--admin-password", required=True)
     parser.add_argument("--work-dir", type=Path, default=ROOT / ".pytest-work" / "black-box")
     parser.add_argument("--json-out", type=Path)
+    parser.add_argument("--require-external-ai", action="store_true", help="Require Gemini to answer instead of accepting the documented 503 when it is unavailable")
     args = parser.parse_args()
 
     generated = create_generated_files(args.work_dir)
@@ -314,26 +315,49 @@ def main() -> int:
         lambda r: r.status == 200 and r.json().get("total") == 3 and any(item.get("status") == "invalid" for item in r.json().get("results", [])),
     )
     run_case(
-        "analysis assistant grounded response",
+        "explanation assistant response contract",
         "assistant",
-        "200 non-empty answer",
+        "200 answer" if args.require_external_ai else "200 answer or explicit 503 unavailable",
         lambda: json_post(
-            "/analysis-assistant",
+            "/explain-result",
             {
                 "question": "Toi co nen chuyen tien khong?",
+                "language": "vi",
                 "risk_level": "nguy_hiem",
                 "risk_score": 90,
-                "highlighted_terms": ["chuyen khoan", "ma OTP"],
-                "urls": [],
-                "suggested_action": "Khong chuyen tien.",
-                "verdict": "Co dau hieu lua dao.",
+                "source_type": "text",
+                "explanation": "Co dau hieu lua dao va yeu cau chuyen tien.",
+                "extracted_text": "Chuyen khoan ngay va cung cap ma OTP.",
+                "evidence": [
+                    {
+                        "observation": "Yeu cau chuyen tien va cung cap OTP",
+                        "why_risky": "Nguoi gui dang tao ap luc de lay tien va ma xac thuc.",
+                    }
+                ],
             },
         ),
-        lambda r: r.status == 200 and len(r.json().get("answer", "")) > 20,
+        lambda r: (r.status == 200 and len(r.json().get("answer", "")) > 20)
+        or (not args.require_external_ai and r.status == 503 and isinstance(r.json().get("detail"), str) and bool(r.json()["detail"])),
     )
 
     # Authentication and authorization.
-    run_case("public registration disabled", "auth", "403", lambda: json_post("/register", {"email": "user@example.test", "password": "Secret123"}), lambda r: r.status == 403)
+    registration_email = f"blackbox-{uuid.uuid4().hex[:12]}@example.test"
+    run_case(
+        "public user registration",
+        "auth",
+        "201 user token",
+        lambda: json_post(
+            "/register",
+            {
+                "email": registration_email,
+                "password": "Secret123",
+                "full_name": "Black Box User",
+            },
+        ),
+        lambda r: r.status == 201
+        and r.json().get("user", {}).get("role") == "user"
+        and bool(r.json().get("token")),
+    )
     run_case("invalid admin login", "auth", "401", lambda: json_post("/login", {"email": args.admin_email, "password": "wrong-password"}), lambda r: r.status == 401)
     run_case("Google auth unavailable without client id", "auth", "503", lambda: json_post("/auth/google", {"credential": "x" * 30}), lambda r: r.status == 503)
     for endpoint in ("/me", "/scan-history", "/training-dataset", "/model-evaluations", "/system-logs", "/scam-keywords", "/scan-feedback"):
@@ -373,7 +397,7 @@ def main() -> int:
             "create model evaluation",
             "admin",
             "200 id",
-            lambda: json_post("/model-evaluations", {"ai_model_id": state["model_id"], "macro_f1": 0.75, "recall": 0.8, "false_alarm_rate": 0.1, "explanation_usefulness": 4.0}, auth_headers),
+            lambda: json_post("/model-evaluations", {"ai_model_id": state["model_id"], "macro_f1": 0.75, "recall": 0.8, "false_alarm_rate": 0.1, "explanation_usefulness": 0.8}, auth_headers),
             lambda r: r.status == 200 and bool(r.json().get("id")),
         )
     run_case("create training dataset record", "admin", "200 id", lambda: json_post("/training-dataset", {"image_url": "/uploads/black-box-placeholder.png", "is_anonymized": True, "is_verified": False}, auth_headers), lambda r: r.status == 200 and bool(r.json().get("id")))

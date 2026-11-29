@@ -25,12 +25,18 @@ def verify_password(password: str, password_hash: str) -> bool:
     if algorithm != "pbkdf2_sha256":
         return False
 
-    derived = hashlib.pbkdf2_hmac(
-        "sha256",
-        password.encode("utf-8"),
-        salt.encode("utf-8"),
-        int(iterations),
-    )
+    try:
+        iteration_count = int(iterations)
+        if iteration_count <= 0:
+            return False
+        derived = hashlib.pbkdf2_hmac(
+            "sha256",
+            password.encode("utf-8"),
+            salt.encode("utf-8"),
+            iteration_count,
+        )
+    except (TypeError, ValueError):
+        return False
     return hmac.compare_digest(derived.hex(), expected)
 
 

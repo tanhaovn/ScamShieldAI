@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from backend.app.api.dependencies import get_current_user
 from backend.app.db.database import get_db
-from backend.app.db.models import ScanFeedback, User
+from backend.app.db.models import ScanFeedback, ScanHistory, User
 from backend.app.schemas.scan import ScanFeedbackRequest
 
 
@@ -15,6 +15,8 @@ def create_scan_feedback(
     payload: ScanFeedbackRequest,
     db: Session = Depends(get_db),
 ):
+    if payload.scan_id is not None and not db.get(ScanHistory, payload.scan_id):
+        raise HTTPException(status_code=422, detail="Lượt kiểm tra không tồn tại")
     feedback = ScanFeedback(
         scan_id=payload.scan_id,
         client_scan_id=payload.client_scan_id,

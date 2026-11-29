@@ -76,6 +76,9 @@ Các bước bên dưới dành cho trường hợp cần cài hoặc chạy th�
 
 ### 1. Cài MySQL và tạo database
 
+Local mặc định dùng SQLite tại `scam_detector.db`, nên có thể bỏ qua bước MySQL.
+Chỉ chạy lệnh dưới đây nếu chủ động cấu hình dùng MySQL.
+
 ```bash
 mysql -u root -p < database/schema.sql
 ```
@@ -128,6 +131,19 @@ Server chạy tại `http://localhost:8000`. Xem docs tự động (Swagger UI) 
 - Chỉ Admin được truy cập Dataset, AI Models, đánh giá và system logs.
 - Tài khoản mặc định cho môi trường demo được tạo lúc backend khởi động; hãy đổi
   mật khẩu và `JWT_SECRET` trước khi triển khai thật.
+- Tài khoản admin chỉ được tạo nếu email cấu hình chưa tồn tại. Khởi động lại
+  không đặt lại mật khẩu, mở khóa tài khoản hoặc đổi quyền tài khoản có sẵn.
+
+### Chạy online trên Windows
+
+Nhấp đúp `START_ONLINE.bat` hoặc chạy `.\START_ONLINE.bat` trong PowerShell.
+Script build giao diện,
+chờ backend sẵn sàng, rồi tạo link HTTPS bằng Cloudflare. Giữ cửa sổ mở để duy trì
+link; nhấn Ctrl+C để dừng.
+
+Nếu khởi động lỗi, xem thông báo trong cửa sổ và hai file
+`runtime/online-backend.log`, `runtime/online-cloudflared.log`.
+Nếu báo `lookup api.trycloudflare.com: no such host`, kiểm tra kết nối và DNS.
 
 ## Test nhanh
 
@@ -178,6 +194,16 @@ python scripts/run_black_box_suite.py `
 ```
 
 Script xuất kết quả chi tiết ra file JSON được truyền qua `--json-out`.
+Mặc định bộ kiểm tra chấp nhận phản hồi 503 có thông báo rõ ràng khi Gemini chưa
+khả dụng. Thêm `--require-external-ai` nếu cần kiểm tra bắt buộc Gemini trả lời.
+
+Để chạy unit/regression tests, cài `pip install -r requirements-dev.txt`, rồi chạy
+`python -m pytest -q`. Chạy `npm test` trong `frontend-react` cho frontend.
+Pytest dùng database và thư mục upload riêng trong
+`.codex-work/tests`, không ghi tài khoản hoặc ảnh thử vào dữ liệu ứng dụng thật.
+GitHub Actions kiểm tra backend, frontend và build frontend mỗi lần push hoặc mở
+pull request. Dockerfile đóng gói backend, frontend đã build, model và OCR trong
+cùng một ứng dụng; `render.yaml` khai báo dịch vụ cùng PostgreSQL.
 
 ## Về phần "kiểm tra ảnh giả mạo" (visual forensics)
 

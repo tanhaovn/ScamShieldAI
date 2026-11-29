@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 
 from backend.app.api.dependencies import get_current_user
 from backend.app.core.config import APP_VERSION
@@ -73,6 +74,8 @@ def create_training_dataset(
 ):
     if current_user.role != "admin":
         raise HTTPException(status_code=403, detail="Chỉ admin mới được upload dataset huấn luyện")
+    if payload.scam_category_id is not None and not db.get(ScamCategory, payload.scam_category_id):
+        raise HTTPException(status_code=422, detail="Danh mục lừa đảo không tồn tại")
     dataset = TrainingDataset(
         image_url=payload.image_url,
         scam_category_id=payload.scam_category_id,
@@ -108,13 +111,19 @@ def create_ai_model(
 ):
     if current_user.role != "admin":
         raise HTTPException(status_code=403, detail="Chỉ admin mới được quản lý model")
+    if db.query(AiModel).filter(AiModel.version_name == payload.version_name).first():
+        raise HTTPException(status_code=409, detail="Phiên bản model đã tồn tại")
     model = AiModel(
         version_name=payload.version_name,
         description=payload.description,
         is_active=payload.is_active,
     )
     db.add(model)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Phiên bản model đã tồn tại") from exc
     db.refresh(model)
     return {"id": model.id, "version_name": model.version_name}
 
@@ -149,6 +158,8 @@ def create_model_evaluation(
 ):
     if current_user.role != "admin":
         raise HTTPException(status_code=403, detail="Chỉ admin mới được ghi đánh giá model")
+    if not db.get(AiModel, payload.ai_model_id):
+        raise HTTPException(status_code=422, detail="Model không tồn tại")
     evaluation = ModelEvaluation(
         ai_model_id=payload.ai_model_id,
         macro_f1=payload.macro_f1,
@@ -287,7 +298,11 @@ def create_scam_keyword(
         weight=payload.weight,
     )
     db.add(row)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Từ khóa đã tồn tại") from exc
     db.refresh(row)
     return {
         "id": row.id,
