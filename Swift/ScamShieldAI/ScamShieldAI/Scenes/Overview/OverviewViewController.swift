@@ -5,8 +5,8 @@ final class OverviewViewController: UIViewController {
     // MARK: - Constants
 
     private enum Layout {
-        static let horizontalPadding: CGFloat = 20
-        static let sectionSpacing: CGFloat = 24
+        static let horizontalPadding: CGFloat = 18
+        static let sectionSpacing: CGFloat = 20
         static let tabBarClearance: CGFloat = 108
     }
 
@@ -21,6 +21,7 @@ final class OverviewViewController: UIViewController {
     private var adaptiveRows: [UIStackView] = []
     private weak var heroHeader: UIStackView?
     var onStartScan: (() -> Void)?
+    var onSelectScanMode: ((ScanInputKind) -> Void)?
     private var loadTask: Task<Void, Never>?
     private var hasAnimatedEntrance = false
 
@@ -45,7 +46,8 @@ final class OverviewViewController: UIViewController {
     private let statusLabel = UILabel()
     private let averageLabel = UILabel()
     private let recordsLabel = UILabel()
-    private weak var radarScore: UILabel?
+    private let safetyEyeView = HeroSafetyEyeView()
+    private weak var liveDotView: UIView?
 
     // MARK: - Initialization
 
@@ -89,24 +91,27 @@ final class OverviewViewController: UIViewController {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        if let name = UserDefaults.standard.string(forKey: "scamShield.displayName"), !name.isEmpty {
+        let savedName = AccountSession.shared.user?.fullName ?? UserDefaults.standard.string(forKey: "scamShield.displayName")
+        if let name = savedName, !name.isEmpty {
             greetingName.text = L10n.choose("Xin chào, \(name)", "Hello, \(name)")
         } else {
-            greetingName.text = L10n.choose("Xin chào, bạn", "Hello there")
+            greetingName.text = L10n.choose("Xin chào bạn 👋", "Hello 👋")
         }
     }
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        liveDotView?.startPulseDotAnimation()
         animateEntranceIfNeeded()
     }
 }
+
 // MARK: - Setup UI
 
 private extension OverviewViewController {
 
     func setupUI() {
-        navigationItem.title = "ScamShield AI"
+        navigationItem.title = "Scam Detector"
         navigationItem.largeTitleDisplayMode = .never
         navigationItem.backButtonDisplayMode = .minimal
         view.backgroundColor = AppTheme.pageBackgroundColor
@@ -124,8 +129,14 @@ private extension OverviewViewController {
         scrollView.verticalScrollIndicatorInsets.bottom = Layout.tabBarClearance
         scrollView.refreshControl?.tintColor = AppTheme.primaryColor
 
-        [makeProtectionCard(), makeStatisticsSection(), makePipelineCard(), makeAnalyticsSection(), makeRecentSection()]
-            .forEach(contentStack.addArrangedSubview)
+        [
+            makeProtectionCard(),
+            makeQuickServicesSection(),
+            makeSafetyStepsCard(),
+            makeStatisticsSection(),
+            makeAnalyticsSection(),
+            makeRecentSection()
+        ].forEach(contentStack.addArrangedSubview)
 
         installAppBackground()
         view.addSubview(scrollView)
@@ -144,58 +155,74 @@ private extension OverviewViewController {
     }
 
     func makeProtectionCard() -> UIView {
-        let card = GradientCardView(colors: [AppTheme.brandDark, AppTheme.brandDeep])
-        greetingName.font = .preferredFont(forTextStyle: .subheadline)
+        let card = GradientCardView(colors: AppTheme.heroGradientColors)
+
+        let liveDot = UIView()
+        liveDot.backgroundColor = UIColor(red: 0.21, green: 0.83, blue: 0.50, alpha: 1)
+        liveDot.layer.cornerRadius = 3.5
+        liveDot.layer.shadowColor = liveDot.backgroundColor?.cgColor
+        liveDot.layer.shadowOpacity = 0.85
+        liveDot.layer.shadowRadius = 5
+        liveDot.layer.shadowOffset = .zero
+        liveDot.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            liveDot.widthAnchor.constraint(equalToConstant: 7),
+            liveDot.heightAnchor.constraint(equalToConstant: 7)
+        ])
+        liveDot.startPulseDotAnimation()
+        self.liveDotView = liveDot
+        let liveText = makeLabel(
+            L10n.choose("KIỂM TRA AN TOÀN SỐ MIỄN PHÍ", "FREE DIGITAL SAFETY CHECK"),
+            size: 10, weight: .bold, color: AppTheme.kickerColor
+        )
+        let liveRow = UIStackView(arrangedSubviews: [liveDot, liveText, UIView()])
+        liveRow.alignment = .center
+        liveRow.spacing = 6
+
+        greetingName.font = AppTheme.font(size: 13, weight: .semibold, style: .subheadline)
         greetingName.adjustsFontForContentSizeCategory = true
         greetingName.textColor = AppTheme.mintColor
         greetingName.numberOfLines = 0
 
-        let title = makeLabel(L10n.choose("An toàn số bắt đầu từ một lần kiểm tra", "Digital safety starts with one check"),
-                              size: 30, weight: .bold, color: .white)
+        let title = makeLabel(
+            L10n.choose("Bạn có đang lướt mạng an toàn?", "Are you browsing safely?"),
+            size: 26, weight: .bold, color: .white
+        )
         title.accessibilityTraits = .header
         let subtitle = makeLabel(
-            L10n.choose("Kiểm tra chữ, liên kết và hình ảnh trước khi hành động.",
-                        "Review text, links and images before taking action."),
-            size: 14, weight: .regular, color: UIColor.white.withAlphaComponent(0.84)
+            L10n.choose(
+                "Kiểm tra hình ảnh, tin nhắn, đường link hoặc tài liệu đáng ngờ trước khi bạn tin tưởng, phản hồi hay chuyển tiền.",
+                "Check a suspicious image, message, link or document before you trust, reply or make a payment."
+            ),
+            size: 13, weight: .regular, color: UIColor.white.withAlphaComponent(0.84)
         )
-        let copy = UIStackView(arrangedSubviews: [greetingName, title, subtitle])
+        let copy = UIStackView(arrangedSubviews: [liveRow, greetingName, title, subtitle])
         copy.axis = .vertical
         copy.spacing = 6
         copy.setCustomSpacing(10, after: title)
 
-        let radar = RadarView()
-        radar.showsCenterIcon = false
-        let radarScore = UILabel()
-        radarScore.font = .monospacedDigitSystemFont(ofSize: 24, weight: .bold)
-        radarScore.textColor = AppTheme.mintColor
-        radarScore.text = "—"
-        radarScore.textAlignment = .center
-        radarScore.translatesAutoresizingMaskIntoConstraints = false
-        radar.addSubview(radarScore)
-        self.radarScore = radarScore
+        safetyEyeView.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            radar.widthAnchor.constraint(equalToConstant: 108),
-            radar.heightAnchor.constraint(equalTo: radar.widthAnchor),
-            radarScore.centerXAnchor.constraint(equalTo: radar.centerXAnchor),
-            radarScore.centerYAnchor.constraint(equalTo: radar.centerYAnchor)
+            safetyEyeView.widthAnchor.constraint(equalToConstant: 134),
+            safetyEyeView.heightAnchor.constraint(equalToConstant: 134)
         ])
-        let header = UIStackView(arrangedSubviews: [copy, radar])
+        let header = UIStackView(arrangedSubviews: [copy, safetyEyeView])
         header.alignment = .center
         header.spacing = 10
         heroHeader = header
 
         var config = UIButton.Configuration.filled()
         config.title = L10n.text("Bắt đầu kiểm tra")
-        config.image = UIImage(systemName: "arrow.right")
-        config.imagePlacement = .trailing
-        config.imagePadding = 12
-        config.baseBackgroundColor = AppTheme.mintColor
-        config.baseForegroundColor = AppTheme.brandDeep
-        config.cornerStyle = .capsule
+        config.image = UIImage(systemName: "viewfinder")
+        config.imagePlacement = .leading
+        config.imagePadding = 10
+        config.baseBackgroundColor = AppTheme.primaryColor
+        config.baseForegroundColor = .white
+        config.cornerStyle = .medium
         config.contentInsets = .init(top: 14, leading: 20, bottom: 14, trailing: 20)
         config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
             var result = attributes
-            result.font = AppTheme.font(size: 16, weight: .semibold, style: .headline)
+            result.font = AppTheme.font(size: 15, weight: .bold, style: .headline)
             return result
         }
         let button = UIButton(configuration: config)
@@ -203,6 +230,7 @@ private extension OverviewViewController {
         button.enableSoftPressAnimation()
         button.addTarget(self, action: #selector(didTapStartScan), for: .touchUpInside)
         button.accessibilityIdentifier = "overview.startScan"
+
         let stack = UIStackView(arrangedSubviews: [header, button])
         stack.axis = .vertical
         stack.spacing = 18
@@ -210,9 +238,166 @@ private extension OverviewViewController {
         card.addSubview(stack)
         NSLayoutConstraint.activate([
             stack.topAnchor.constraint(equalTo: card.topAnchor, constant: 22),
-            stack.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 22),
-            stack.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -22),
-            stack.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -22)
+            stack.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 20),
+            stack.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -20),
+            stack.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -24)
+        ])
+        return card
+    }
+
+    func makeQuickServicesSection() -> UIView {
+        let card = CardView()
+        let kicker = makeLabel(L10n.choose("CÔNG CỤ MIỄN PHÍ", "FREE TOOLS"), size: 10, weight: .bold, color: AppTheme.primaryDarkColor)
+        let title = makeLabel(
+            L10n.choose("Kiểm tra nội dung đáng ngờ tại một nơi", "Check suspicious content in one place"),
+            size: 19, weight: .bold, color: AppTheme.titleColor
+        )
+        let tools: [(ScanInputKind, String, String, String)] = [
+            (.image, "viewfinder", L10n.choose("Hình ảnh & QR", "Images & QR"), L10n.choose("Đọc văn bản, mã QR và dấu hiệu bất thường.", "Read text, QR codes and visual warning signs.")),
+            (.url, "link", L10n.choose("Link & tên miền", "Links & domains"), L10n.choose("Đối chiếu cấu trúc URL và nguồn dữ liệu.", "Review URL structure and threat intelligence.")),
+            (.text, "text.bubble", L10n.choose("Tin nhắn & email", "Messages & email"), L10n.choose("Phát hiện mạo danh, thúc ép và bẫy OTP.", "Spot impersonation, urgency and OTP traps.")),
+            (.pdf, "doc.text", L10n.choose("Tài liệu PDF", "PDF documents"), L10n.choose("Trích xuất và kiểm tra giấy báo, hóa đơn.", "Extract and review notices and invoices."))
+        ]
+        let buttons = tools.map { kind, symbol, name, desc -> UIView in
+            let tile = UIButton(type: .system)
+            tile.backgroundColor = AppTheme.surfaceMutedColor
+            tile.layer.cornerRadius = 11
+            tile.layer.borderWidth = 1
+            tile.layer.borderColor = AppTheme.borderColor.cgColor
+            tile.clipsToBounds = true
+            tile.enableSoftPressAnimation()
+
+            let topBar = UIView()
+            topBar.backgroundColor = AppTheme.primaryColor.withAlphaComponent(0.65)
+            topBar.isUserInteractionEnabled = false
+            topBar.translatesAutoresizingMaskIntoConstraints = false
+            tile.addSubview(topBar)
+
+            let iconBox = UIView()
+            iconBox.backgroundColor = AppTheme.softColor
+            iconBox.layer.cornerRadius = 8
+            iconBox.isUserInteractionEnabled = false
+            iconBox.translatesAutoresizingMaskIntoConstraints = false
+            let icon = UIImageView(image: UIImage(systemName: symbol))
+            icon.tintColor = AppTheme.primaryDarkColor
+            icon.contentMode = .scaleAspectFit
+            icon.translatesAutoresizingMaskIntoConstraints = false
+            iconBox.addSubview(icon)
+
+            let arrow = UIImageView(image: UIImage(systemName: "arrow.up.right"))
+            arrow.tintColor = AppTheme.primaryColor
+            arrow.contentMode = .scaleAspectFit
+            arrow.preferredSymbolConfiguration = .init(pointSize: 12, weight: .bold)
+            let topIconRow = UIStackView(arrangedSubviews: [iconBox, UIView(), arrow])
+            topIconRow.alignment = .center
+
+            let nameLabel = makeLabel(name, size: 13.5, weight: .bold, color: AppTheme.titleColor)
+            let descLabel = makeLabel(desc, size: 11, weight: .regular, color: AppTheme.secondaryTextColor)
+            descLabel.numberOfLines = 2
+            let inner = UIStackView(arrangedSubviews: [topIconRow, nameLabel, descLabel])
+            inner.axis = .vertical
+            inner.alignment = .fill
+            inner.spacing = 6
+            inner.setCustomSpacing(10, after: topIconRow)
+            inner.isUserInteractionEnabled = false
+            inner.translatesAutoresizingMaskIntoConstraints = false
+            tile.addSubview(inner)
+            NSLayoutConstraint.activate([
+                topBar.topAnchor.constraint(equalTo: tile.topAnchor),
+                topBar.leadingAnchor.constraint(equalTo: tile.leadingAnchor),
+                topBar.trailingAnchor.constraint(equalTo: tile.trailingAnchor),
+                topBar.heightAnchor.constraint(equalToConstant: 3),
+                iconBox.widthAnchor.constraint(equalToConstant: 36),
+                iconBox.heightAnchor.constraint(equalToConstant: 36),
+                icon.centerXAnchor.constraint(equalTo: iconBox.centerXAnchor),
+                icon.centerYAnchor.constraint(equalTo: iconBox.centerYAnchor),
+                icon.widthAnchor.constraint(equalToConstant: 18),
+                icon.heightAnchor.constraint(equalToConstant: 18),
+                inner.topAnchor.constraint(equalTo: tile.topAnchor, constant: 14),
+                inner.leadingAnchor.constraint(equalTo: tile.leadingAnchor, constant: 13),
+                inner.trailingAnchor.constraint(equalTo: tile.trailingAnchor, constant: -13),
+                inner.bottomAnchor.constraint(equalTo: tile.bottomAnchor, constant: -13)
+            ])
+            tile.addAction(UIAction { [weak self] _ in
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                if let select = self?.onSelectScanMode {
+                    select(kind)
+                } else {
+                    self?.onStartScan?()
+                }
+            }, for: .touchUpInside)
+            return tile
+        }
+
+        let row1 = UIStackView(arrangedSubviews: [buttons[0], buttons[1]])
+        row1.distribution = .fillEqually
+        row1.spacing = 10
+        let row2 = UIStackView(arrangedSubviews: [buttons[2], buttons[3]])
+        row2.distribution = .fillEqually
+        row2.spacing = 10
+        adaptiveRows.append(contentsOf: [row1, row2])
+
+        let stack = UIStackView(arrangedSubviews: [kicker, title, row1, row2])
+        stack.axis = .vertical
+        stack.spacing = 10
+        stack.setCustomSpacing(4, after: kicker)
+        stack.setCustomSpacing(14, after: title)
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        card.addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: card.topAnchor, constant: 18),
+            stack.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 18),
+            stack.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -18),
+            stack.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -18)
+        ])
+        return card
+    }
+
+    func makeSafetyStepsCard() -> UIView {
+        let card = CardView()
+        let kicker = makeLabel(L10n.choose("AN TOÀN HƠN TRONG 3 BƯỚC", "SAFER IN THREE STEPS"), size: 10, weight: .bold, color: AppTheme.primaryDarkColor)
+        let title = makeLabel(L10n.choose("Chậm lại một nhịp trước khi tin", "Pause before you trust"), size: 19, weight: .bold, color: AppTheme.titleColor)
+        let steps: [(String, String, String)] = [
+            ("01", L10n.choose("Nhận diện", "Recognize"), L10n.choose("Chú ý dấu hiệu mạo danh, thúc ép và yêu cầu chuyển tiền bất thường.", "Look for impersonation, urgency and unusual payment requests.")),
+            ("02", L10n.choose("Kiểm chứng", "Verify"), L10n.choose("Kiểm tra ảnh, tin nhắn, đường link hoặc tài liệu qua nhiều tín hiệu.", "Check the image, message, link or document with multiple signals.")),
+            ("03", L10n.choose("Xử lý an toàn", "Act safely"), L10n.choose("Dừng tương tác và liên hệ tổ chức qua kênh chính thức.", "Stop the interaction and contact the organization through an official channel."))
+        ]
+        let stepViews = steps.map { num, stepTitle, detail -> UIView in
+            let badge = UILabel()
+            badge.text = num
+            badge.font = AppTheme.font(size: 12, weight: .bold)
+            badge.textColor = AppTheme.primaryDarkColor
+            badge.backgroundColor = AppTheme.softColor
+            badge.textAlignment = .center
+            badge.layer.cornerRadius = 8
+            badge.clipsToBounds = true
+            badge.translatesAutoresizingMaskIntoConstraints = false
+            NSLayoutConstraint.activate([
+                badge.widthAnchor.constraint(equalToConstant: 36),
+                badge.heightAnchor.constraint(equalToConstant: 36)
+            ])
+            let heading = makeLabel(stepTitle, size: 14, weight: .bold, color: AppTheme.titleColor)
+            let copy = makeLabel(detail, size: 12.5, weight: .regular, color: AppTheme.secondaryTextColor)
+            let textStack = UIStackView(arrangedSubviews: [heading, copy])
+            textStack.axis = .vertical
+            textStack.spacing = 2
+            let row = UIStackView(arrangedSubviews: [badge, textStack])
+            row.alignment = .top
+            row.spacing = 12
+            return row
+        }
+        let stack = UIStackView(arrangedSubviews: [kicker, title] + stepViews)
+        stack.axis = .vertical
+        stack.spacing = 12
+        stack.setCustomSpacing(4, after: kicker)
+        stack.setCustomSpacing(14, after: title)
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        card.addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: card.topAnchor, constant: 18),
+            stack.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 18),
+            stack.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -18),
+            stack.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -18)
         ])
         return card
     }
@@ -226,7 +411,7 @@ private extension OverviewViewController {
             let row = UIStackView(arrangedSubviews: views)
             row.axis = .horizontal
             row.distribution = .fillEqually
-            row.spacing = 12
+            row.spacing = 10
             adaptiveRows.append(row)
             return row
         }
@@ -238,10 +423,10 @@ private extension OverviewViewController {
         averageTitle.numberOfLines = 0
         let averageRow = UIStackView(arrangedSubviews: [averageTitle, averageLabel])
         averageRow.spacing = 12
-        let stack = UIStackView(arrangedSubviews: [makeSectionHeading(L10n.text("GÓC NHÌN CỦA BẠN"), title: L10n.text("Tổng quan rủi ro"))] + rows + [averageRow])
+        let stack = UIStackView(arrangedSubviews: [makeSectionHeading(L10n.choose("DỮ LIỆU AN TOÀN CỦA BẠN", "YOUR PERSONAL SAFETY DATA"), title: L10n.choose("Thống kê an toàn", "Safety statistics"))] + rows + [averageRow])
         stack.axis = .vertical
-        stack.spacing = 12
-        stack.setCustomSpacing(16, after: stack.arrangedSubviews[0])
+        stack.spacing = 10
+        stack.setCustomSpacing(14, after: stack.arrangedSubviews[0])
         return stack
     }
 
@@ -253,23 +438,24 @@ private extension OverviewViewController {
         ])
         stack.axis = .vertical
         stack.spacing = 14
-        stack.setCustomSpacing(16, after: stack.arrangedSubviews[0])
+        stack.setCustomSpacing(14, after: stack.arrangedSubviews[0])
         return stack
     }
 
     func makeRecentSection() -> UIView {
         recordsLabel.text = "—"
         recordsLabel.font = .monospacedDigitSystemFont(ofSize: 12, weight: .semibold)
-        recordsLabel.textColor = AppTheme.primaryColor
+        recordsLabel.textColor = AppTheme.primaryDarkColor
         recordsLabel.setContentHuggingPriority(.required, for: .horizontal)
-        var config = UIButton.Configuration.tinted()
+        var config = UIButton.Configuration.filled()
         config.title = L10n.choose("Kiểm tra mới", "New check")
-        config.baseForegroundColor = AppTheme.primaryColor
-        config.cornerStyle = .capsule
+        config.baseBackgroundColor = AppTheme.primaryColor
+        config.baseForegroundColor = .white
+        config.cornerStyle = .medium
         let button = UIButton(configuration: config)
         button.addTarget(self, action: #selector(didTapStartScan), for: .touchUpInside)
         button.setContentHuggingPriority(.required, for: .horizontal)
-        button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
+        button.heightAnchor.constraint(greaterThanOrEqualToConstant: 40).isActive = true
         let heading = UIStackView(arrangedSubviews: [
             makeSectionHeading("", title: L10n.choose("Lượt kiểm tra gần nhất", "Recent checks")), button
         ])
@@ -278,24 +464,19 @@ private extension OverviewViewController {
         heading.spacing = 8
         let stack = UIStackView(arrangedSubviews: [heading, recordsLabel, statusLabel, recentStack])
         stack.axis = .vertical
-        stack.spacing = 16
+        stack.spacing = 14
         return stack
     }
 
-    func makePipelineCard() -> UIView {
-        let pipeline = InformationCardView(title: L10n.choose("Các lớp phân tích", "Analysis layers"),
-                                           systemImageName: "square.stack.3d.up")
-        pipeline.configure(text: L10n.choose(
-            "OCR · Đọc văn bản từ ảnh\nPhishVN và Google · Đối chiếu liên kết\nPhân tích hình ảnh · Tìm dấu hiệu thị giác\nRisk AI · Tổng hợp cảnh báo",
-            "OCR · Reads text from images\nPhishVN and Google · Review links\nVisual analysis · Checks image signals\nRisk AI · Summarizes the warning"
-        ))
-        return pipeline
-    }
-
     func makeSectionHeading(_ eyebrow: String, title: String) -> UIView {
-        let label = makeLabel(title, size: 21, weight: .bold, color: AppTheme.titleColor)
+        let label = makeLabel(title, size: 20, weight: .bold, color: AppTheme.titleColor)
         label.accessibilityTraits = .header
-        return label
+        guard !eyebrow.isEmpty else { return label }
+        let kicker = makeLabel(eyebrow, size: 10, weight: .bold, color: AppTheme.primaryDarkColor)
+        let stack = UIStackView(arrangedSubviews: [kicker, label])
+        stack.axis = .vertical
+        stack.spacing = 3
+        return stack
     }
 
     func makeLabel(_ text: String, size: CGFloat, weight: UIFont.Weight, color: UIColor) -> UILabel {
@@ -326,8 +507,12 @@ private extension OverviewViewController {
         let service = historyService
         loadTask = Task { [weak self] in
             do {
-                let items = try await service.fetchHistory()
-                // Chỉ giữ màn hình sau khi request xong, để chuyển màn hình không giữ UI cũ.
+                var items = try await service.fetchHistory()
+                if AccountSession.shared.token != nil {
+                    if let account = try? await service.fetchAccountHistory() {
+                        items = HistoryService.merge(local: items, account: account)
+                    }
+                }
                 guard !Task.isCancelled, let self else { return }
                 scrollView.refreshControl?.endRefreshing()
                 render(items: items)
@@ -357,12 +542,15 @@ private extension OverviewViewController {
         averageLabel.text = items.isEmpty ? "—" : "\(Int((Double(items.reduce(0) { $0 + $1.riskScore }) / Double(items.count)).rounded()))"
         averageLabel.superview?.accessibilityValue = items.isEmpty ? L10n.text("Chưa có dữ liệu") : L10n.choose("\(averageLabel.text ?? "") trên 100", "\(averageLabel.text ?? "") out of 100")
 
-
         recentStack.arrangedSubviews.forEach {
             recentStack.removeArrangedSubview($0)
             $0.removeFromSuperview()
         }
-        radarScore?.text = items.isEmpty ? "0" : averageLabel.text
+        let safePercent = items.isEmpty ? 100 : Int((Double(safeCount) / Double(items.count) * 100).rounded())
+        let eyeSummary = items.isEmpty
+            ? "AI · OCR · URL"
+            : L10n.choose("\(items.count) lượt · \(safePercent)% an toàn", "\(items.count) checks · \(safePercent)% safe")
+        safetyEyeView.configure(summaryText: eyeSummary)
         let recentItems = Array(items.prefix(5))
         recordsLabel.text = L10n.choose("\(recentItems.count) bản ghi", "\(recentItems.count) records")
         statusLabel.isHidden = !recentItems.isEmpty
@@ -376,46 +564,68 @@ private extension OverviewViewController {
     }
 
     func makeRecentRow(item: ScanHistoryItem) -> UIView {
-        let card = CardView()
+        let card = UIButton(type: .system)
+        card.backgroundColor = AppTheme.cardBackgroundColor
+        card.layer.cornerRadius = 12
+        card.layer.cornerCurve = .continuous
+        card.layer.borderWidth = 1
+        card.layer.borderColor = AppTheme.borderColor.cgColor
+        card.enableSoftPressAnimation()
+        card.addAction(UIAction { [weak self] _ in
+            self?.navigationController?.pushViewController(HistoryDetailViewController(item: item), animated: true)
+        }, for: .touchUpInside)
+
+        let leftStrip = UIView()
+        leftStrip.backgroundColor = AppTheme.borderColor(for: item.riskLevel)
+        leftStrip.layer.cornerRadius = 1.5
+        leftStrip.isUserInteractionEnabled = false
+        leftStrip.translatesAutoresizingMaskIntoConstraints = false
+        card.addSubview(leftStrip)
+
         let kind = ScanInputKind(rawValue: item.sourceType ?? "") ?? .image
         let thumbnail = UIImageView(image: UIImage(systemName: kind.symbol))
         thumbnail.contentMode = .center
-        thumbnail.backgroundColor = AppTheme.color(for: item.riskLevel).withAlphaComponent(0.08)
+        thumbnail.backgroundColor = AppTheme.softBackgroundColor(for: item.riskLevel)
         thumbnail.tintColor = AppTheme.color(for: item.riskLevel)
-        thumbnail.layer.cornerRadius = 12
+        thumbnail.layer.cornerRadius = 10
         thumbnail.isAccessibilityElement = false
 
         let filename = makeLabel(item.listTitle, size: 14, weight: .semibold, color: AppTheme.titleColor)
         filename.numberOfLines = 2
         filename.lineBreakMode = .byTruncatingMiddle
         let date = makeLabel(item.createdAt?.backendDateDisplayText ?? L10n.text("Không rõ thời gian"), size: 11, weight: .regular, color: AppTheme.secondaryTextColor)
-        let risk = makeLabel(item.riskLevel.displayName, size: 11, weight: .semibold, color: AppTheme.color(for: item.riskLevel))
+        let risk = makeLabel(item.riskLevel.displayName, size: 11, weight: .bold, color: AppTheme.color(for: item.riskLevel))
         let labels = UIStackView(arrangedSubviews: [filename, date, risk])
         labels.axis = .vertical
-        labels.spacing = 5
-        let score = makeLabel("\(item.riskScore)", size: 24, weight: .bold, color: AppTheme.color(for: item.riskLevel))
-        score.font = .monospacedDigitSystemFont(ofSize: 24, weight: .bold)
+        labels.spacing = 4
+        let score = makeLabel("\(item.riskScore)", size: 22, weight: .bold, color: AppTheme.color(for: item.riskLevel))
+        score.font = .monospacedDigitSystemFont(ofSize: 22, weight: .bold)
         score.textAlignment = .center
-        let scoreCaption = makeLabel("/ 100", size: 9, weight: .medium, color: AppTheme.secondaryTextColor)
+        let scoreCaption = makeLabel("/100", size: 9, weight: .medium, color: AppTheme.secondaryTextColor)
         scoreCaption.textAlignment = .center
         let scoreStack = UIStackView(arrangedSubviews: [score, scoreCaption])
         scoreStack.axis = .vertical
-        scoreStack.spacing = 2
+        scoreStack.spacing = 1
         scoreStack.setContentHuggingPriority(.required, for: .horizontal)
         scoreStack.setContentCompressionResistancePriority(.required, for: .horizontal)
         let row = UIStackView(arrangedSubviews: [thumbnail, labels, scoreStack])
         row.axis = .horizontal
         row.alignment = .center
-        row.spacing = 11
+        row.spacing = 12
+        row.isUserInteractionEnabled = false
         row.translatesAutoresizingMaskIntoConstraints = false
         card.addSubview(row)
         NSLayoutConstraint.activate([
-            thumbnail.widthAnchor.constraint(equalToConstant: 44),
-            thumbnail.heightAnchor.constraint(equalToConstant: 44),
-            row.topAnchor.constraint(equalTo: card.topAnchor, constant: 14),
-            row.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 13),
-            row.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -13),
-            row.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -14)
+            leftStrip.leadingAnchor.constraint(equalTo: card.leadingAnchor),
+            leftStrip.centerYAnchor.constraint(equalTo: card.centerYAnchor),
+            leftStrip.widthAnchor.constraint(equalToConstant: 3.5),
+            leftStrip.heightAnchor.constraint(equalToConstant: 36),
+            thumbnail.widthAnchor.constraint(equalToConstant: 42),
+            thumbnail.heightAnchor.constraint(equalToConstant: 42),
+            row.topAnchor.constraint(equalTo: card.topAnchor, constant: 13),
+            row.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 14),
+            row.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -14),
+            row.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -13)
         ])
 
         return card
@@ -430,7 +640,7 @@ private extension OverviewViewController {
         guard !hasAnimatedEntrance else { return }
         hasAnimatedEntrance = true
         for (index, section) in contentStack.arrangedSubviews.enumerated() {
-            section.animateFadeAndSlideIn(delay: Double(index) * 0.065, distance: 14)
+            section.animateFadeAndSlideIn(delay: Double(index) * 0.055, distance: 12)
         }
     }
 
@@ -447,6 +657,7 @@ final class OverviewStatView: CardView {
     private let iconView = UIImageView()
     private let valueLabel = UILabel()
     private let titleLabel = UILabel()
+    private let bottomAccentBar = UIView()
     private var countTask: Task<Void, Never>?
     private var displayedValue = 0
     private var targetValue: Int?
@@ -488,7 +699,6 @@ final class OverviewStatView: CardView {
         }
         let startValue = displayedValue
         countTask = Task { [weak self] in
-            // Animation hữu hạn; Task bị hủy khi thẻ rời màn hình hoặc dữ liệu mới tới.
             for step in 1...18 {
                 do { try await Task.sleep(for: .milliseconds(28)) } catch { return }
                 guard !Task.isCancelled, let self else { return }
@@ -504,7 +714,8 @@ final class OverviewStatView: CardView {
 
     func setAccentColor(_ color: UIColor) {
         iconView.tintColor = color
-        iconView.backgroundColor = color.withAlphaComponent(0.085)
+        iconView.backgroundColor = color.withAlphaComponent(0.1)
+        bottomAccentBar.backgroundColor = color
         valueLabel.textColor = AppTheme.titleColor
     }
 
@@ -516,31 +727,41 @@ final class OverviewStatView: CardView {
     // MARK: - Setup UI
 
     private func setupUI() {
+        clipsToBounds = true
         iconView.contentMode = .center
-        iconView.preferredSymbolConfiguration = .init(pointSize: 18, weight: .medium)
-        iconView.layer.cornerRadius = 13
+        iconView.preferredSymbolConfiguration = .init(pointSize: 17, weight: .semibold)
+        iconView.layer.cornerRadius = 9
         iconView.translatesAutoresizingMaskIntoConstraints = false
         valueLabel.text = "—"
-        valueLabel.font = .monospacedDigitSystemFont(ofSize: 29, weight: .bold)
-        titleLabel.font = .systemFont(ofSize: 11, weight: .medium)
+        valueLabel.font = .monospacedDigitSystemFont(ofSize: 28, weight: .bold)
+        titleLabel.font = .systemFont(ofSize: 11.5, weight: .medium)
         titleLabel.textColor = AppTheme.secondaryTextColor
         titleLabel.numberOfLines = 0
+
+        bottomAccentBar.backgroundColor = AppTheme.primaryColor
+        bottomAccentBar.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(bottomAccentBar)
+
         let top = UIStackView(arrangedSubviews: [iconView, UIView(), valueLabel])
         top.axis = .horizontal
         top.alignment = .center
         top.spacing = 8
         let stack = UIStackView(arrangedSubviews: [top, titleLabel])
         stack.axis = .vertical
-        stack.spacing = 13
+        stack.spacing = 12
         stack.translatesAutoresizingMaskIntoConstraints = false
         addSubview(stack)
         NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: topAnchor, constant: 16),
+            stack.topAnchor.constraint(equalTo: topAnchor, constant: 15),
             stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 15),
             stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -15),
-            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -16),
-            iconView.widthAnchor.constraint(equalToConstant: 38),
-            iconView.heightAnchor.constraint(equalToConstant: 38)
+            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -17),
+            iconView.widthAnchor.constraint(equalToConstant: 36),
+            iconView.heightAnchor.constraint(equalToConstant: 36),
+            bottomAccentBar.leadingAnchor.constraint(equalTo: leadingAnchor),
+            bottomAccentBar.trailingAnchor.constraint(equalTo: trailingAnchor),
+            bottomAccentBar.bottomAnchor.constraint(equalTo: bottomAnchor),
+            bottomAccentBar.heightAnchor.constraint(equalToConstant: 3.5)
         ])
         isAccessibilityElement = true
         accessibilityLabel = titleLabel.text

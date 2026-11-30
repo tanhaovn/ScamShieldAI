@@ -74,9 +74,11 @@ private final class ProfileStatView: CardView {
     private let iconBox = UIView()
     private let iconView = UIImageView()
     private let valueLabel = UILabel()
+    private let bottomAccentBar = UIView()
 
     init(title: String, symbol: String) {
         super.init(frame: .zero)
+        clipsToBounds = true
         iconView.image = UIImage(systemName: symbol)
         iconView.contentMode = .scaleAspectFit
         iconView.preferredSymbolConfiguration = .init(pointSize: 17, weight: .semibold)
@@ -84,6 +86,10 @@ private final class ProfileStatView: CardView {
         iconBox.layer.cornerRadius = 10
         iconBox.translatesAutoresizingMaskIntoConstraints = false
         iconBox.addSubview(iconView)
+
+        bottomAccentBar.backgroundColor = AppTheme.primaryColor
+        bottomAccentBar.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(bottomAccentBar)
 
         let titleLabel = UILabel()
         titleLabel.text = title
@@ -106,13 +112,17 @@ private final class ProfileStatView: CardView {
             row.topAnchor.constraint(equalTo: topAnchor, constant: 10),
             row.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 10),
             row.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
-            row.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -10),
+            row.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -12),
             iconBox.widthAnchor.constraint(equalToConstant: 36),
             iconBox.heightAnchor.constraint(equalToConstant: 36),
             iconView.widthAnchor.constraint(equalToConstant: 20),
             iconView.heightAnchor.constraint(equalToConstant: 20),
             iconView.centerXAnchor.constraint(equalTo: iconBox.centerXAnchor),
-            iconView.centerYAnchor.constraint(equalTo: iconBox.centerYAnchor)
+            iconView.centerYAnchor.constraint(equalTo: iconBox.centerYAnchor),
+            bottomAccentBar.leadingAnchor.constraint(equalTo: leadingAnchor),
+            bottomAccentBar.trailingAnchor.constraint(equalTo: trailingAnchor),
+            bottomAccentBar.bottomAnchor.constraint(equalTo: bottomAnchor),
+            bottomAccentBar.heightAnchor.constraint(equalToConstant: 3.5)
         ])
         isAccessibilityElement = true
         accessibilityLabel = title
@@ -124,10 +134,12 @@ private final class ProfileStatView: CardView {
     func setAccentColor(_ color: UIColor) {
         iconView.tintColor = color
         iconBox.backgroundColor = color.withAlphaComponent(0.1)
+        bottomAccentBar.backgroundColor = color
     }
 
     func setValue(_ value: Int) {
         valueLabel.text = "\(value)"
+        valueLabel.animatePop()
         accessibilityValue = "\(value)"
     }
 }
@@ -160,7 +172,8 @@ private extension AccountViewController {
         scrollView.alwaysBounceVertical = true
         scrollView.showsVerticalScrollIndicator = false
         scrollView.translatesAutoresizingMaskIntoConstraints = false
-        scrollView.contentInset.bottom = 24
+        scrollView.contentInset.bottom = 110
+        scrollView.verticalScrollIndicatorInsets.bottom = 110
         contentStack.axis = .vertical
         contentStack.spacing = 12
         contentStack.translatesAutoresizingMaskIntoConstraints = false
@@ -193,25 +206,43 @@ private extension AccountViewController {
     }
 
     func makeIdentityCard() -> UIView {
-        let card = GradientCardView(colors: [AppTheme.brandDark, AppTheme.brandDeep])
+        let card = GradientCardView(colors: AppTheme.heroGradientColors)
         avatarLabel.text = "ND"
         avatarLabel.textAlignment = .center
         avatarLabel.font = AppTheme.font(size: 20, weight: .bold)
-        avatarLabel.textColor = AppTheme.brandDeep
-        avatarLabel.backgroundColor = UIColor.white.withAlphaComponent(0.94)
-        avatarLabel.layer.cornerRadius = 16
+        avatarLabel.textColor = AppTheme.mintColor
+        avatarLabel.backgroundColor = UIColor(red: 0.14, green: 0.35, blue: 0.31, alpha: 1)
+        avatarLabel.layer.borderWidth = 1
+        avatarLabel.layer.borderColor = UIColor(red: 0.24, green: 0.45, blue: 0.39, alpha: 1).cgColor
+        avatarLabel.layer.cornerRadius = 10
         avatarLabel.clipsToBounds = true
         avatarLabel.translatesAutoresizingMaskIntoConstraints = false
-        identityKicker.text = L10n.choose("HỒ SƠ TRÊN THIẾT BỊ", "ON-DEVICE PROFILE")
+        avatarLabel.startGentleFloatAnimation(amplitude: 2.5, duration: 2.2)
+
+        let liveDot = UIView()
+        liveDot.backgroundColor = UIColor(red: 0.21, green: 0.83, blue: 0.50, alpha: 1)
+        liveDot.layer.cornerRadius = 3.5
+        liveDot.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            liveDot.widthAnchor.constraint(equalToConstant: 7),
+            liveDot.heightAnchor.constraint(equalToConstant: 7)
+        ])
+        liveDot.startPulseDotAnimation()
+
+        identityKicker.text = L10n.choose("HỒ SƠ ĐANG LƯU TRÊN THIẾT BỊ", "PROFILE STORED ON THIS DEVICE")
         identityKicker.font = AppTheme.font(size: 10, weight: .bold)
-        identityKicker.textColor = AppTheme.mintColor
+        identityKicker.textColor = AppTheme.kickerColor
+        let kickerRow = UIStackView(arrangedSubviews: [liveDot, identityKicker, UIView()])
+        kickerRow.alignment = .center
+        kickerRow.spacing = 6
+
         let title = identityName
         title.text = UserDefaults.standard.string(forKey: "scamShield.displayName") ?? L10n.text("Người dùng khách")
         title.font = AppTheme.displayFont(size: 20, weight: .bold)
         title.adjustsFontForContentSizeCategory = true
         title.textColor = .white
         title.numberOfLines = 0
-        let text = UIStackView(arrangedSubviews: [identityKicker, title, introSubtitle])
+        let text = UIStackView(arrangedSubviews: [kickerRow, title, introSubtitle])
         text.axis = .vertical
         text.spacing = 4
         text.setCustomSpacing(7, after: title)
@@ -235,6 +266,9 @@ private extension AccountViewController {
         button.setTitleColor(AppTheme.primaryColor, for: .normal)
         button.backgroundColor = AppTheme.softColor
         button.layer.cornerRadius = 12
+        button.layer.borderWidth = 1
+        button.layer.borderColor = AppTheme.primaryColor.withAlphaComponent(0.3).cgColor
+        button.enableSoftPressAnimation()
         button.heightAnchor.constraint(greaterThanOrEqualToConstant: 48).isActive = true
         button.addTarget(self, action: #selector(didTapAccountAction), for: .touchUpInside)
         accountActionButton = button

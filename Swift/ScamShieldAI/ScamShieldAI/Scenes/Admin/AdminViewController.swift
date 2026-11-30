@@ -1,6 +1,6 @@
 import UIKit
 
-final class AdminViewController: UIViewController {
+final class AdminViewController: UIViewController, UITextFieldDelegate {
     private let session = AccountSession.shared
     private let scrollView = UIScrollView()
     private let contentStack = UIStackView()
@@ -37,6 +37,7 @@ final class AdminViewController: UIViewController {
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        view.endEditing(true)
         if navigationController?.topViewController !== self {
             navigationController?.setNavigationBarHidden(false, animated: animated)
         }
@@ -48,6 +49,8 @@ final class AdminViewController: UIViewController {
         scrollView.keyboardDismissMode = .interactive
         scrollView.showsVerticalScrollIndicator = false
         scrollView.contentInset.bottom = 96
+        NotificationCenter.default.addObserver(self, selector: #selector(revealFocusedField),
+                                               name: UIResponder.keyboardDidShowNotification, object: nil)
         contentStack.axis = .vertical
         contentStack.spacing = 12
         contentStack.translatesAutoresizingMaskIntoConstraints = false
@@ -57,7 +60,7 @@ final class AdminViewController: UIViewController {
             scrollView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor),
             contentStack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 16),
             contentStack.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor, constant: 16),
             contentStack.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor, constant: -16),
@@ -105,10 +108,14 @@ final class AdminViewController: UIViewController {
         accountField.textContentType = .username
         accountField.autocapitalizationType = .none
         accountField.autocorrectionType = .no
+        accountField.returnKeyType = .next
+        accountField.delegate = self
         accountField.accessibilityIdentifier = "admin.account"
         let passwordTitle = makeLabel(L10n.choose("Mật khẩu", "Password"), size: 13, color: AppTheme.titleColor, weight: .semibold)
         configureField(passwordField, placeholder: L10n.choose("Nhập mật khẩu quản trị", "Enter administrator password"), secure: true)
         passwordField.textContentType = .password
+        passwordField.returnKeyType = .go
+        passwordField.delegate = self
         passwordField.accessibilityIdentifier = "admin.password"
         let reveal = UIButton(type: .system)
         reveal.setTitle(L10n.choose("Hiện mật khẩu", "Show password"), for: .normal)
@@ -150,45 +157,71 @@ final class AdminViewController: UIViewController {
         let sectionTitle = makeLabel(L10n.choose("KHU VỰC QUẢN TRỊ", "ADMINISTRATION"), size: 11,
                                      color: AppTheme.primaryColor, weight: .bold)
         contentStack.addArrangedSubview(sectionTitle)
-        for section in AdminSection.allCases {
+        for (index, section) in AdminSection.allCases.enumerated() {
             let button = UIButton(type: .system)
             button.backgroundColor = AppTheme.cardBackgroundColor
-            button.layer.cornerRadius = 15
+            button.layer.cornerRadius = 12
             button.layer.borderWidth = 1
             button.layer.borderColor = AppTheme.borderColor.cgColor
+            button.clipsToBounds = true
+            button.enableSoftPressAnimation()
             button.accessibilityIdentifier = "admin.section.\(section.rawValue)"
             button.accessibilityLabel = "\(section.title), \(section.subtitle)"
+
+            let leftBar = UIView()
+            leftBar.backgroundColor = AppTheme.primaryColor
+            leftBar.isUserInteractionEnabled = false
+            leftBar.translatesAutoresizingMaskIntoConstraints = false
+            button.addSubview(leftBar)
+
+            let iconBox = UIView()
+            iconBox.backgroundColor = AppTheme.softColor
+            iconBox.layer.cornerRadius = 10
+            iconBox.isUserInteractionEnabled = false
+            iconBox.translatesAutoresizingMaskIntoConstraints = false
             let icon = UIImageView(image: UIImage(systemName: section.symbol))
-            icon.tintColor = AppTheme.primaryColor
+            icon.tintColor = AppTheme.primaryDarkColor
             icon.contentMode = .scaleAspectFit
             icon.translatesAutoresizingMaskIntoConstraints = false
-            let title = makeLabel(section.title, size: 16, color: AppTheme.titleColor, weight: .semibold)
-            let subtitle = makeLabel(section.subtitle, size: 11, color: AppTheme.secondaryTextColor)
+            iconBox.addSubview(icon)
+
+            let title = makeLabel(section.title, size: 15.5, color: AppTheme.titleColor, weight: .bold)
+            let subtitle = makeLabel(section.subtitle, size: 11.5, color: AppTheme.secondaryTextColor)
             let copy = UIStackView(arrangedSubviews: [title, subtitle])
             copy.axis = .vertical
             copy.spacing = 3
             let arrow = UIImageView(image: UIImage(systemName: "chevron.right"))
-            arrow.tintColor = AppTheme.secondaryTextColor
+            arrow.tintColor = AppTheme.primaryColor
             arrow.contentMode = .scaleAspectFit
             arrow.translatesAutoresizingMaskIntoConstraints = false
-            let row = UIStackView(arrangedSubviews: [icon, copy, arrow])
+            let row = UIStackView(arrangedSubviews: [iconBox, copy, arrow])
             row.alignment = .center
             row.spacing = 13
             row.isUserInteractionEnabled = false
             row.translatesAutoresizingMaskIntoConstraints = false
             button.addSubview(row)
             NSLayoutConstraint.activate([
-                icon.widthAnchor.constraint(equalToConstant: 24), icon.heightAnchor.constraint(equalToConstant: 24),
+                leftBar.topAnchor.constraint(equalTo: button.topAnchor),
+                leftBar.bottomAnchor.constraint(equalTo: button.bottomAnchor),
+                leftBar.leadingAnchor.constraint(equalTo: button.leadingAnchor),
+                leftBar.widthAnchor.constraint(equalToConstant: 4),
+                iconBox.widthAnchor.constraint(equalToConstant: 40),
+                iconBox.heightAnchor.constraint(equalToConstant: 40),
+                icon.centerXAnchor.constraint(equalTo: iconBox.centerXAnchor),
+                icon.centerYAnchor.constraint(equalTo: iconBox.centerYAnchor),
+                icon.widthAnchor.constraint(equalToConstant: 20),
+                icon.heightAnchor.constraint(equalToConstant: 20),
                 arrow.widthAnchor.constraint(equalToConstant: 12), arrow.heightAnchor.constraint(equalToConstant: 16),
-                row.topAnchor.constraint(equalTo: button.topAnchor, constant: 15),
-                row.leadingAnchor.constraint(equalTo: button.leadingAnchor, constant: 16),
+                row.topAnchor.constraint(equalTo: button.topAnchor, constant: 14),
+                row.leadingAnchor.constraint(equalTo: leftBar.trailingAnchor, constant: 13),
                 row.trailingAnchor.constraint(equalTo: button.trailingAnchor, constant: -16),
-                row.bottomAnchor.constraint(equalTo: button.bottomAnchor, constant: -15)
+                row.bottomAnchor.constraint(equalTo: button.bottomAnchor, constant: -14)
             ])
             button.addAction(UIAction { [weak self] _ in
                 self?.navigationController?.pushViewController(AdminSectionViewController(section: section), animated: true)
             }, for: .touchUpInside)
             contentStack.addArrangedSubview(button)
+            button.animateFadeAndSlideIn(delay: Double(index) * 0.04, distance: 10)
         }
         let signOutButton = actionButton(L10n.choose("Đăng xuất quản trị", "Sign out administrator"), filled: false)
         signOutButton.addTarget(self, action: #selector(signOut), for: .touchUpInside)
@@ -196,21 +229,46 @@ final class AdminViewController: UIViewController {
     }
 
     private func makeHero(eyebrow: String, title: String, subtitle: String) -> UIView {
-        let card = GradientCardView(colors: [AppTheme.brandDark, AppTheme.brandDeep])
-        let shield = UIImageView(image: UIImage(systemName: "checkmark.shield"))
+        let card = GradientCardView(colors: AppTheme.heroGradientColors)
+        let shield = UIImageView(image: UIImage(systemName: "checkmark.shield.fill"))
         shield.tintColor = AppTheme.mintColor
-        shield.contentMode = .scaleAspectFit
+        shield.contentMode = .center
+        shield.preferredSymbolConfiguration = .init(pointSize: 22, weight: .semibold)
+        shield.backgroundColor = UIColor.white.withAlphaComponent(0.10)
+        shield.layer.cornerRadius = 11
+        shield.layer.borderWidth = 1
+        shield.layer.borderColor = AppTheme.mintColor.withAlphaComponent(0.3).cgColor
         shield.translatesAutoresizingMaskIntoConstraints = false
+        shield.startGentleFloatAnimation(amplitude: 2.5, duration: 2.0)
+
+        let liveDot = UIView()
+        liveDot.backgroundColor = UIColor(red: 0.21, green: 0.83, blue: 0.50, alpha: 1)
+        liveDot.layer.cornerRadius = 3.5
+        liveDot.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            liveDot.widthAnchor.constraint(equalToConstant: 7),
+            liveDot.heightAnchor.constraint(equalToConstant: 7)
+        ])
+        liveDot.startPulseDotAnimation()
+
         let brand = makeLabel("Scam Detector  ·  NỀN TẢNG AI AN TOÀN", size: 11, color: AppTheme.mintColor, weight: .bold)
-        let eyebrowLabel = makeLabel(eyebrow, size: 10, color: AppTheme.mintColor, weight: .bold)
+        let brandRow = UIStackView(arrangedSubviews: [shield, brand])
+        brandRow.alignment = .center
+        brandRow.spacing = 10
+
+        let eyebrowLabel = makeLabel(eyebrow, size: 10, color: AppTheme.kickerColor, weight: .bold)
+        let eyebrowRow = UIStackView(arrangedSubviews: [liveDot, eyebrowLabel])
+        eyebrowRow.alignment = .center
+        eyebrowRow.spacing = 6
+
         let titleLabel = makeLabel(title, size: 25, color: .white, weight: .bold)
         let detail = makeLabel(subtitle, size: 13, color: UIColor.white.withAlphaComponent(0.82))
-        let stack = UIStackView(arrangedSubviews: [shield, brand, eyebrowLabel, titleLabel, detail])
+        let stack = UIStackView(arrangedSubviews: [brandRow, eyebrowRow, titleLabel, detail])
         stack.axis = .vertical
         stack.alignment = .leading
         stack.spacing = 10
         pin(stack, in: card, padding: 22)
-        NSLayoutConstraint.activate([shield.widthAnchor.constraint(equalToConstant: 36), shield.heightAnchor.constraint(equalToConstant: 36)])
+        NSLayoutConstraint.activate([shield.widthAnchor.constraint(equalToConstant: 40), shield.heightAnchor.constraint(equalToConstant: 40)])
         return card
     }
 
@@ -274,6 +332,7 @@ final class AdminViewController: UIViewController {
         }
         submitButton?.isEnabled = false
         errorLabel.isHidden = true
+        view.endEditing(true)
         Task { [weak self] in
             guard let self else { return }
             do {
@@ -292,5 +351,18 @@ final class AdminViewController: UIViewController {
         session.signOut()
         passwordField.text = nil
         renderLogin()
+    }
+
+    @objc private func revealFocusedField() {
+        guard let field = [accountField, passwordField].first(where: \.isFirstResponder) else { return }
+        view.layoutIfNeeded()
+        let rect = field.convert(field.bounds, to: scrollView).insetBy(dx: 0, dy: -16)
+        scrollView.scrollRectToVisible(rect, animated: true)
+    }
+
+    func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+        if textField === accountField { passwordField.becomeFirstResponder() }
+        else { signIn() }
+        return true
     }
 }

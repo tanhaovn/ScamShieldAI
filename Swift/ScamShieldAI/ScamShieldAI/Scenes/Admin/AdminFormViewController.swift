@@ -1,11 +1,13 @@
 import UIKit
 
-final class AdminFormViewController: UIViewController {
+final class AdminFormViewController: UIViewController, UITextFieldDelegate {
     var onSaved: (() -> Void)?
     private let section: AdminSection
     private let session = AccountSession.shared
     private var inputs: [String: UITextField] = [:]
+    private var orderedInputs: [UITextField] = []
     private var switches: [String: UISwitch] = [:]
+    private let scrollView = UIScrollView()
     private let errorLabel = UILabel()
     private let saveButton = UIButton(type: .system)
 
@@ -21,9 +23,10 @@ final class AdminFormViewController: UIViewController {
         navigationItem.largeTitleDisplayMode = .never
         view.backgroundColor = AppTheme.pageBackgroundColor
 
-        let scroll = UIScrollView()
-        scroll.keyboardDismissMode = .interactive
-        scroll.translatesAutoresizingMaskIntoConstraints = false
+        scrollView.keyboardDismissMode = .interactive
+        scrollView.translatesAutoresizingMaskIntoConstraints = false
+        NotificationCenter.default.addObserver(self, selector: #selector(revealFocusedField),
+                                               name: UIResponder.keyboardDidShowNotification, object: nil)
         let stack = UIStackView()
         stack.axis = .vertical
         stack.spacing = 14
@@ -69,9 +72,21 @@ final class AdminFormViewController: UIViewController {
                 input.leftViewMode = .always
                 input.keyboardType = field.kind == .integer ? .numberPad : field.kind == .decimal ? .decimalPad : .default
                 input.autocapitalizationType = .none
+                input.returnKeyType = .next
+                input.delegate = self
+                if field.kind == .integer || field.kind == .decimal {
+                    let toolbar = UIToolbar()
+                    toolbar.sizeToFit()
+                    toolbar.items = [UIBarButtonItem(systemItem: .flexibleSpace),
+                                     UIBarButtonItem(title: L10n.choose("Xong", "Done"), primaryAction: UIAction { [weak self] _ in
+                                         self?.advanceFromFocusedField()
+                                     })]
+                    input.inputAccessoryView = toolbar
+                }
                 input.heightAnchor.constraint(equalToConstant: 46).isActive = true
                 input.accessibilityIdentifier = "admin.form.\(field.key)"
                 inputs[field.key] = input
+                orderedInputs.append(input)
                 row.addArrangedSubview(input)
             }
             card.addSubview(row)
@@ -98,22 +113,41 @@ final class AdminFormViewController: UIViewController {
         saveButton.addTarget(self, action: #selector(save), for: .touchUpInside)
         stack.addArrangedSubview(saveButton)
 
-        view.addSubview(scroll)
-        scroll.addSubview(stack)
+        orderedInputs.last?.returnKeyType = .done
+        view.addSubview(scrollView)
+        scrollView.addSubview(stack)
         NSLayoutConstraint.activate([
-            scroll.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-            scroll.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            scroll.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            scroll.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor),
-            stack.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor, constant: 18),
-            stack.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor, constant: 16),
-            stack.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor, constant: -16),
-            stack.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor, constant: -32),
-            stack.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor, constant: -30)
+            scrollView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor),
+            stack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 18),
+            stack.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor, constant: 16),
+            stack.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor, constant: -16),
+            stack.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor, constant: -32),
+            stack.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -30)
         ])
     }
 
+    @objc private func revealFocusedField() {
+        guard let field = orderedInputs.first(where: \.isFirstResponder) else { return }
+        view.layoutIfNeeded()
+        scrollView.scrollRectToVisible(field.convert(field.bounds, to: scrollView).insetBy(dx: 0, dy: -16), animated: true)
+    }
+
+    private func advanceFromFocusedField() {
+        guard let index = orderedInputs.firstIndex(where: \.isFirstResponder) else { return }
+        if orderedInputs.indices.contains(index + 1) { orderedInputs[index + 1].becomeFirstResponder() }
+        else { view.endEditing(true) }
+    }
+
+    func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+        advanceFromFocusedField()
+        return true
+    }
+
     @objc private func save() {
+        view.endEditing(true)
         var payload: [String: Any] = [:]
         for field in section.formFields {
             if field.kind == .toggle {

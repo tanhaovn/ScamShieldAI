@@ -1,9 +1,10 @@
 import UIKit
 
-/// A compact score ring. Its caller drives the same count-up for the number and the arc.
+/// A compact score ring matching web `.scan-result-score` (`RỦI RO` / `RISK` + `score` / `/100`).
 final class RiskScoreView: UIView {
     private let trackLayer = CAShapeLayer()
     private let progressLayer = CAShapeLayer()
+    private let riskCaptionLabel = UILabel()
     private let scoreLabel = UILabel()
     private var tint = AppTheme.safeColor
 
@@ -13,28 +14,34 @@ final class RiskScoreView: UIView {
 
         for ring in [trackLayer, progressLayer] {
             ring.fillColor = UIColor.clear.cgColor
-            ring.lineWidth = 6
+            ring.lineWidth = 6.5
             ring.lineCap = .round
             layer.addSublayer(ring)
         }
-        scoreLabel.font = .monospacedDigitSystemFont(ofSize: 29, weight: .bold)
+        riskCaptionLabel.text = L10n.choose("RỦI RO", "RISK")
+        riskCaptionLabel.font = .systemFont(ofSize: 8.5, weight: .heavy)
+        riskCaptionLabel.textAlignment = .center
+        riskCaptionLabel.textColor = AppTheme.secondaryTextColor
+        riskCaptionLabel.isAccessibilityElement = false
+
+        scoreLabel.font = .monospacedDigitSystemFont(ofSize: 27, weight: .bold)
         scoreLabel.textAlignment = .center
         scoreLabel.isAccessibilityElement = false
 
         let denominator = UILabel()
         denominator.text = "/100"
-        denominator.font = .monospacedDigitSystemFont(ofSize: 11, weight: .medium)
+        denominator.font = .monospacedDigitSystemFont(ofSize: 10, weight: .semibold)
         denominator.textAlignment = .center
         denominator.textColor = AppTheme.secondaryTextColor
         denominator.isAccessibilityElement = false
 
-        let stack = UIStackView(arrangedSubviews: [scoreLabel, denominator])
+        let stack = UIStackView(arrangedSubviews: [riskCaptionLabel, scoreLabel, denominator])
         stack.axis = .vertical
-        stack.spacing = -2
+        stack.spacing = -1
         stack.translatesAutoresizingMaskIntoConstraints = false
         addSubview(stack)
         NSLayoutConstraint.activate([
-            widthAnchor.constraint(equalToConstant: 96),
+            widthAnchor.constraint(equalToConstant: 92),
             heightAnchor.constraint(equalTo: widthAnchor),
             stack.centerXAnchor.constraint(equalTo: centerXAnchor),
             stack.centerYAnchor.constraint(equalTo: centerYAnchor)
@@ -63,6 +70,7 @@ final class RiskScoreView: UIView {
 
     func configure(level: RiskLevel, finalScore: Int) {
         tint = AppTheme.color(for: level)
+        riskCaptionLabel.text = L10n.choose("RỦI RO", "RISK")
         updateColors()
         accessibilityLabel = L10n.choose("Điểm rủi ro: \(finalScore) trên 100", "Risk score: \(finalScore) out of 100")
     }
@@ -78,7 +86,7 @@ final class RiskScoreView: UIView {
     private func updateColors() {
         let resolved = tint.resolvedColor(with: traitCollection)
         scoreLabel.textColor = tint
-        trackLayer.strokeColor = resolved.withAlphaComponent(0.17).cgColor
+        trackLayer.strokeColor = AppTheme.borderColor.resolvedColor(with: traitCollection).cgColor
         progressLayer.strokeColor = resolved.cgColor
     }
 }

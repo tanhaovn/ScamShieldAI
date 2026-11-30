@@ -10,7 +10,7 @@ enum RiskLevel: String, Codable {
     var displayName: String {
         switch self {
         case .safe:
-            return L10n.text("Rủi ro thấp")
+            return L10n.choose("An toàn", "Safe")
         case .suspicious:
             return L10n.text("Nghi ngờ")
         case .dangerous:

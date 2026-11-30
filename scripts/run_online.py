@@ -7,6 +7,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.request
@@ -17,6 +18,35 @@ from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL_URL = "http://127.0.0.1:8000"
 URL_PATTERN = re.compile(r"https://[a-zA-Z0-9-]+\.trycloudflare\.com")
+IOS_CONSTANTS = ROOT / "Swift" / "ScamShieldAI" / "ScamShieldAI" / "Utils" / "Constants.swift"
+IOS_DEBUG_URL_PATTERN = re.compile(r'(?m)^([ \t]*static let debugAPIBaseURL = ")[^"\r\n]*(")[ \t]*$')
+
+
+def update_ios_debug_url(url, constants_path=IOS_CONSTANTS):
+    """Atomically replace only the Debug API URL in the iOS source file."""
+    if not URL_PATTERN.fullmatch(url):
+        raise ValueError("Link Cloudflare khong hop le")
+    source = constants_path.read_text(encoding="utf-8")
+    updated, count = IOS_DEBUG_URL_PATTERN.subn(lambda match: f"{match[1]}{url}{match[2]}", source)
+    if count != 1:
+        raise RuntimeError("Khong tim thay duy nhat dong debugAPIBaseURL trong Constants.swift")
+    if updated == source:
+        return constants_path
+
+    temporary_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", newline="", dir=constants_path.parent,
+            prefix=f".{constants_path.name}.", delete=False,
+        ) as temporary:
+            temporary_path = Path(temporary.name)
+            temporary.write(updated)
+        os.chmod(temporary_path, constants_path.stat().st_mode & 0o777)
+        os.replace(temporary_path, constants_path)
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
+    return constants_path
 
 
 def stop_process(process):
@@ -152,6 +182,12 @@ def main(argv=None):
                 reader = threading.Thread(target=pump_output, args=(tunnel, lines, tunnel_log), daemon=True)
                 reader.start()
                 url = wait_for_tunnel(tunnel, lines)
+                try:
+                    updated_file = update_ios_debug_url(url)
+                    print(f"[iOS] Da cap nhat link moi vao {updated_file.relative_to(ROOT)}", flush=True)
+                    print("[iOS] Build va cai lai app tren iPhone de nhan link moi.", flush=True)
+                except (OSError, RuntimeError, ValueError) as error:
+                    print(f"[iOS] Khong cap nhat Constants.swift: {error}", flush=True)
                 print(f"\nLink website: {url}\nGiu cua so nay mo. Nhan Ctrl+C de dung.", flush=True)
                 print("Cloudflare co the can them vai giay de ket noi. Log: runtime/online-cloudflared.log", flush=True)
                 if not args.no_browser:

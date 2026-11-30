@@ -97,11 +97,17 @@ final class ExplanationAssistantViewController: UIViewController {
         appendMessage(L10n.choose("Mình có thể giải thích các bằng chứng trong kết quả trên. Bạn muốn hỏi điều gì?",
                                   "I can explain the evidence in this result. What would you like to know?"), fromUser: false)
         let quickQuestion = UIButton(type: .system)
-        quickQuestion.setTitle(L10n.choose("Tại sao nội dung này bị đánh dấu?", "Why was this flagged?"), for: .normal)
+        var quickConfig = UIButton.Configuration.filled()
+        quickConfig.title = L10n.choose("Tại sao nội dung này bị đánh dấu?", "Why was this content flagged?")
+        quickConfig.baseBackgroundColor = AppTheme.softColor
+        quickConfig.baseForegroundColor = AppTheme.primaryDarkColor
+        quickConfig.cornerStyle = .capsule
+        quickConfig.contentInsets = .init(top: 9, leading: 14, bottom: 9, trailing: 14)
+        quickQuestion.configuration = quickConfig
         quickQuestion.contentHorizontalAlignment = .leading
         quickQuestion.titleLabel?.numberOfLines = 0
         quickQuestion.addAction(UIAction { [weak self] _ in
-            self?.questionField.text = L10n.choose("Tại sao nội dung này bị đánh dấu?", "Why was this flagged?")
+            self?.questionField.text = L10n.choose("Tại sao nội dung này bị đánh dấu?", "Why was this content flagged?")
             self?.sendQuestion()
         }, for: .touchUpInside)
         messages.addArrangedSubview(quickQuestion)
@@ -112,17 +118,24 @@ final class ExplanationAssistantViewController: UIViewController {
         label.text = text
         label.font = .preferredFont(forTextStyle: .body)
         label.adjustsFontForContentSizeCategory = true
-        label.textColor = isError ? AppTheme.dangerousColor : AppTheme.titleColor
+        label.textColor = isError ? AppTheme.dangerousColor : (fromUser ? .white : AppTheme.titleColor)
         label.numberOfLines = 0
         let card = CardView()
-        card.backgroundColor = fromUser ? AppTheme.softColor : AppTheme.cardBackgroundColor
+        card.backgroundColor = isError
+            ? AppTheme.dangerousSoftColor
+            : (fromUser ? AppTheme.primaryDarkColor : AppTheme.cardBackgroundColor)
+        if fromUser {
+            card.layer.borderColor = AppTheme.primaryDarkColor.cgColor
+        } else if isError {
+            card.layer.borderColor = AppTheme.dangerousBorderColor.cgColor
+        }
         card.addSubview(label)
         label.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            label.topAnchor.constraint(equalTo: card.topAnchor, constant: 14),
-            label.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 16),
-            label.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -16),
-            label.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -14)
+            label.topAnchor.constraint(equalTo: card.topAnchor, constant: 13),
+            label.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 15),
+            label.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -15),
+            label.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -13)
         ])
         messages.addArrangedSubview(card)
         view.layoutIfNeeded()

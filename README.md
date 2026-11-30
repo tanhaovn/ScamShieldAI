@@ -155,11 +155,13 @@ packages và frontend dependencies, mở Terminal tại thư mục gốc rồi c
 ```
 
 Script build frontend, khởi động backend nếu cổng 8000 chưa có backend của dự án,
-rồi tạo link HTTPS tạm thời. Giữ Terminal mở để link hoạt động; nhấn Ctrl+C để dừng.
+rồi tạo link HTTPS tạm thời và tự ghi link mới vào `debugAPIBaseURL` trong
+`Swift/ScamShieldAI/ScamShieldAI/Utils/Constants.swift`. Giữ Terminal mở để link hoạt động;
+nhấn Ctrl+C để dừng. Sau khi link đổi, build và cài lại app iPhone để dùng link mới.
 Nếu chưa cài frontend dependencies, chạy `cd frontend-react && npm ci` trước.
-Quick Tunnel tạo URL mới mỗi lần chạy; URL cũ có thể không còn dùng được. Trên
-iPhone, cấu hình URL HTTPS mới cho bản Debug trong Xcode theo hướng dẫn tại
-`Swift/ScamShieldAI/README.md`.
+Quick Tunnel tạo URL mới mỗi lần chạy; URL cũ có thể không còn dùng được. Nếu
+Build Setting `SCAMSHIELD_API_BASE_URL` hoặc biến `SCAMSHIELD_DEBUG_API_BASE_URL` đã được đặt,
+giá trị đó sẽ ưu tiên hơn link tự cập nhật trong `Constants.swift`.
 
 ## Test nhanh
 

@@ -52,7 +52,6 @@ final class ScanResultViewController: UIViewController {
         super.viewWillDisappear(animated)
         summaryCard?.showFinalResult()
     }
-
 }
 
 // MARK: - Setup UI
@@ -62,9 +61,9 @@ private extension ScanResultViewController {
     func animateEntranceIfNeeded() {
         guard !hasAnimatedEntrance else { return }
         hasAnimatedEntrance = true
-
-        // Cả trang đi vào cùng một nhịp để tránh nhiều card chạy chồng lên nhau.
-        contentStack.animateFadeAndSlideIn(delay: 0.04, distance: 8)
+        for (index, card) in contentStack.arrangedSubviews.enumerated() {
+            card.animateFadeAndSlideIn(delay: Double(index) * 0.05, distance: 12)
+        }
     }
 
     func animateResultValues(emitsFeedback: Bool) {
@@ -80,20 +79,38 @@ private extension ScanResultViewController {
         navigationItem.backButtonDisplayMode = .minimal
 
         scrollView.alwaysBounceVertical = true
-        // Chừa khoảng trống cho tab bar nổi, tránh nội dung cuối bị che.
-        scrollView.contentInset.bottom = 16
+        scrollView.contentInset.bottom = 110
+        scrollView.verticalScrollIndicatorInsets.bottom = 110
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         contentStack.axis = .vertical
-        contentStack.spacing = 16
+        contentStack.spacing = 14
         contentStack.translatesAutoresizingMaskIntoConstraints = false
 
         scrollView.keyboardDismissMode = .interactive
+
+        // 1. Summary Header + Verdict (matches web .scan-result-header & .scan-plain-verdict)
         contentStack.addArrangedSubview(makeHeroCard())
-        contentStack.addArrangedSubview(makeAskAIButton())
-        if let detected = result.scamType, !detected.isEmpty {
-            contentStack.addArrangedSubview(makeInfo(
-                L10n.choose("Nhận diện", "Detected"), scamTypeLabel(detected), symbol: "viewfinder"))
+
+        // 2. View Text disclosure (matches web .check-text-disclosure)
+        let urlHighlights = (result.phishVNURLs ?? []).map(\.url)
+        let textTitle = isImageResult
+            ? L10n.choose("Xem văn bản đọc từ ảnh", "View text read from image")
+            : L10n.choose("Xem văn bản đã kiểm tra", "View checked text")
+        contentStack.addArrangedSubview(DisclosureCardView(
+            title: textTitle, symbol: "text.viewfinder",
+            body: RecognizedTextView(text: result.extractedText, highlights: result.highlightedTerms + urlHighlights),
+            expanded: false
+        ))
+
+        // 3. Scam Detector / Gemini AI Explanation Card (matches web .scan-gemini-explanation)
+        contentStack.addArrangedSubview(makeGeminiExplanationCard())
+
+        // 4. What to do now (matches web .scan-primary-action)
+        if !result.suggestedAction.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            contentStack.addArrangedSubview(makePrimaryActionCard())
         }
+
+        // 5. Annotated image regions if any
         if let image, let dimensions = result.imageDimensions,
            let regions = result.imageAnnotations, !regions.isEmpty {
             contentStack.addArrangedSubview(AnnotatedImageView(image: image, dimensions: dimensions, regions: regions))
@@ -102,38 +119,35 @@ private extension ScanResultViewController {
             }.joined(separator: "\n")
             contentStack.addArrangedSubview(makeInfo(L10n.text("Vùng ảnh cần chú ý"), regionText, symbol: "viewfinder"))
         }
+
+        // 6. Evidence and Explanation Components (matches web .scan-evidence-disclosure)
+        contentStack.addArrangedSubview(makeEvidenceComponentsCard())
+
+        // 7. Image Analysis / Grad-CAM (matches web .scan-gradcam-card)
         if isImageResult {
             let gradCAM = GradCAMComparisonView(result: result, originalImage: image)
             contentStack.addArrangedSubview(gradCAM)
-        } else {
-            contentStack.addArrangedSubview(makeEvidenceCard())
-            contentStack.addArrangedSubview(makeInfo(
-                L10n.choose("Vì sao có kết quả này?", "Why did I get this result?"),
-                numbered(plainReasons), symbol: "sparkles"))
-            contentStack.addArrangedSubview(makeInfo(L10n.text("Bạn nên làm gì?"), numbered(nextSteps), symbol: "checklist"))
         }
 
-        let urlHighlights = (result.phishVNURLs ?? []).map(\.url)
-        let textTitle = isImageResult
-            ? L10n.choose("Văn bản AI đọc được từ ảnh", "Text read from the image")
-            : L10n.choose("Nội dung được đưa vào phân tích", "Content submitted for analysis")
-        contentStack.addArrangedSubview(DisclosureCardView(
-            title: textTitle, symbol: "text.viewfinder",
-            body: RecognizedTextView(text: result.extractedText, highlights: result.highlightedTerms + urlHighlights),
-            expanded: true
-        ))
+        // 8. QR Codes & PDF Document Info (matches web .scan-readable-content)
         if let qrCodes = result.qrCodes, !qrCodes.isEmpty {
             contentStack.addArrangedSubview(DisclosureCardView(
-                title: L10n.text("Mã QR được tìm thấy"), symbol: "qrcode",
-                body: RecognizedTextView(text: qrCodes.joined(separator: "\n\n")), expanded: true
+                title: L10n.choose("Nội dung mã QR tìm thấy (\(qrCodes.count))", "QR code content found (\(qrCodes.count))"),
+                symbol: "qrcode",
+                body: RecognizedTextView(text: qrCodes.joined(separator: "\n\n")),
+                expanded: true
             ))
         }
         if let info = result.documentInfo {
             let pageCount = L10n.choose("Đã đọc \(info.processedPages)/\(info.pageCount) trang.",
                                        "Read \(info.processedPages)/\(info.pageCount) pages.")
-            let scope = info.truncated ? L10n.text(" Kết quả chỉ áp dụng cho các trang đã xử lý.") : ""
+            let scope = info.truncated
+                ? L10n.choose(" Giới hạn xử lý 10 trang đầu.", " Limited to the first 10 pages.")
+                : L10n.choose(" Đã xử lý toàn bộ tài liệu.", " Entire document processed.")
             contentStack.addArrangedSubview(makeInfo(L10n.text("Phạm vi đọc tài liệu"), pageCount + scope, symbol: "doc.text"))
         }
+
+        // 9. User Feedback (matches web .scan-feedback-card)
         let feedback = ResultFeedbackView(result: result)
         feedback.onEditorFocus = { [weak self] editor in self?.feedbackEditor = editor }
         contentStack.addArrangedSubview(feedback)
@@ -147,15 +161,16 @@ private extension ScanResultViewController {
             scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             scrollView.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor),
             contentStack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 12),
-            contentStack.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor, constant: -2 * 20),
-            contentStack.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor, constant: 20),
-            contentStack.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor, constant: -20),
+            contentStack.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor, constant: -2 * 18),
+            contentStack.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor, constant: 18),
+            contentStack.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor, constant: -18),
             contentStack.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -28)
         ])
     }
 
     func makeHeroCard() -> UIView {
         let card = AnalysisSummaryCardView()
+        let verdictReason = result.analysisBreakdown?.verdict?.reason ?? result.explanation
         card.configure(
             image: image,
             remoteURL: Constants.mediaURL(from: result.imageURL),
@@ -165,23 +180,197 @@ private extension ScanResultViewController {
             level: result.riskLevel,
             sourceKind: ScanInputKind(rawValue: result.sourceType ?? "image") ?? .image,
             excerpt: result.extractedText,
+            verdictReason: verdictReason,
             showsPreview: image == nil || result.imageDimensions == nil || (result.imageAnnotations ?? []).isEmpty
         )
         summaryCard = card
         return card
     }
 
-    func makeAskAIButton() -> UIView {
-        var configuration = UIButton.Configuration.tinted()
-        configuration.title = L10n.choose("Hỏi AI về kết quả này", "Ask AI about this result")
-        configuration.image = UIImage(systemName: "sparkles")
-        configuration.imagePadding = 10
-        configuration.baseForegroundColor = AppTheme.primaryColor
-        configuration.baseBackgroundColor = AppTheme.softColor
-        let button = UIButton(configuration: configuration)
-        button.heightAnchor.constraint(greaterThanOrEqualToConstant: 50).isActive = true
-        button.addTarget(self, action: #selector(openExplanationAssistant), for: .touchUpInside)
-        return button
+    /// Matches web `.scan-gemini-explanation` with left green accent border and "AI Hỏi / Ask" pill button.
+    func makeGeminiExplanationCard() -> UIView {
+        let card = CardView()
+        card.clipsToBounds = true
+        let leftBar = UIView()
+        leftBar.backgroundColor = AppTheme.primaryDarkColor
+        leftBar.translatesAutoresizingMaskIntoConstraints = false
+        card.addSubview(leftBar)
+
+        let vision = result.visionAnalysis
+        let aiItems = vision?.explanation_items ?? []
+        let hasAIAnalysis = vision?.explanation_source == "vision_language_model" && !aiItems.isEmpty
+
+        let kicker = UILabel()
+        kicker.text = "SCAM DETECTOR"
+        kicker.font = AppTheme.font(size: 10, weight: .bold)
+        kicker.textColor = AppTheme.primaryDarkColor
+
+        let title = UILabel()
+        title.text = hasAIAnalysis
+            ? L10n.choose("Giải thích kết quả", "Result explanation")
+            : L10n.choose("Hỏi thêm về kết quả này", "Ask about this result")
+        title.font = AppTheme.font(size: 16, weight: .bold)
+        title.textColor = AppTheme.titleColor
+        title.numberOfLines = 0
+
+        let titleStack = UIStackView(arrangedSubviews: [kicker, title])
+        titleStack.axis = .vertical
+        titleStack.spacing = 3
+
+        var askConfig = UIButton.Configuration.filled()
+        askConfig.title = L10n.choose("AI Hỏi", "AI Ask")
+        askConfig.image = UIImage(systemName: "sparkles")
+        askConfig.imagePadding = 6
+        askConfig.baseBackgroundColor = AppTheme.primaryDarkColor
+        askConfig.baseForegroundColor = .white
+        askConfig.cornerStyle = .capsule
+        askConfig.contentInsets = .init(top: 7, leading: 12, bottom: 7, trailing: 12)
+        askConfig.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attr in
+            var updated = attr
+            updated.font = AppTheme.font(size: 12, weight: .bold)
+            return updated
+        }
+        let askButton = UIButton(configuration: askConfig)
+        askButton.setContentHuggingPriority(.required, for: .horizontal)
+        askButton.addTarget(self, action: #selector(openExplanationAssistant), for: .touchUpInside)
+
+        let header = UIStackView(arrangedSubviews: [titleStack, askButton])
+        header.alignment = .center
+        header.spacing = 12
+
+        let stack = UIStackView(arrangedSubviews: [header])
+        stack.axis = .vertical
+        stack.spacing = 10
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        card.addSubview(stack)
+
+        if hasAIAnalysis {
+            for (index, item) in aiItems.enumerated() {
+                let row = UIView()
+                row.backgroundColor = AppTheme.fieldBackgroundColor
+                row.layer.cornerRadius = 9
+                row.layer.borderWidth = 1
+                row.layer.borderColor = AppTheme.borderColor.cgColor
+
+                let numBadge = UILabel()
+                numBadge.text = "\(index + 1)"
+                numBadge.font = AppTheme.font(size: 10, weight: .bold)
+                numBadge.textColor = AppTheme.primaryDarkColor
+                numBadge.backgroundColor = AppTheme.softColor
+                numBadge.textAlignment = .center
+                numBadge.layer.cornerRadius = 6
+                numBadge.clipsToBounds = true
+                numBadge.translatesAutoresizingMaskIntoConstraints = false
+                NSLayoutConstraint.activate([
+                    numBadge.widthAnchor.constraint(equalToConstant: 22),
+                    numBadge.heightAnchor.constraint(equalToConstant: 22)
+                ])
+
+                let obsLabel = UILabel()
+                obsLabel.text = item.observation ?? L10n.choose("Chi tiết nhận diện", "Identified detail")
+                obsLabel.font = AppTheme.font(size: 13, weight: .bold)
+                obsLabel.textColor = AppTheme.titleColor
+                obsLabel.numberOfLines = 0
+
+                let whyLabel = UILabel()
+                whyLabel.text = item.why_risky ?? item.explanation ?? ""
+                whyLabel.font = AppTheme.font(size: 12.5)
+                whyLabel.textColor = AppTheme.secondaryTextColor
+                whyLabel.numberOfLines = 0
+
+                let copy = UIStackView(arrangedSubviews: [obsLabel, whyLabel])
+                copy.axis = .vertical
+                copy.spacing = 4
+                let rowStack = UIStackView(arrangedSubviews: [numBadge, copy])
+                rowStack.alignment = .top
+                rowStack.spacing = 10
+                rowStack.translatesAutoresizingMaskIntoConstraints = false
+                row.addSubview(rowStack)
+                NSLayoutConstraint.activate([
+                    rowStack.topAnchor.constraint(equalTo: row.topAnchor, constant: 10),
+                    rowStack.leadingAnchor.constraint(equalTo: row.leadingAnchor, constant: 10),
+                    rowStack.trailingAnchor.constraint(equalTo: row.trailingAnchor, constant: -10),
+                    rowStack.bottomAnchor.constraint(equalTo: row.bottomAnchor, constant: -10)
+                ])
+                stack.addArrangedSubview(row)
+            }
+        } else {
+            let prompt = UILabel()
+            prompt.text = L10n.choose(
+                "Bấm AI Hỏi để Scam Detector giải thích kết quả theo cách dễ hiểu hơn.",
+                "Tap AI Ask for Scam Detector to explain the result in simpler language."
+            )
+            prompt.font = AppTheme.font(size: 13)
+            prompt.textColor = AppTheme.secondaryTextColor
+            prompt.numberOfLines = 0
+            stack.addArrangedSubview(prompt)
+        }
+
+        NSLayoutConstraint.activate([
+            leftBar.topAnchor.constraint(equalTo: card.topAnchor),
+            leftBar.bottomAnchor.constraint(equalTo: card.bottomAnchor),
+            leftBar.leadingAnchor.constraint(equalTo: card.leadingAnchor),
+            leftBar.widthAnchor.constraint(equalToConstant: 5),
+            stack.topAnchor.constraint(equalTo: card.topAnchor, constant: 16),
+            stack.leadingAnchor.constraint(equalTo: leftBar.trailingAnchor, constant: 15),
+            stack.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -16),
+            stack.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -16)
+        ])
+        return card
+    }
+
+    /// Matches web `.scan-primary-action` ("WHAT TO DO NOW / BẠN NÊN LÀM GÌ").
+    func makePrimaryActionCard() -> UIView {
+        let card = CardView()
+        card.backgroundColor = AppTheme.softColor
+        card.layer.borderColor = AppTheme.primaryColor.withAlphaComponent(0.3).cgColor
+
+        let checkCircle = UILabel()
+        checkCircle.text = "✓"
+        checkCircle.font = .systemFont(ofSize: 16, weight: .black)
+        checkCircle.textColor = .white
+        checkCircle.backgroundColor = AppTheme.primaryDarkColor
+        checkCircle.textAlignment = .center
+        checkCircle.layer.cornerRadius = 18
+        checkCircle.clipsToBounds = true
+        checkCircle.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            checkCircle.widthAnchor.constraint(equalToConstant: 36),
+            checkCircle.heightAnchor.constraint(equalToConstant: 36)
+        ])
+
+        let kicker = UILabel()
+        kicker.text = L10n.choose("BẠN NÊN LÀM GÌ", "WHAT TO DO NOW")
+        kicker.font = AppTheme.font(size: 10, weight: .bold)
+        kicker.textColor = AppTheme.primaryDarkColor
+
+        let title = UILabel()
+        title.text = L10n.choose("Cách xử lý an toàn", "Recommended safe action")
+        title.font = AppTheme.font(size: 15, weight: .bold)
+        title.textColor = AppTheme.titleColor
+        title.numberOfLines = 0
+
+        let body = UILabel()
+        body.text = result.suggestedAction
+        body.font = AppTheme.font(size: 13.5)
+        body.textColor = AppTheme.titleColor
+        body.numberOfLines = 0
+
+        let copy = UIStackView(arrangedSubviews: [kicker, title, body])
+        copy.axis = .vertical
+        copy.spacing = 4
+        let row = UIStackView(arrangedSubviews: [checkCircle, copy])
+        row.alignment = .top
+        row.spacing = 12
+        row.translatesAutoresizingMaskIntoConstraints = false
+        card.addSubview(row)
+        NSLayoutConstraint.activate([
+            row.topAnchor.constraint(equalTo: card.topAnchor, constant: 16),
+            row.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 16),
+            row.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -16),
+            row.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -16)
+        ])
+        return card
     }
 
     @objc func openExplanationAssistant() {
@@ -189,62 +378,6 @@ private extension ScanResultViewController {
     }
 
     var isImageResult: Bool { result.sourceType == "image" || (result.sourceType == nil && image != nil) }
-
-    // Keep the short explanation and safety guidance consistent with the web result.
-    var plainReasons: [String] {
-        var reasons: [String] = []
-        if !result.highlightedTerms.isEmpty {
-            let terms = result.highlightedTerms.prefix(5).joined(separator: ", ")
-            reasons.append(L10n.choose("Có từ ngữ thúc giục hoặc yêu cầu nhạy cảm: \(terms).",
-                                       "Urgent wording or sensitive requests found: \(terms)."))
-        }
-        let count = result.phishVNURLs?.count ?? 0
-        if count > 0 {
-            let score = result.phishVNURLRiskScore ?? 0
-            reasons.append(L10n.choose("Tìm thấy \(count) đường link cần kiểm tra; đường link đáng chú ý nhất có điểm \(score)/100.",
-                                       "\(count) link(s) need review; the highest-risk link scored \(score)/100."))
-        }
-        if result.visualRiskScore >= 25 {
-            reasons.append(L10n.choose("Hình ảnh có đặc điểm trình bày cần thận trọng hoặc có thể đã qua chỉnh sửa.",
-                                       "The image contains visual details that require caution or may have been edited."))
-        }
-        return reasons.isEmpty ? [L10n.choose("Chưa tìm thấy từ ngữ, đường link hoặc dấu hiệu hình ảnh nổi bật.",
-                                              "No notable wording, links or visual signals were found.")] : reasons
-    }
-
-    var nextSteps: [String] {
-        switch result.riskLevel {
-        case .dangerous:
-            return [L10n.choose("Dừng nhắn tin và không bấm đường link.", "Stop the conversation and do not click any links."),
-                    L10n.choose("Không chuyển tiền, không gửi OTP, mật khẩu hay ảnh giấy tờ.", "Do not transfer money or send OTP codes, passwords or identity documents."),
-                    L10n.choose("Tự gọi tổng đài hoặc mở ứng dụng chính thức để xác minh.", "Call the official hotline or open the official app to verify.")]
-        case .suspicious:
-            return [L10n.choose("Chưa thực hiện yêu cầu trong nội dung.", "Do not follow the request yet."),
-                    L10n.choose("Đối chiếu tên miền và số điện thoại bằng nguồn chính thức.", "Verify the domain and phone number using official sources."),
-                    L10n.choose("Hỏi người thân hoặc đơn vị liên quan trước khi tiếp tục.", "Ask someone you trust or the relevant organization before continuing.")]
-        case .safe:
-            return [L10n.choose("Vẫn kiểm tra kỹ nếu nội dung liên quan đến tiền hoặc tài khoản.", "Still review carefully if money or accounts are involved."),
-                    L10n.choose("Không chia sẻ OTP và mật khẩu trong mọi trường hợp.", "Never share OTP codes or passwords."),
-                    L10n.choose("Quét lại nếu nhận được nội dung hoặc đường link mới.", "Run another check if you receive new content or a new link.")]
-        }
-    }
-
-    func numbered(_ lines: [String]) -> String {
-        lines.enumerated().map { "\($0.offset + 1). \($0.element)" }.joined(separator: "\n\n")
-    }
-
-    func scamTypeLabel(_ code: String) -> String {
-        switch code {
-        case "none": return L10n.choose("Chưa xác định loại lừa đảo", "Scam type not identified")
-        case "phishing": return L10n.choose("Giả mạo để lấy thông tin", "Credential phishing")
-        case "phishing_url": return L10n.choose("Đường link có dấu hiệu giả mạo", "Potential phishing link")
-        case "impersonation": return L10n.choose("Mạo danh cơ quan hoặc tổ chức", "Organization impersonation")
-        case "fake_invoice": return L10n.choose("Hóa đơn hoặc yêu cầu thanh toán giả", "Fake invoice or payment request")
-        case "job_scam": return L10n.choose("Lừa đảo tuyển dụng, việc làm", "Employment scam")
-        case "urgent_account_threat": return L10n.choose("Đe dọa khóa hoặc trừ tiền tài khoản", "Urgent account threat")
-        default: return L10n.choose("Nội dung cần kiểm tra thêm", "Content needs further review")
-        }
-    }
 
     func makeInfo(_ title: String, _ text: String, symbol: String = "doc.text.magnifyingglass") -> InformationCardView {
         let card = InformationCardView(title: title, systemImageName: symbol)
@@ -272,51 +405,138 @@ private extension ScanResultViewController {
 }
 
 private extension ScanResultViewController {
-    func makeEvidenceCard() -> UIView {
-        let card = CardView()
-        let heading = UILabel()
-        heading.text = L10n.text("Nguồn bằng chứng")
-        heading.font = .preferredFont(forTextStyle: .headline)
-        heading.textColor = AppTheme.titleColor
-        heading.adjustsFontForContentSizeCategory = true
-        heading.numberOfLines = 0
-        heading.accessibilityTraits = .header
+    /// Matches web `.scan-evidence-disclosure` displaying `analysis_breakdown.components` with fallback to individual scores.
+    func makeEvidenceComponentsCard() -> UIView {
+        let container = UIStackView()
+        container.axis = .vertical
+        container.spacing = 10
 
-        let textScore = result.extractedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            ? L10n.choose("Không có văn bản đọc được", "No readable text")
-            : "\(result.textRiskScore)/100"
-        let phishScore = result.phishVNAvailable == true
-            ? "\(result.phishVNURLRiskScore ?? 0)/100"
-            : L10n.text("Chưa sẵn sàng")
-        let safeBrowsing = result.safeBrowsing?.summary ?? L10n.text("Chưa có dữ liệu đối chiếu.")
-        var sources = [
-            (L10n.choose("Nội dung & OCR", "Content & OCR"), textScore, "text.viewfinder"),
-            ("PhishVN", phishScore, "link"),
-            ("Google Safe Browsing", safeBrowsing, "checkmark.shield")
-        ]
-        if result.imageModelAvailable {
-            sources.append((L10n.choose("Mô hình ảnh", "Image model"), "\(result.imageModelScore)/100", "photo"))
-        }
-        if let vision = result.visionAnalysis, vision.available == true, let score = vision.risk_score {
-            sources.append((L10n.choose("AI hiểu ngữ cảnh ảnh", "Image context AI"), "\(score)/100", "sparkles"))
+        let components = result.analysisBreakdown?.components ?? []
+        if !components.isEmpty {
+            for (index, component) in components.enumerated() {
+                container.addArrangedSubview(makeBreakdownComponentView(index: index + 1, component: component))
+            }
+        } else {
+            let textScore = result.extractedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                ? L10n.choose("Không có văn bản đọc được", "No readable text")
+                : "\(result.textRiskScore)/100"
+            let phishScore = result.phishVNAvailable == true
+                ? "\(result.phishVNURLRiskScore ?? 0)/100"
+                : L10n.text("Chưa sẵn sàng")
+            let safeBrowsing = result.safeBrowsing?.summary ?? L10n.text("Chưa có dữ liệu đối chiếu.")
+            var sources = [
+                (L10n.choose("Nội dung & OCR", "Content & OCR"), textScore, "text.viewfinder"),
+                ("PhishVN", phishScore, "link"),
+                ("Google Safe Browsing", safeBrowsing, "checkmark.shield")
+            ]
+            if result.imageModelAvailable {
+                sources.append((L10n.choose("Mô hình ảnh", "Image model"), "\(result.imageModelScore)/100", "photo"))
+            }
+            if let vision = result.visionAnalysis, vision.available == true, let score = vision.risk_score {
+                sources.append((L10n.choose("AI hiểu ngữ cảnh ảnh", "Image context AI"), "\(score)/100", "sparkles"))
+            }
+            for (title, value, symbol) in sources {
+                container.addArrangedSubview(makeEvidenceRow(title: title, value: value, symbol: symbol))
+            }
         }
 
-        let stack = UIStackView(arrangedSubviews: [heading])
-        stack.axis = .vertical
-        stack.spacing = 8
-        stack.setCustomSpacing(12, after: heading)
-        for (title, value, symbol) in sources {
-            stack.addArrangedSubview(makeEvidenceRow(title: title, value: value, symbol: symbol))
-        }
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        card.addSubview(stack)
+        return DisclosureCardView(
+            title: L10n.choose("Bằng chứng và giải thích", "Evidence and explanation"),
+            symbol: "list.bullet.clipboard",
+            body: container,
+            expanded: true
+        )
+    }
+
+    func makeBreakdownComponentView(index: Int, component: AnalysisComponent) -> UIView {
+        let row = UIView()
+        row.backgroundColor = AppTheme.fieldBackgroundColor
+        row.layer.cornerRadius = 10
+        row.layer.borderWidth = 1
+        row.layer.borderColor = AppTheme.borderColor.cgColor
+        row.clipsToBounds = true
+
+        let level: RiskLevel = component.score >= 60 ? .dangerous : (component.score >= 25 ? .suspicious : .safe)
+        let accentBar = UIView()
+        accentBar.backgroundColor = AppTheme.borderColor(for: level)
+        accentBar.translatesAutoresizingMaskIntoConstraints = false
+        row.addSubview(accentBar)
+
+        let numBadge = UILabel()
+        numBadge.text = String(format: "%02d", index)
+        numBadge.font = .monospacedDigitSystemFont(ofSize: 11, weight: .bold)
+        numBadge.textColor = AppTheme.color(for: level)
+        numBadge.backgroundColor = AppTheme.softBackgroundColor(for: level)
+        numBadge.textAlignment = .center
+        numBadge.layer.cornerRadius = 7
+        numBadge.clipsToBounds = true
+        numBadge.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: card.topAnchor, constant: 18),
-            stack.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 18),
-            stack.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -18),
-            stack.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -18)
+            numBadge.widthAnchor.constraint(equalToConstant: 28),
+            numBadge.heightAnchor.constraint(equalToConstant: 28)
         ])
-        return card
+
+        let titleLabel = UILabel()
+        titleLabel.text = component.title
+        titleLabel.font = AppTheme.font(size: 14, weight: .bold)
+        titleLabel.textColor = AppTheme.titleColor
+        titleLabel.numberOfLines = 0
+
+        let statusText = [
+            "\(component.score)/100",
+            component.status_label
+        ].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+        let pill = UILabel()
+        pill.text = "  \(statusText)  "
+        pill.font = AppTheme.font(size: 10.5, weight: .bold)
+        pill.textColor = AppTheme.color(for: level)
+        pill.backgroundColor = AppTheme.softBackgroundColor(for: level)
+        pill.layer.cornerRadius = 6
+        pill.clipsToBounds = true
+        pill.setContentHuggingPriority(.required, for: .horizontal)
+
+        let topBar = UIStackView(arrangedSubviews: [titleLabel, pill])
+        topBar.alignment = .top
+        topBar.spacing = 8
+
+        let bodyStack = UIStackView(arrangedSubviews: [topBar])
+        bodyStack.axis = .vertical
+        bodyStack.spacing = 5
+
+        if let summary = component.summary, !summary.isEmpty {
+            let sumLabel = UILabel()
+            sumLabel.text = summary
+            sumLabel.font = AppTheme.font(size: 12.5)
+            sumLabel.textColor = AppTheme.secondaryTextColor
+            sumLabel.numberOfLines = 0
+            bodyStack.addArrangedSubview(sumLabel)
+        }
+        if let findings = component.findings, !findings.isEmpty {
+            let bulletText = findings.map { "• \($0)" }.joined(separator: "\n")
+            let findingsLabel = UILabel()
+            findingsLabel.text = bulletText
+            findingsLabel.font = AppTheme.font(size: 12)
+            findingsLabel.textColor = AppTheme.titleColor
+            findingsLabel.numberOfLines = 0
+            bodyStack.addArrangedSubview(findingsLabel)
+        }
+
+        let mainRow = UIStackView(arrangedSubviews: [numBadge, bodyStack])
+        mainRow.alignment = .top
+        mainRow.spacing = 10
+        mainRow.translatesAutoresizingMaskIntoConstraints = false
+        row.addSubview(mainRow)
+        NSLayoutConstraint.activate([
+            accentBar.topAnchor.constraint(equalTo: row.topAnchor),
+            accentBar.bottomAnchor.constraint(equalTo: row.bottomAnchor),
+            accentBar.leadingAnchor.constraint(equalTo: row.leadingAnchor),
+            accentBar.widthAnchor.constraint(equalToConstant: 4),
+            mainRow.topAnchor.constraint(equalTo: row.topAnchor, constant: 12),
+            mainRow.leadingAnchor.constraint(equalTo: accentBar.trailingAnchor, constant: 10),
+            mainRow.trailingAnchor.constraint(equalTo: row.trailingAnchor, constant: -12),
+            mainRow.bottomAnchor.constraint(equalTo: row.bottomAnchor, constant: -12)
+        ])
+        return row
     }
 
     func makeEvidenceRow(title: String, value: String, symbol: String) -> UIView {
@@ -348,11 +568,10 @@ private extension ScanResultViewController {
         row.alignment = .center
         row.spacing = 12
         row.isLayoutMarginsRelativeArrangement = true
-        row.directionalLayoutMargins = .init(top: 9, leading: 12, bottom: 9, trailing: 12)
+        row.directionalLayoutMargins = .init(top: 10, leading: 12, bottom: 10, trailing: 12)
         row.backgroundColor = AppTheme.fieldBackgroundColor
-        row.layer.cornerRadius = 11
+        row.layer.cornerRadius = 10
         row.layer.cornerCurve = .continuous
         return row
     }
-
 }

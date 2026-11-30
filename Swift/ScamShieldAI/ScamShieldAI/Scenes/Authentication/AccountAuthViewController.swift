@@ -1,7 +1,8 @@
 import UIKit
 
 /// Sign in to an existing standard account using the same API as the web app.
-final class AccountAuthViewController: UIViewController {
+final class AccountAuthViewController: UIViewController, UITextFieldDelegate {
+    private let scrollView = UIScrollView()
     private let emailField = UITextField()
     private let passwordField = UITextField()
     private let errorLabel = UILabel()
@@ -14,9 +15,10 @@ final class AccountAuthViewController: UIViewController {
         view.backgroundColor = AppTheme.pageBackgroundColor
         installAppBackground()
 
-        let scrollView = UIScrollView()
         scrollView.keyboardDismissMode = .interactive
         scrollView.translatesAutoresizingMaskIntoConstraints = false
+        NotificationCenter.default.addObserver(self, selector: #selector(revealFocusedField),
+                                               name: UIResponder.keyboardDidShowNotification, object: nil)
         view.addSubview(scrollView)
 
         let stack = UIStackView()
@@ -25,20 +27,36 @@ final class AccountAuthViewController: UIViewController {
         stack.translatesAutoresizingMaskIntoConstraints = false
         scrollView.addSubview(stack)
 
+        let hero = GradientCardView(colors: AppTheme.heroGradientColors)
+        let heroKicker = UILabel()
+        heroKicker.text = "PERSONAL SAFETY ACCOUNT"
+        heroKicker.font = AppTheme.font(size: 10, weight: .bold)
+        heroKicker.textColor = AppTheme.kickerColor
         let heading = UILabel()
-        heading.text = L10n.choose("Đồng bộ lịch sử kiểm tra", "Sync your check history")
-        heading.font = .preferredFont(forTextStyle: .title2)
+        heading.text = L10n.choose("Lưu lịch sử kiểm tra theo tài khoản", "Keep your checks with you")
+        heading.font = AppTheme.displayFont(size: 23, weight: .bold)
         heading.adjustsFontForContentSizeCategory = true
-        heading.textColor = AppTheme.titleColor
+        heading.textColor = .white
         heading.numberOfLines = 0
 
         let detail = UILabel()
-        detail.text = L10n.choose("Đăng nhập để xem các lượt kiểm tra của cùng tài khoản trên thiết bị khác. Bạn vẫn có thể quét mà không cần tài khoản.",
-                                  "Sign in to see this account's checks across devices. You can still scan without an account.")
-        detail.font = .preferredFont(forTextStyle: .subheadline)
+        detail.text = L10n.choose("Đăng nhập để lưu và xem lại lịch sử kiểm tra. Bạn vẫn có thể tiếp tục với tài khoản khách.",
+                                  "Sign in to access your check history. You can still continue as a guest.")
+        detail.font = AppTheme.font(size: 13)
         detail.adjustsFontForContentSizeCategory = true
-        detail.textColor = AppTheme.secondaryTextColor
+        detail.textColor = UIColor.white.withAlphaComponent(0.84)
         detail.numberOfLines = 0
+        let heroStack = UIStackView(arrangedSubviews: [heroKicker, heading, detail])
+        heroStack.axis = .vertical
+        heroStack.spacing = 6
+        heroStack.translatesAutoresizingMaskIntoConstraints = false
+        hero.addSubview(heroStack)
+        NSLayoutConstraint.activate([
+            heroStack.topAnchor.constraint(equalTo: hero.topAnchor, constant: 20),
+            heroStack.leadingAnchor.constraint(equalTo: hero.leadingAnchor, constant: 20),
+            heroStack.trailingAnchor.constraint(equalTo: hero.trailingAnchor, constant: -20),
+            heroStack.bottomAnchor.constraint(equalTo: hero.bottomAnchor, constant: -22)
+        ])
 
         let form = UIStackView()
         form.axis = .vertical
@@ -52,9 +70,13 @@ final class AccountAuthViewController: UIViewController {
         emailField.keyboardType = .emailAddress
         emailField.autocapitalizationType = .none
         emailField.autocorrectionType = .no
+        emailField.returnKeyType = .next
+        emailField.delegate = self
         let passwordRow = fieldRow(L10n.choose("Mật khẩu", "Password"), field: passwordField,
                                    placeholder: L10n.choose("Nhập mật khẩu", "Enter password"), contentType: .password)
         passwordField.isSecureTextEntry = true
+        passwordField.returnKeyType = .go
+        passwordField.delegate = self
 
         errorLabel.textColor = AppTheme.dangerousColor
         errorLabel.font = .preferredFont(forTextStyle: .footnote)
@@ -71,13 +93,12 @@ final class AccountAuthViewController: UIViewController {
         submitButton.addTarget(self, action: #selector(submit), for: .touchUpInside)
 
         [emailRow, passwordRow, errorLabel, submitButton].forEach(form.addArrangedSubview)
-        [heading, detail, card].forEach(stack.addArrangedSubview)
-        stack.setCustomSpacing(4, after: heading)
+        [hero, card].forEach(stack.addArrangedSubview)
         NSLayoutConstraint.activate([
             scrollView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor),
             stack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 24),
             stack.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor, constant: 20),
             stack.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor, constant: -20),
@@ -119,6 +140,18 @@ final class AccountAuthViewController: UIViewController {
         row.axis = .vertical
         row.spacing = 6
         return row
+    }
+
+    @objc private func revealFocusedField() {
+        guard let field = [emailField, passwordField].first(where: \.isFirstResponder) else { return }
+        view.layoutIfNeeded()
+        scrollView.scrollRectToVisible(field.convert(field.bounds, to: scrollView).insetBy(dx: 0, dy: -16), animated: true)
+    }
+
+    func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+        if textField === emailField { passwordField.becomeFirstResponder() }
+        else { submit() }
+        return true
     }
 
     @objc private func submit() {

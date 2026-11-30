@@ -28,6 +28,29 @@ def test_tunnel_url_is_extracted():
     assert run_online.wait_for_tunnel(Mock(), lines) == "https://example-test.trycloudflare.com"
 
 
+def test_new_tunnel_url_updates_only_ios_debug_setting(tmp_path):
+    constants = tmp_path / "Constants.swift"
+    constants.write_text(
+        'let otherURL = "https://keep.example.com"\n'
+        '    static let debugAPIBaseURL = "https://old.trycloudflare.com"\n',
+        encoding="utf-8",
+    )
+    run_online.update_ios_debug_url("https://new-link.trycloudflare.com", constants)
+    assert constants.read_text(encoding="utf-8") == (
+        'let otherURL = "https://keep.example.com"\n'
+        '    static let debugAPIBaseURL = "https://new-link.trycloudflare.com"\n'
+    )
+
+
+def test_invalid_tunnel_url_does_not_change_ios_source(tmp_path):
+    constants = tmp_path / "Constants.swift"
+    original = 'static let debugAPIBaseURL = "https://old.trycloudflare.com"\n'
+    constants.write_text(original, encoding="utf-8")
+    with pytest.raises(ValueError):
+        run_online.update_ios_debug_url("https://example.com/#overview", constants)
+    assert constants.read_text(encoding="utf-8") == original
+
+
 def test_backend_exit_fails_before_opening_a_tunnel():
     process = Mock()
     process.poll.return_value = 1

@@ -54,10 +54,14 @@ final class ScanHistoryCell: UITableViewCell {
             self?.thumbnailView.contentMode = didLoadImage ? .scaleAspectFill : .center
         }
         filenameLabel.text = item.listTitle
-        dateLabel.text = item.createdAt?.backendDateDisplayText ?? L10n.text("Không rõ thời gian")
+        let resultCode = String(format: "SD-%05d", item.id)
+        let dateText = item.createdAt?.backendDateDisplayText ?? L10n.text("Không rõ thời gian")
+        dateLabel.text = "\(resultCode) · \(dateText)"
         scoreLabel.text = "\(item.riskScore) / 100"
         scoreLabel.textColor = AppTheme.color(for: item.riskLevel)
-        riskLine.backgroundColor = AppTheme.color(for: item.riskLevel)
+        riskLine.backgroundColor = AppTheme.borderColor(for: item.riskLevel)
+        thumbnailView.backgroundColor = AppTheme.softBackgroundColor(for: item.riskLevel)
+        thumbnailView.tintColor = AppTheme.color(for: item.riskLevel)
         riskBadgeView.configure(level: item.riskLevel)
         accessibilityLabel = L10n.choose("\(filenameLabel.text ?? L10n.text("Ảnh kiểm tra")), \(item.riskLevel.displayName), điểm rủi ro \(item.riskScore) trên 100, \(dateLabel.text ?? "")", "\(filenameLabel.text ?? L10n.text("Ảnh kiểm tra")), \(item.riskLevel.displayName), risk score \(item.riskScore) out of 100, \(dateLabel.text ?? "")")
         isAccessibilityElement = true

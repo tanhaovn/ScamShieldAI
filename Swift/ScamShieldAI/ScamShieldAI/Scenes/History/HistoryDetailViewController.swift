@@ -112,13 +112,15 @@ private extension HistoryDetailViewController {
 
     func makeSummaryCard() -> UIView {
         let card = AnalysisSummaryCardView()
+        let report = item.reportResult
         card.configure(
             remoteURL: Constants.mediaURL(from: item.imageURL),
             filename: item.originalFilename ?? L10n.choose("Ảnh kiểm tra #\(item.id)", "Checked image #\(item.id)"),
             dateText: item.createdAt?.backendDateDisplayText ?? L10n.text("Không rõ thời gian"),
             score: item.riskScore,
             level: item.riskLevel,
-            sourceKind: ScanInputKind(rawValue: item.sourceType ?? item.result?.sourceType ?? "image") ?? .image
+            sourceKind: ScanInputKind(rawValue: item.sourceType ?? item.result?.sourceType ?? "image") ?? .image,
+            verdictReason: report.analysisBreakdown?.verdict?.reason ?? item.explanation
         )
         summaryCard = card
         return card

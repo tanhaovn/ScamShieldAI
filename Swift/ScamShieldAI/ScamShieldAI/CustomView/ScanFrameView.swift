@@ -15,7 +15,7 @@ final class ScanFrameView: UIView {
         isUserInteractionEnabled = false
         accessibilityElementsHidden = true
         clipsToBounds = true
-        layer.cornerRadius = 16
+        layer.cornerRadius = 12
         corners.strokeColor = AppTheme.mintColor.cgColor
         corners.fillColor = UIColor.clear.cgColor
         corners.lineWidth = 2

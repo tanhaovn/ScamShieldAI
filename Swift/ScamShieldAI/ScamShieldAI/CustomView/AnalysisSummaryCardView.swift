@@ -1,9 +1,14 @@
 import UIKit
 
-/// A readable conclusion first, followed by the content that was checked.
+/// Matches web `.scan-result-header` + `.scan-plain-verdict` + source preview.
 final class AnalysisSummaryCardView: CardView {
     private let contentStack = UIStackView()
+    private let liveIndicatorDot = UIView()
+    private let liveLabel = UILabel()
+    private let titleLabel = UILabel()
+    private let subtitleLabel = UILabel()
     private let resultPanel = UIView()
+    private let verdictAccentBar = UIView()
     private let badgeView = RiskBadgeView()
     private let scoreRing = RiskScoreView()
     private let riskRow = UIStackView()
@@ -25,6 +30,9 @@ final class AnalysisSummaryCardView: CardView {
         updateRiskLayout()
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (card: AnalysisSummaryCardView, _) in
             card.updateRiskLayout()
+        }
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (card: AnalysisSummaryCardView, _) in
+            card.applyVerdictPanelStyle()
         }
         imageHeight = imageView.heightAnchor.constraint(equalToConstant: 140)
         imageHeight?.priority = .defaultHigh
@@ -55,27 +63,35 @@ final class AnalysisSummaryCardView: CardView {
         level: RiskLevel,
         sourceKind: ScanInputKind = .image,
         excerpt: String? = nil,
+        verdictReason: String? = nil,
         showsPreview: Bool = true
     ) {
         let normalizedScore = min(max(score, 0), 100)
         riskLevel = level
         scoreAnimationTask?.cancel()
         targetScore = normalizedScore
-        let tint = AppTheme.color(for: level)
+        liveLabel.text = L10n.choose("ĐÃ PHÂN TÍCH XONG", "ANALYSIS COMPLETE")
+        titleLabel.text = L10n.choose("Kết quả kiểm tra", "Check result")
+        subtitleLabel.text = L10n.choose(
+            "Giải thích ngắn gọn để mọi người đều có thể hiểu và xử lý an toàn.",
+            "A clear explanation to help you understand and respond safely."
+        )
         badgeView.configure(level: level)
-        resultPanel.backgroundColor = tint.withAlphaComponent(0.08)
+        applyVerdictPanelStyle()
         scoreRing.configure(level: level, finalScore: normalizedScore)
         scoreRing.display(score: normalizedScore, progress: Float(normalizedScore) / 100)
+
+        let customReason = (verdictReason ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         switch level {
         case .safe:
-            statusMessageLabel.text = L10n.choose("Chưa thấy dấu hiệu lừa đảo rõ ràng", "No clear signs of a scam")
-            verdictNoteLabel.text = L10n.choose("Hệ thống chưa tìm thấy tín hiệu mạnh. Bạn vẫn nên kiểm tra lại nếu nội dung liên quan đến tiền, mật khẩu hoặc thông tin cá nhân.", "The system has not found strong signals. Still verify content involving money, passwords or personal information.")
+            statusMessageLabel.text = L10n.choose("Nguy cơ lừa đảo thấp", "Low scam risk")
+            verdictNoteLabel.text = customReason.isEmpty ? L10n.choose("Hệ thống chưa tìm thấy tín hiệu mạnh. Bạn vẫn nên kiểm tra lại nếu nội dung liên quan đến tiền, mật khẩu hoặc thông tin cá nhân.", "The system has not found strong signals. Still verify content involving money, passwords or personal information.") : customReason
         case .suspicious:
-            statusMessageLabel.text = L10n.choose("Nội dung này có một số điểm đáng ngờ", "This content has some suspicious signs")
-            verdictNoteLabel.text = L10n.choose("Đừng làm theo ngay. Hãy tự liên hệ đơn vị được nhắc đến bằng số điện thoại hoặc website chính thức để xác minh.", "Do not act immediately. Contact the organization using its official phone number or website to verify.")
+            statusMessageLabel.text = L10n.choose("Nội dung đáng nghi", "Suspicious content")
+            verdictNoteLabel.text = customReason.isEmpty ? L10n.choose("Đừng làm theo ngay. Hãy tự liên hệ đơn vị được nhắc đến bằng số điện thoại hoặc website chính thức để xác minh.", "Do not act immediately. Contact the organization using its official phone number or website to verify.") : customReason
         case .dangerous:
-            statusMessageLabel.text = L10n.choose("Cảnh báo: nguy cơ lừa đảo cao", "Warning: high scam risk")
-            verdictNoteLabel.text = L10n.choose("Không bấm đường link, không chuyển tiền và không cung cấp mật khẩu, mã OTP hay thông tin ngân hàng.", "Do not click links, transfer money or share passwords, OTP codes or banking information.")
+            statusMessageLabel.text = L10n.choose("Nguy cơ lừa đảo cao", "High scam risk")
+            verdictNoteLabel.text = customReason.isEmpty ? L10n.choose("Không bấm đường link, không chuyển tiền và không cung cấp mật khẩu, mã OTP hay thông tin ngân hàng.", "Do not click links, transfer money or share passwords, OTP codes or banking information.") : customReason
         }
         sourceLabel.text = L10n.choose("ĐÃ KIỂM TRA · \(sourceKind.title.uppercased())", "CHECKED · \(sourceKind.title.uppercased())")
         filenameLabel.text = filename
@@ -100,6 +116,12 @@ final class AnalysisSummaryCardView: CardView {
         }
     }
 
+    private func applyVerdictPanelStyle() {
+        resultPanel.backgroundColor = AppTheme.softBackgroundColor(for: riskLevel)
+        verdictAccentBar.backgroundColor = AppTheme.borderColor(for: riskLevel)
+        resultPanel.layer.borderColor = AppTheme.borderColor(for: riskLevel).withAlphaComponent(0.25).resolvedColor(with: traitCollection).cgColor
+    }
+
     private func fitImage(_ image: UIImage) {
         imageHeight?.isActive = false
         imageHeight = imageView.heightAnchor.constraint(equalTo: imageView.widthAnchor, multiplier: image.size.height / max(image.size.width, 1))
@@ -107,7 +129,6 @@ final class AnalysisSummaryCardView: CardView {
         imageHeight?.isActive = true
     }
 
-    /// Called before presentation so the final score never flashes before the count-up.
     func prepareForReveal() {
         showFinalResult()
         guard !UIAccessibility.isReduceMotionEnabled else { return }
@@ -170,48 +191,84 @@ final class AnalysisSummaryCardView: CardView {
 
     private func setupUI() {
         translatesAutoresizingMaskIntoConstraints = false
-        layer.cornerRadius = 22
+        layer.cornerRadius = 12
         contentStack.axis = .vertical
-        contentStack.spacing = 16
+        contentStack.spacing = 14
         contentStack.translatesAutoresizingMaskIntoConstraints = false
         addSubview(contentStack)
 
-        resultPanel.layer.cornerRadius = 18
-        resultPanel.layer.cornerCurve = .continuous
+        liveIndicatorDot.backgroundColor = AppTheme.primaryColor
+        liveIndicatorDot.layer.cornerRadius = 3.5
+        liveIndicatorDot.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            liveIndicatorDot.widthAnchor.constraint(equalToConstant: 7),
+            liveIndicatorDot.heightAnchor.constraint(equalToConstant: 7)
+        ])
+        liveLabel.font = AppTheme.font(size: 10, weight: .bold, style: .caption2)
+        liveLabel.textColor = AppTheme.primaryDarkColor
+        let liveRow = UIStackView(arrangedSubviews: [liveIndicatorDot, liveLabel])
+        liveRow.alignment = .center
+        liveRow.spacing = 6
+
+        titleLabel.font = AppTheme.displayFont(size: 22, weight: .bold)
+        titleLabel.textColor = AppTheme.titleColor
+        titleLabel.numberOfLines = 0
+        subtitleLabel.font = AppTheme.font(size: 13)
+        subtitleLabel.textColor = AppTheme.secondaryTextColor
+        subtitleLabel.numberOfLines = 0
+
         let badgeRow = UIStackView(arrangedSubviews: [badgeView, UIView()])
         badgeRow.alignment = .leading
 
-        let caption = label(L10n.text("Điểm rủi ro"), style: .caption1, color: AppTheme.secondaryTextColor)
-        statusMessageLabel.font = AppTheme.font(size: 18, weight: .bold, style: .headline)
+        let headerLeft = UIStackView(arrangedSubviews: [liveRow, titleLabel, subtitleLabel, badgeRow])
+        headerLeft.axis = .vertical
+        headerLeft.spacing = 6
+        headerLeft.setCustomSpacing(10, after: subtitleLabel)
+
+        riskRow.addArrangedSubview(headerLeft)
+        riskRow.addArrangedSubview(scoreRing)
+        riskRow.spacing = 14
+
+        let headerDivider = UIView()
+        headerDivider.backgroundColor = AppTheme.borderColor
+        headerDivider.translatesAutoresizingMaskIntoConstraints = false
+        headerDivider.heightAnchor.constraint(equalToConstant: 1).isActive = true
+
+        // Matches web .scan-plain-verdict with 4px left border
+        resultPanel.layer.cornerRadius = 10
+        resultPanel.layer.cornerCurve = .continuous
+        resultPanel.layer.borderWidth = 1
+        resultPanel.clipsToBounds = true
+
+        verdictAccentBar.translatesAutoresizingMaskIntoConstraints = false
+        resultPanel.addSubview(verdictAccentBar)
+
+        let verdictKicker = label(L10n.choose("GIẢI THÍCH KẾT QUẢ", "RESULT EXPLANATION"), style: .caption2, color: AppTheme.primaryDarkColor)
+        verdictKicker.font = AppTheme.font(size: 10, weight: .bold, style: .caption2)
+        statusMessageLabel.font = AppTheme.font(size: 17, weight: .bold, style: .headline)
         statusMessageLabel.adjustsFontForContentSizeCategory = true
         statusMessageLabel.textColor = AppTheme.titleColor
         statusMessageLabel.numberOfLines = 0
-        verdictNoteLabel.font = .preferredFont(forTextStyle: .footnote)
+        verdictNoteLabel.font = AppTheme.font(size: 13.5, style: .subheadline)
         verdictNoteLabel.adjustsFontForContentSizeCategory = true
         verdictNoteLabel.textColor = AppTheme.secondaryTextColor
         verdictNoteLabel.numberOfLines = 0
-        let copy = UIStackView(arrangedSubviews: [caption, badgeRow, statusMessageLabel])
-        copy.axis = .vertical
-        copy.spacing = 7
-        riskRow.addArrangedSubview(scoreRing)
-        riskRow.addArrangedSubview(copy)
-        riskRow.spacing = 14
 
-        let resultStack = UIStackView(arrangedSubviews: [riskRow, verdictNoteLabel])
+        let resultStack = UIStackView(arrangedSubviews: [verdictKicker, statusMessageLabel, verdictNoteLabel])
         resultStack.axis = .vertical
-        resultStack.spacing = 12
+        resultStack.spacing = 6
         resultStack.translatesAutoresizingMaskIntoConstraints = false
         resultPanel.addSubview(resultStack)
 
-        sourceLabel.font = AppTheme.font(size: 11, weight: .semibold, style: .caption1)
+        sourceLabel.font = AppTheme.font(size: 10, weight: .bold, style: .caption2)
         sourceLabel.adjustsFontForContentSizeCategory = true
-        sourceLabel.textColor = AppTheme.primaryColor
+        sourceLabel.textColor = AppTheme.primaryDarkColor
         sourceLabel.numberOfLines = 0
-        filenameLabel.font = AppTheme.font(size: 16, weight: .semibold, style: .subheadline)
+        filenameLabel.font = AppTheme.font(size: 15, weight: .semibold, style: .subheadline)
         filenameLabel.adjustsFontForContentSizeCategory = true
         filenameLabel.textColor = AppTheme.titleColor
         filenameLabel.numberOfLines = 0
-        excerptLabel.font = .preferredFont(forTextStyle: .body)
+        excerptLabel.font = .preferredFont(forTextStyle: .footnote)
         excerptLabel.adjustsFontForContentSizeCategory = true
         excerptLabel.textColor = AppTheme.secondaryTextColor
         excerptLabel.numberOfLines = 3
@@ -220,26 +277,31 @@ final class AnalysisSummaryCardView: CardView {
         dateLabel.adjustsFontForContentSizeCategory = true
         dateLabel.textColor = AppTheme.secondaryTextColor
         dateLabel.numberOfLines = 0
-        imageView.backgroundColor = .clear
+        imageView.backgroundColor = AppTheme.fieldBackgroundColor
         imageView.tintColor = AppTheme.secondaryTextColor
-        imageView.layer.cornerRadius = 12
+        imageView.layer.cornerRadius = 10
         imageView.clipsToBounds = true
         imageView.isAccessibilityElement = true
         imageView.accessibilityLabel = L10n.text("Ảnh đã kiểm tra")
         let sourceStack = UIStackView(arrangedSubviews: [sourceLabel, filenameLabel, imageView, excerptLabel, dateLabel])
         sourceStack.axis = .vertical
-        sourceStack.spacing = 8
-        contentStack.addArrangedSubview(resultPanel)
-        contentStack.addArrangedSubview(sourceStack)
+        sourceStack.spacing = 6
+
+        [riskRow, headerDivider, resultPanel, sourceStack].forEach(contentStack.addArrangedSubview)
+
         NSLayoutConstraint.activate([
-            contentStack.topAnchor.constraint(equalTo: topAnchor, constant: 16),
-            contentStack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
-            contentStack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
+            contentStack.topAnchor.constraint(equalTo: topAnchor, constant: 18),
+            contentStack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 18),
+            contentStack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -18),
             contentStack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -18),
-            resultStack.topAnchor.constraint(equalTo: resultPanel.topAnchor, constant: 18),
-            resultStack.leadingAnchor.constraint(equalTo: resultPanel.leadingAnchor, constant: 18),
-            resultStack.trailingAnchor.constraint(equalTo: resultPanel.trailingAnchor, constant: -18),
-            resultStack.bottomAnchor.constraint(equalTo: resultPanel.bottomAnchor, constant: -18)
+            verdictAccentBar.topAnchor.constraint(equalTo: resultPanel.topAnchor),
+            verdictAccentBar.bottomAnchor.constraint(equalTo: resultPanel.bottomAnchor),
+            verdictAccentBar.leadingAnchor.constraint(equalTo: resultPanel.leadingAnchor),
+            verdictAccentBar.widthAnchor.constraint(equalToConstant: 4),
+            resultStack.topAnchor.constraint(equalTo: resultPanel.topAnchor, constant: 14),
+            resultStack.leadingAnchor.constraint(equalTo: verdictAccentBar.trailingAnchor, constant: 14),
+            resultStack.trailingAnchor.constraint(equalTo: resultPanel.trailingAnchor, constant: -14),
+            resultStack.bottomAnchor.constraint(equalTo: resultPanel.bottomAnchor, constant: -14)
         ])
     }
 

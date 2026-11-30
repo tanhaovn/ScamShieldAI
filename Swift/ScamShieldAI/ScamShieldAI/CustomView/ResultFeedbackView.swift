@@ -81,6 +81,13 @@ final class ResultFeedbackView: CardView, UITextViewDelegate {
         editor.heightAnchor.constraint(equalToConstant: 100).isActive = true
         editor.accessibilityLabel = L10n.text("Ghi chú phản hồi")
         editor.delegate = self
+        let toolbar = UIToolbar()
+        toolbar.sizeToFit()
+        toolbar.items = [UIBarButtonItem(systemItem: .flexibleSpace),
+                         UIBarButtonItem(title: L10n.choose("Xong", "Done"), primaryAction: UIAction { [weak self] _ in
+                             self?.endEditing(true)
+                         })]
+        editor.inputAccessoryView = toolbar
         submit.setPrimaryTitle(L10n.text("Gửi phản hồi"))
         submit.addTarget(self, action: #selector(send), for: .touchUpInside)
         form.axis = .vertical

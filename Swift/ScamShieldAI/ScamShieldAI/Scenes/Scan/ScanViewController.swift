@@ -63,7 +63,7 @@ final class ScanViewController: UIViewController {
         view.clipsToBounds = true
         view.backgroundColor = AppTheme.softColor
         view.tintColor = AppTheme.secondaryTextColor
-        view.layer.cornerRadius = 16
+        view.layer.cornerRadius = 12
         view.translatesAutoresizingMaskIntoConstraints = false
         return view
     }()
@@ -147,10 +147,12 @@ private extension ScanViewController {
 
     func setupUI() {
         navigationItem.largeTitleDisplayMode = .never
-        scrollView.contentInset.bottom = 16
+        scrollView.contentInset.bottom = 110
+        scrollView.verticalScrollIndicatorInsets.bottom = 110
         scrollView.showsVerticalScrollIndicator = false
         view.backgroundColor = AppTheme.pageBackgroundColor
         navigationItem.backButtonDisplayMode = .minimal
+        installAppBackground()
 
         contentStack.axis = .vertical
         contentStack.spacing = 12
@@ -175,33 +177,71 @@ private extension ScanViewController {
         backendStatus.textColor = AppTheme.secondaryTextColor
         backendStatus.numberOfLines = 0
         backendStatus.isHidden = true
-        let intro = UIStackView(arrangedSubviews: [
-            makeText("SCAMSHIELD · \(L10n.choose("AN TOÀN SỐ", "DIGITAL SAFETY"))", size: 10, color: AppTheme.primaryColor, weight: .bold),
-            makeText(L10n.choose("Kiểm tra lừa đảo", "Scam check"), size: 27, color: AppTheme.titleColor, weight: .bold),
-            makeText(L10n.choose("Chọn nội dung, chúng tôi sẽ giúp bạn nhận diện rủi ro.", "Choose content and we will help you spot risks."), size: 13, color: AppTheme.secondaryTextColor)
+        let intro = GradientCardView(colors: AppTheme.heroGradientColors)
+        let liveDot = UIView()
+        liveDot.backgroundColor = UIColor(red: 0.21, green: 0.83, blue: 0.50, alpha: 1)
+        liveDot.layer.cornerRadius = 3.5
+        liveDot.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            liveDot.widthAnchor.constraint(equalToConstant: 7),
+            liveDot.heightAnchor.constraint(equalToConstant: 7)
         ])
-        intro.axis = .vertical
-        intro.spacing = 5
+        liveDot.startPulseDotAnimation()
+        let kickerLabel = makeText(L10n.choose("CHẬM MỘT NHỊP. AN TOÀN HƠN.", "A MOMENT TO CHECK. A SAFER CHOICE."), size: 10, color: AppTheme.kickerColor, weight: .bold)
+        let kickerRow = UIStackView(arrangedSubviews: [liveDot, kickerLabel, UIView()])
+        kickerRow.alignment = .center
+        kickerRow.spacing = 6
+
+        let introCopy = UIStackView(arrangedSubviews: [
+            kickerRow,
+            makeText(L10n.choose("Có gì đó không ổn?\nKiểm tra trước khi tin.", "Something feels wrong?\nCheck before you trust."), size: 23, color: .white, weight: .bold),
+            makeText(L10n.choose("Một tin nhắn lạ, một đường link mới, một lời mời hấp dẫn. Dành chút thời gian kiểm tra trước khi bấm vào hay chuyển tiền.", "A strange message, an unfamiliar link, a tempting offer. Take a moment to check before clicking or sending money."), size: 12.5, color: UIColor.white.withAlphaComponent(0.84))
+        ])
+        introCopy.axis = .vertical
+        introCopy.spacing = 6
+
+        let shieldBadge = UIImageView(image: UIImage(systemName: "checkmark.shield.fill"))
+        shieldBadge.tintColor = AppTheme.mintColor
+        shieldBadge.contentMode = .center
+        shieldBadge.preferredSymbolConfiguration = .init(pointSize: 28, weight: .semibold)
+        shieldBadge.backgroundColor = UIColor.white.withAlphaComponent(0.10)
+        shieldBadge.layer.cornerRadius = 16
+        shieldBadge.layer.borderWidth = 1
+        shieldBadge.layer.borderColor = AppTheme.mintColor.withAlphaComponent(0.3).cgColor
+        shieldBadge.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            shieldBadge.widthAnchor.constraint(equalToConstant: 58),
+            shieldBadge.heightAnchor.constraint(equalToConstant: 58)
+        ])
+        shieldBadge.startGentleFloatAnimation(amplitude: 3.5, duration: 2.1)
+
+        let introRow = UIStackView(arrangedSubviews: [introCopy, shieldBadge])
+        introRow.alignment = .center
+        introRow.spacing = 12
+        pin(introRow, in: intro, padding: 20)
 
         let stepOne = CardView()
         let stepOneHeading = UIStackView(arrangedSubviews: [
-            makeText(L10n.choose("BẮT ĐẦU KIỂM TRA", "START CHECKING"), size: 10, color: AppTheme.primaryColor, weight: .bold),
-            makeText(L10n.choose("Bạn muốn kiểm tra gì?", "What would you like to check?"), size: 17, color: AppTheme.titleColor, weight: .bold)
+            makeText(L10n.choose("BẮT ĐẦU KIỂM TRA", "START CHECKING"), size: 10, color: AppTheme.primaryDarkColor, weight: .bold),
+            makeText(L10n.choose("Bạn cần kiểm tra gì?", "What would you like to check?"), size: 18, color: AppTheme.titleColor, weight: .bold),
+            makeText(L10n.choose("Chọn loại nội dung bên dưới để bắt đầu.", "Choose a type below to get started."), size: 12.5, color: AppTheme.secondaryTextColor)
         ])
         stepOneHeading.axis = .vertical
-        stepOneHeading.spacing = 5
+        stepOneHeading.spacing = 4
         makeSourcePicker()
         let formStack = UIStackView(arrangedSubviews: [stepOneHeading, sourcePicker, imageSection, textSection,
                                                        documentSection, statusLabel, backendStatus])
         formStack.axis = .vertical
         formStack.spacing = 16
         pin(formStack, in: stepOne, padding: 18)
-        analyzeButton.layer.cornerRadius = 16
+        analyzeButton.layer.cornerRadius = 10
         analyzeButton.accessibilityIdentifier = "scan.analyze"
-        [intro, stepOne, analyzeButton, privacyLabel].forEach(contentStack.addArrangedSubview)
-        contentStack.setCustomSpacing(20, after: intro)
-        contentStack.setCustomSpacing(16, after: stepOne)
-        contentStack.setCustomSpacing(4, after: analyzeButton)
+        let guideCard = makeSafetyGuideCard()
+        [intro, stepOne, analyzeButton, privacyLabel, guideCard].forEach(contentStack.addArrangedSubview)
+        contentStack.setCustomSpacing(16, after: intro)
+        contentStack.setCustomSpacing(14, after: stepOne)
+        contentStack.setCustomSpacing(6, after: analyzeButton)
+        contentStack.setCustomSpacing(16, after: privacyLabel)
 
         updateInputMode()
         view.addSubview(scrollView)
@@ -244,7 +284,7 @@ private extension ScanViewController {
         sourcePicker.axis = .vertical
         sourcePicker.spacing = 6
         sourcePicker.backgroundColor = AppTheme.fieldBackgroundColor
-        sourcePicker.layer.cornerRadius = 16
+        sourcePicker.layer.cornerRadius = 10
         sourcePicker.layer.borderWidth = 1
         sourcePicker.layer.borderColor = AppTheme.borderColor.cgColor
         sourcePicker.isLayoutMarginsRelativeArrangement = true
@@ -273,6 +313,7 @@ private extension ScanViewController {
             button.configuration = configuration
             button.layer.cornerRadius = 12
             button.layer.borderWidth = 1
+            button.enableSoftPressAnimation()
             button.accessibilityIdentifier = "scan.source.\(ScanInputKind.allCases[index].rawValue)"
             button.addAction(UIAction { [weak self] _ in
                 guard let self else { return }
@@ -296,8 +337,9 @@ private extension ScanViewController {
     func updateSourceSelection() {
         for (index, button) in sourcePickerButtons.enumerated() {
             let selected = index == sourceControl.selectedSegmentIndex
-            button.backgroundColor = selected ? AppTheme.softColor : .clear
-            button.layer.borderColor = (selected ? AppTheme.primaryColor : UIColor.clear).cgColor
+            button.backgroundColor = selected ? AppTheme.softColor : AppTheme.cardBackgroundColor
+            button.layer.borderColor = (selected ? AppTheme.primaryColor : AppTheme.borderColor).cgColor
+            button.configuration?.baseForegroundColor = selected ? AppTheme.primaryDarkColor : AppTheme.secondaryTextColor
             button.accessibilityTraits = selected ? [.button, .selected] : [.button]
         }
     }
@@ -315,25 +357,27 @@ private extension ScanViewController {
 
         let iconView = UIImageView(image: UIImage(systemName: "photo.badge.plus"))
         iconView.translatesAutoresizingMaskIntoConstraints = false
-        iconView.contentMode = .scaleAspectFit
-        iconView.tintColor = AppTheme.primaryColor
-        iconView.backgroundColor = AppTheme.cardBackgroundColor
+        iconView.contentMode = .center
+        iconView.preferredSymbolConfiguration = .init(pointSize: 22, weight: .semibold)
+        iconView.tintColor = AppTheme.primaryDarkColor
+        iconView.backgroundColor = AppTheme.softColor
         iconView.layer.cornerRadius = 24
         iconView.clipsToBounds = true
-        previewImageView.backgroundColor = AppTheme.softColor.withAlphaComponent(0.65)
-        previewImageView.layer.borderColor = AppTheme.primaryColor.withAlphaComponent(0.2).cgColor
-        previewImageView.layer.borderWidth = 1
+        iconView.startGentleFloatAnimation(amplitude: 3, duration: 2.0)
+        previewImageView.backgroundColor = AppTheme.fieldBackgroundColor
+        previewImageView.layer.borderColor = AppTheme.primaryColor.withAlphaComponent(0.35).cgColor
+        previewImageView.layer.borderWidth = 1.2
 
         let titleLabel = UILabel()
-        titleLabel.text = L10n.choose("Chọn ảnh để kiểm tra", "Choose an image to check")
+        titleLabel.text = L10n.choose("Chọn ảnh cần kiểm tra", "Select an image to check")
         titleLabel.font = AppTheme.font(size: 15, weight: .bold)
         titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.textColor = AppTheme.titleColor
         titleLabel.numberOfLines = 0
         titleLabel.textAlignment = .center
 
-        let formatLabel = makeText(L10n.choose("Có thể dán ảnh hoặc kéo thả · Tự đọc mã QR", "Paste or drop an image · QR codes detected automatically"),
-                                   size: 11, color: AppTheme.secondaryTextColor)
+        let formatLabel = makeText(L10n.choose("JPG · PNG · WEBP · TỰ ĐỘNG QUÉT QR", "JPG · PNG · WEBP · AUTOMATIC QR SCAN"),
+                                   size: 10.5, color: AppTheme.secondaryTextColor, weight: .semibold)
         formatLabel.textAlignment = .center
         previewPlaceholder.axis = .vertical
         previewPlaceholder.alignment = .center
@@ -342,7 +386,7 @@ private extension ScanViewController {
         previewPlaceholder.translatesAutoresizingMaskIntoConstraints = false
 
         scanFrame.translatesAutoresizingMaskIntoConstraints = false
-        scanFrame.isHidden = true
+        scanFrame.alpha = 0.55
         previewCard.addSubviews(previewImageView, scanFrame, previewPlaceholder)
         placeholderConstraints = [
             previewPlaceholder.leadingAnchor.constraint(greaterThanOrEqualTo: previewImageView.leadingAnchor, constant: 28),
@@ -406,6 +450,52 @@ private extension ScanViewController {
         button.configuration = configuration
         button.heightAnchor.constraint(greaterThanOrEqualToConstant: 58).isActive = true
         return button
+    }
+
+    func makeSafetyGuideCard() -> UIView {
+        let card = CardView()
+        let number = makeText("01 — 03", size: 10, color: AppTheme.primaryDarkColor, weight: .bold)
+        let heading = makeText(
+            L10n.choose("Thấy đáng ngờ, đừng vội làm theo.", "Trust your instinct. Check the details."),
+            size: 16, color: AppTheme.titleColor, weight: .bold
+        )
+        let steps: [(String, String, String)] = [
+            ("01", L10n.choose("Gửi đúng nội dung bạn nhận", "Send what you received"), L10n.choose("Ảnh chụp đoạn chat, tin nhắn hay đường link đều được.", "Use the original image, message or link.")),
+            ("02", L10n.choose("Đọc giải thích từ Scam Detector", "Read the explanation"), L10n.choose("Hiểu dấu hiệu đáng ngờ. Chưa rõ chỗ nào, bấm AI Hỏi ngay chỗ đó.", "Understand the warning signs. Ask AI if anything is unclear.")),
+            ("03", L10n.choose("Biết bước tiếp theo nên làm", "Choose your next step"), L10n.choose("Xem cách xử lý an toàn trước khi trả lời hoặc giao dịch.", "Review the recommended action before responding."))
+        ]
+        let rows = steps.map { code, title, body -> UIView in
+            let badge = makeText(code, size: 11, color: AppTheme.primaryDarkColor, weight: .bold)
+            badge.backgroundColor = AppTheme.softColor
+            badge.textAlignment = .center
+            badge.layer.cornerRadius = 7
+            badge.clipsToBounds = true
+            badge.translatesAutoresizingMaskIntoConstraints = false
+            NSLayoutConstraint.activate([
+                badge.widthAnchor.constraint(equalToConstant: 28),
+                badge.heightAnchor.constraint(equalToConstant: 28)
+            ])
+            let titleLabel = makeText(title, size: 13, color: AppTheme.titleColor, weight: .semibold)
+            let bodyLabel = makeText(body, size: 12, color: AppTheme.secondaryTextColor)
+            let textStack = UIStackView(arrangedSubviews: [titleLabel, bodyLabel])
+            textStack.axis = .vertical
+            textStack.spacing = 2
+            let row = UIStackView(arrangedSubviews: [badge, textStack])
+            row.alignment = .top
+            row.spacing = 10
+            return row
+        }
+        let foot = makeText(
+            L10n.choose("Không cung cấp mật khẩu hoặc mã OTP để xác minh tài khoản.", "Never share a password or OTP to verify an account."),
+            size: 11.5, color: AppTheme.secondaryTextColor, weight: .medium
+        )
+        let stack = UIStackView(arrangedSubviews: [number, heading] + rows + [foot])
+        stack.axis = .vertical
+        stack.spacing = 10
+        stack.setCustomSpacing(4, after: number)
+        stack.setCustomSpacing(12, after: heading)
+        pin(stack, in: card, padding: 16)
+        return card
     }
 
     func makeSourceButton(title: String, imageName: String) -> UIButton {
@@ -649,6 +739,7 @@ private extension ScanViewController {
         previewImageView.backgroundColor = .clear
         previewPlaceholder.isHidden = true
         scanFrame.isHidden = false
+        scanFrame.alpha = 1
         previewImageView.animatePop()
         analyzeButton.isEnabled = true
         analyzeButton.alpha = 1
@@ -800,6 +891,13 @@ extension ScanViewController: UIImagePickerControllerDelegate, UINavigationContr
 extension ScanViewController: UITextViewDelegate, UIDocumentPickerDelegate {
     var isBusy: Bool { isAnalyzing }
 
+    func selectInputKind(_ kind: ScanInputKind) {
+        loadViewIfNeeded()
+        guard let index = ScanInputKind.allCases.firstIndex(of: kind) else { return }
+        sourceControl.selectedSegmentIndex = index
+        changeInputKind()
+    }
+
     func transferDraft(to target: ScanViewController) {
         guard isViewLoaded else { return }
         target.loadViewIfNeeded()
@@ -837,7 +935,7 @@ extension ScanViewController: UITextViewDelegate, UIDocumentPickerDelegate {
         contentEditor.adjustsFontForContentSizeCategory = true
         contentEditor.textColor = AppTheme.titleColor
         contentEditor.backgroundColor = AppTheme.cardBackgroundColor
-        contentEditor.layer.cornerRadius = 16
+        contentEditor.layer.cornerRadius = 10
         contentEditor.layer.cornerCurve = .continuous
         contentEditor.layer.borderWidth = 1
         contentEditor.layer.borderColor = AppTheme.borderColor.cgColor
@@ -902,6 +1000,11 @@ extension ScanViewController: UITextViewDelegate, UIDocumentPickerDelegate {
         view.endEditing(true)
         updateInputMode()
         updateSourceSelection()
+        if sourcePickerButtons.indices.contains(sourceControl.selectedSegmentIndex) {
+            sourcePickerButtons[sourceControl.selectedSegmentIndex].animatePop()
+        }
+        let activeSection: UIView = inputKind == .image ? imageSection : (inputKind == .pdf ? documentSection : textSection)
+        activeSection.animateFadeAndSlideIn(distance: 8)
         UISelectionFeedbackGenerator().selectionChanged()
     }
 

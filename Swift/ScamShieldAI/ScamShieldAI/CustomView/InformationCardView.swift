@@ -5,6 +5,7 @@ final class InformationCardView: CardView {
     // MARK: - UI Components
 
     private let iconView = UIImageView()
+    private let iconTile = UIView()
     private let titleLabel = UILabel()
     private let bodyLabel = UILabel()
 
@@ -26,6 +27,7 @@ final class InformationCardView: CardView {
     func configure(text: String, accentColor: UIColor = AppTheme.primaryColor) {
         bodyLabel.text = text.isEmpty ? L10n.text("Chưa có dữ liệu.") : text
         iconView.tintColor = accentColor
+        iconTile.backgroundColor = accentColor == AppTheme.primaryColor ? AppTheme.softColor : accentColor.withAlphaComponent(0.12)
     }
 }
 
@@ -38,18 +40,17 @@ private extension InformationCardView {
 
         iconView.contentMode = .scaleAspectFit
         iconView.tintColor = AppTheme.primaryColor
-        iconView.preferredSymbolConfiguration = .init(pointSize: 20, weight: .semibold)
-        let iconTile = UIView()
+        iconView.preferredSymbolConfiguration = .init(pointSize: 18, weight: .semibold)
         iconTile.backgroundColor = AppTheme.softColor
-        iconTile.layer.cornerRadius = 18
+        iconTile.layer.cornerRadius = 9
         iconTile.layer.cornerCurve = .continuous
         iconView.translatesAutoresizingMaskIntoConstraints = false
         iconTile.addSubview(iconView)
-        titleLabel.font = .preferredFont(forTextStyle: .headline)
+        titleLabel.font = AppTheme.font(size: 16, weight: .bold, style: .headline)
         titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.textColor = AppTheme.titleColor
         titleLabel.numberOfLines = 0
-        bodyLabel.font = .preferredFont(forTextStyle: .subheadline)
+        bodyLabel.font = AppTheme.font(size: 14, style: .subheadline)
         bodyLabel.adjustsFontForContentSizeCategory = true
         bodyLabel.textColor = AppTheme.secondaryTextColor
         bodyLabel.numberOfLines = 0
@@ -58,7 +59,7 @@ private extension InformationCardView {
         header.alignment = .center
         let stack = UIStackView(arrangedSubviews: [header, bodyLabel])
         stack.axis = .vertical
-        stack.spacing = 12
+        stack.spacing = 10
         stack.translatesAutoresizingMaskIntoConstraints = false
         addSubview(stack)
         NSLayoutConstraint.activate([
@@ -66,12 +67,12 @@ private extension InformationCardView {
             iconTile.heightAnchor.constraint(equalToConstant: 36),
             iconView.centerXAnchor.constraint(equalTo: iconTile.centerXAnchor),
             iconView.centerYAnchor.constraint(equalTo: iconTile.centerYAnchor),
-            iconView.widthAnchor.constraint(equalToConstant: 22),
-            iconView.heightAnchor.constraint(equalToConstant: 22),
-            stack.topAnchor.constraint(equalTo: topAnchor, constant: 20),
-            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 20),
-            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -20),
-            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -20)
+            iconView.widthAnchor.constraint(equalToConstant: 20),
+            iconView.heightAnchor.constraint(equalToConstant: 20),
+            stack.topAnchor.constraint(equalTo: topAnchor, constant: 18),
+            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 18),
+            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -18),
+            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -18)
         ])
     }
 }

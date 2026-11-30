@@ -3,6 +3,7 @@ import UIKit
 extension HistoryViewController: UISearchResultsUpdating {
     func updateSearchResults(for searchController: UISearchController) {
         guard currentState == .content || currentState == .empty else { return }
+        refreshFilteredItems()
         tableView.reloadData()
         render(state: filteredItems.isEmpty ? .empty : .content)
     }
@@ -17,6 +18,7 @@ final class HistoryViewController: UIViewController {
     // MARK: - Properties
 
     private var items: [ScanHistoryItem] = []
+    private var filteredItems: [ScanHistoryItem] = []
     private var localItemIDs = Set<Int>()
     private var currentState: State = .loading
     private var animatedItemIDs = Set<Int>()
@@ -40,17 +42,17 @@ final class HistoryViewController: UIViewController {
         return view
     }()
 
-    private let summaryCard = GradientCardView(colors: [AppTheme.brandDark, AppTheme.brandDeep])
-    private let filterControl = UISegmentedControl(items: [L10n.text("Tất cả"), L10n.text("Thấp"), L10n.text("Nghi ngờ"), L10n.text("Nguy hiểm")])
-    private var filteredItems: [ScanHistoryItem] {
+    private let summaryCard = GradientCardView(colors: AppTheme.heroGradientColors)
+    private let filterControl = UISegmentedControl(items: [L10n.text("Tất cả"), L10n.choose("An toàn", "Safe"), L10n.text("Nghi ngờ"), L10n.text("Nguy hiểm")])
+    fileprivate func refreshFilteredItems() {
         let levels: [RiskLevel] = [.safe, .suspicious, .dangerous]
         let index = filterControl.selectedSegmentIndex
         let query = (searchController.searchBar.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        return items.filter { item in
-            let matchesLevel = index <= 0 || item.riskLevel == levels[index - 1]
-            let text = [item.originalFilename, String(item.id)]
-                .compactMap { $0 }.joined(separator: " ")
-            return matchesLevel && (query.isEmpty || text.range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) != nil)
+        filteredItems = items.filter { item in
+            guard index <= 0 || item.riskLevel == levels[index - 1] else { return false }
+            guard !query.isEmpty else { return true }
+            let text = [item.originalFilename, String(item.id)].compactMap { $0 }.joined(separator: " ")
+            return text.range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) != nil
         }
     }
     private let countLabel = UILabel()
@@ -188,44 +190,62 @@ private extension HistoryViewController {
     func configureSummaryCard() {
         summaryCard.translatesAutoresizingMaskIntoConstraints = false
         let radar = UIImageView(image: UIImage(systemName: "clock.arrow.circlepath"))
-        radar.preferredSymbolConfiguration = .init(pointSize: 32, weight: .light)
+        radar.preferredSymbolConfiguration = .init(pointSize: 28, weight: .semibold)
         radar.tintColor = AppTheme.mintColor
         radar.contentMode = .center
-        radar.backgroundColor = UIColor.white.withAlphaComponent(0.08)
-        radar.layer.cornerRadius = 22
+        radar.backgroundColor = UIColor.white.withAlphaComponent(0.10)
+        radar.layer.cornerRadius = 16
+        radar.layer.borderWidth = 1
+        radar.layer.borderColor = AppTheme.mintColor.withAlphaComponent(0.3).cgColor
         radar.translatesAutoresizingMaskIntoConstraints = false
+        radar.startGentleFloatAnimation(amplitude: 3, duration: 2.0)
+
+        let liveDot = UIView()
+        liveDot.backgroundColor = UIColor(red: 0.21, green: 0.83, blue: 0.50, alpha: 1)
+        liveDot.layer.cornerRadius = 3.5
+        liveDot.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            liveDot.widthAnchor.constraint(equalToConstant: 7),
+            liveDot.heightAnchor.constraint(equalToConstant: 7)
+        ])
+        liveDot.startPulseDotAnimation()
+
         let eyebrow = UILabel()
-        eyebrow.text = L10n.text("HOẠT ĐỘNG CỦA BẠN")
+        eyebrow.text = L10n.choose("LỊCH SỬ KIỂM TRA", "CHECK HISTORY")
         eyebrow.font = .systemFont(ofSize: 10, weight: .bold)
-        eyebrow.textColor = AppTheme.mintColor
-        countLabel.text = L10n.text("0 lần kiểm tra")
-        countLabel.font = AppTheme.displayFont(size: 24, weight: .bold)
+        eyebrow.textColor = AppTheme.kickerColor
+        let eyebrowRow = UIStackView(arrangedSubviews: [liveDot, eyebrow, UIView()])
+        eyebrowRow.alignment = .center
+        eyebrowRow.spacing = 6
+
+        countLabel.text = L10n.choose("Các nội dung bạn đã kiểm tra", "Content you have checked")
+        countLabel.font = AppTheme.displayFont(size: 22, weight: .bold)
         countLabel.adjustsFontForContentSizeCategory = true
         countLabel.textColor = .white
         countLabel.numberOfLines = 0
-        storageHintLabel.text = L10n.choose("Lịch sử khách lưu trên thiết bị.", "Guest history stays on this device.")
+        storageHintLabel.text = L10n.choose("Lịch sử lưu trên thiết bị.", "History saved on this device.")
         storageHintLabel.font = .systemFont(ofSize: 12)
-        storageHintLabel.textColor = .white.withAlphaComponent(0.75)
+        storageHintLabel.textColor = .white.withAlphaComponent(0.78)
         storageHintLabel.numberOfLines = 0
-        statsLabel.font = .preferredFont(forTextStyle: .footnote)
+        statsLabel.font = .monospacedDigitSystemFont(ofSize: 13, weight: .semibold)
         statsLabel.adjustsFontForContentSizeCategory = true
         statsLabel.textColor = AppTheme.mintColor
         statsLabel.numberOfLines = 0
-        let text = UIStackView(arrangedSubviews: [eyebrow, countLabel, statsLabel, storageHintLabel])
+        let text = UIStackView(arrangedSubviews: [eyebrowRow, countLabel, statsLabel, storageHintLabel])
         text.axis = .vertical
         text.spacing = 6
         let stack = UIStackView(arrangedSubviews: [text, radar])
         stack.alignment = .center
-        stack.spacing = 8
+        stack.spacing = 12
         stack.translatesAutoresizingMaskIntoConstraints = false
         summaryCard.addSubview(stack)
         NSLayoutConstraint.activate([
-            radar.widthAnchor.constraint(equalToConstant: 44),
-            radar.heightAnchor.constraint(equalToConstant: 44),
+            radar.widthAnchor.constraint(equalToConstant: 52),
+            radar.heightAnchor.constraint(equalToConstant: 52),
             stack.topAnchor.constraint(equalTo: summaryCard.topAnchor, constant: 18),
             stack.leadingAnchor.constraint(equalTo: summaryCard.leadingAnchor, constant: 20),
             stack.trailingAnchor.constraint(equalTo: summaryCard.trailingAnchor, constant: -16),
-            stack.bottomAnchor.constraint(equalTo: summaryCard.bottomAnchor, constant: -18)
+            stack.bottomAnchor.constraint(equalTo: summaryCard.bottomAnchor, constant: -20)
         ])
     }
 
@@ -282,6 +302,7 @@ private extension HistoryViewController {
                 }
                 guard !Task.isCancelled else { return }
                 items = loadedItems
+                refreshFilteredItems()
                 localItemIDs = Set(local.map(\.id))
                 clearLocalButton?.isEnabled = !localItemIDs.isEmpty
                 storageHintLabel.text = hint
@@ -328,12 +349,12 @@ private extension HistoryViewController {
     }
 
     func updateHistoryControls() {
-        countLabel.text = L10n.choose("\(items.count) lần kiểm tra", "\(items.count) checks")
+        countLabel.text = L10n.choose("Các nội dung bạn đã kiểm tra", "Content you have checked")
         let average = items.isEmpty ? 0 : Int((Double(items.reduce(0) { $0 + $1.riskScore }) / Double(items.count)).rounded())
         let dangerCount = items.filter { $0.riskLevel == .dangerous }.count
-        statsLabel.text = L10n.choose("Điểm trung bình \(average)/100 · \(dangerCount) cảnh báo cao",
-                                      "Average score \(average)/100 · \(dangerCount) high-risk alerts")
-        statsLabel.isHidden = items.isEmpty
+        statsLabel.text = L10n.choose("\(items.count) lượt quét · Điểm TB \(average)/100 · \(dangerCount) cảnh báo cao",
+                                      "\(items.count) checks · Avg \(average)/100 · \(dangerCount) high warnings")
+        statsLabel.isHidden = false
         tableView.isUserInteractionEnabled = true
     }
 }
@@ -344,6 +365,8 @@ private extension HistoryViewController {
 
     @objc func didChangeFilter() {
         guard currentState == .content || currentState == .empty else { return }
+        animatedItemIDs.removeAll()
+        refreshFilteredItems()
         tableView.reloadData()
         render(state: filteredItems.isEmpty ? .empty : .content)
         UISelectionFeedbackGenerator().selectionChanged()

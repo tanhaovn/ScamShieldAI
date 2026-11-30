@@ -4,7 +4,13 @@ final class RemoteImageView: UIImageView {
 
     // MARK: - Properties
 
-    private static let imageCache = NSCache<NSURL, UIImage>()
+    private static let imageCache: NSCache<NSURL, UIImage> = {
+        let cache = NSCache<NSURL, UIImage>()
+        cache.totalCostLimit = 64 * 1024 * 1024
+        cache.countLimit = 24
+        return cache
+    }()
+    private static let thumbnailSize = CGSize(width: 1400, height: 1400)
     private var imageTask: Task<Void, Never>?
     private var representedURL: URL?
 
@@ -29,13 +35,6 @@ final class RemoteImageView: UIImageView {
             completion?(false)
             return
         }
-        if url.isFileURL {
-            let localImage = UIImage(contentsOfFile: url.path)
-            image = localImage ?? placeholder
-            completion?(localImage != nil)
-            return
-        }
-
         if let cachedImage = Self.imageCache.object(forKey: url as NSURL) {
             image = cachedImage
             completion?(true)
@@ -46,18 +45,34 @@ final class RemoteImageView: UIImageView {
             guard let self else { return }
 
             do {
-                let (data, response) = try await URLSession.shared.data(from: url)
+                let data: Data
+                if url.isFileURL {
+                    data = try await Task.detached(priority: .utility) {
+                        try Data(contentsOf: url)
+                    }.value
+                } else {
+                    let (downloadedData, response) = try await URLSession.shared.data(from: url)
+                    guard let httpResponse = response as? HTTPURLResponse,
+                          200...299 ~= httpResponse.statusCode else {
+                        completion?(false)
+                        return
+                    }
+                    data = downloadedData
+                }
                 guard !Task.isCancelled, representedURL == url else { return }
-                guard let httpResponse = response as? HTTPURLResponse,
-                      200...299 ~= httpResponse.statusCode,
-                      let downloadedImage = UIImage(data: data) else {
+                guard let sourceImage = UIImage(data: data) else {
                     completion?(false)
                     return
                 }
+                // Prepare a bounded bitmap asynchronously before displaying it.
+                // Full camera images otherwise decode on the main thread while scrolling.
+                let displayedImage = await sourceImage.byPreparingThumbnail(ofSize: Self.thumbnailSize) ?? sourceImage
+                guard !Task.isCancelled, representedURL == url else { return }
 
                 // Cache tránh tải lại cùng một thumbnail khi table cell được tái sử dụng.
-                Self.imageCache.setObject(downloadedImage, forKey: url as NSURL)
-                image = downloadedImage
+                let cost = (displayedImage.cgImage?.bytesPerRow ?? 0) * (displayedImage.cgImage?.height ?? 0)
+                Self.imageCache.setObject(displayedImage, forKey: url as NSURL, cost: cost)
+                image = displayedImage
                 completion?(true)
             } catch {
                 guard !Task.isCancelled, representedURL == url else { return }

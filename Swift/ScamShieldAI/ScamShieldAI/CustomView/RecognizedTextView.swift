@@ -6,8 +6,10 @@ final class RecognizedTextView: UITextView {
         isEditable = false
         isScrollEnabled = false
         backgroundColor = AppTheme.fieldBackgroundColor
-        layer.cornerRadius = 11
+        layer.cornerRadius = 10
         layer.cornerCurve = .continuous
+        layer.borderWidth = 1
+        layer.borderColor = AppTheme.borderColor.cgColor
         textContainerInset = .init(top: 12, left: 10, bottom: 12, right: 10)
         adjustsFontForContentSizeCategory = true
 
@@ -25,8 +27,11 @@ final class RecognizedTextView: UITextView {
                 let range = source.range(of: term, options: [.caseInsensitive, .diacriticInsensitive],
                                          range: NSRange(location: start, length: source.length - start))
                 guard range.location != NSNotFound, range.length > 0 else { break }
-                output.addAttributes([.backgroundColor: AppTheme.suspiciousColor.withAlphaComponent(0.25),
-                                      .font: emphasized], range: range)
+                output.addAttributes([
+                    .backgroundColor: AppTheme.highlightMarkBackgroundColor,
+                    .foregroundColor: AppTheme.highlightMarkTextColor,
+                    .font: emphasized
+                ], range: range)
                 start = NSMaxRange(range)
             }
         }

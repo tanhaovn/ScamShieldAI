@@ -4,13 +4,18 @@ final class GradCAMComparisonView: CardView {
     init(result: ScanResult, originalImage: UIImage?) {
         super.init(frame: .zero)
 
+        let kicker = label("PYTORCH GRAD-CAM · RESNET18", style: .caption2, color: AppTheme.primaryDarkColor)
+        kicker.font = AppTheme.font(size: 10, weight: .bold, style: .caption2)
+
         let title = label(L10n.choose("Vì sao mô hình ảnh đưa ra dự đoán này?",
                                      "Why did the image model make this prediction?"),
                           style: .headline, color: AppTheme.titleColor)
+        title.font = AppTheme.font(size: 16, weight: .bold, style: .headline)
         title.accessibilityTraits = .header
-        let stack = UIStackView(arrangedSubviews: [title])
+        let stack = UIStackView(arrangedSubviews: [kicker, title])
         stack.axis = .vertical
-        stack.spacing = 12
+        stack.spacing = 10
+        stack.setCustomSpacing(4, after: kicker)
         stack.translatesAutoresizingMaskIntoConstraints = false
         addSubview(stack)
         NSLayoutConstraint.activate([
@@ -22,28 +27,62 @@ final class GradCAMComparisonView: CardView {
 
         guard let gradCAM = result.imageGradCAM, gradCAM.available == true,
               let path = gradCAM.image_url, let heatmapURL = Constants.mediaURL(from: path) else {
-            let unavailable = L10n.text("Chưa có bản đồ Grad-CAM cho lần kiểm tra này.")
-            stack.addArrangedSubview(label(gradCAMNote(result) ?? unavailable, style: .subheadline))
+            let unavailableBox = UIView()
+            unavailableBox.backgroundColor = AppTheme.fieldBackgroundColor
+            unavailableBox.layer.cornerRadius = 8
+            unavailableBox.layer.borderWidth = 1
+            unavailableBox.layer.borderColor = AppTheme.borderColor.cgColor
+
+            let unavailableTitle = label(
+                L10n.choose("Chưa tạo được bản đồ Grad-CAM cho lần kiểm tra này", "No Grad-CAM map is available for this check"),
+                style: .subheadline,
+                color: AppTheme.titleColor
+            )
+            unavailableTitle.font = AppTheme.font(size: 13.5, weight: .semibold)
+            let unavailableNote = label(
+                gradCAMNote(result) ?? L10n.choose("Model ResNet18 hoặc thư viện Grad-CAM chưa sẵn sàng.", "The ResNet18 image model or Grad-CAM dependency was unavailable."),
+                style: .footnote,
+                color: AppTheme.secondaryTextColor
+            )
+            let inner = UIStackView(arrangedSubviews: [unavailableTitle, unavailableNote])
+            inner.axis = .vertical
+            inner.spacing = 4
+            inner.translatesAutoresizingMaskIntoConstraints = false
+            unavailableBox.addSubview(inner)
+            NSLayoutConstraint.activate([
+                inner.topAnchor.constraint(equalTo: unavailableBox.topAnchor, constant: 12),
+                inner.leadingAnchor.constraint(equalTo: unavailableBox.leadingAnchor, constant: 12),
+                inner.trailingAnchor.constraint(equalTo: unavailableBox.trailingAnchor, constant: -12),
+                inner.bottomAnchor.constraint(equalTo: unavailableBox.bottomAnchor, constant: -12)
+            ])
+            stack.addArrangedSubview(unavailableBox)
             return
         }
 
         let target = gradCAM.target_class ?? result.imageModelLabel
         let classification: String
         switch target {
-        case "phishing": classification = L10n.choose("Giả mạo", "Phishing")
+        case "phishing": classification = L10n.choose("Phishing / giả mạo", "Phishing")
         case "legitimate": classification = L10n.choose("Hợp lệ", "Legitimate")
-        default: classification = L10n.choose("Chưa xác định", "Unknown")
+        default: classification = L10n.choose("Chưa có kết quả", "Unavailable")
         }
         let score = (gradCAM.target_score ?? 0).clampedRiskPercent
-        stack.addArrangedSubview(label("ResNet18 · \(classification) · \(score)%", style: .subheadline,
-                                     color: AppTheme.primaryColor))
+        let badge = UILabel()
+        badge.text = "  \(classification) · \(score)%  "
+        badge.font = AppTheme.font(size: 11, weight: .bold)
+        badge.textColor = target == "phishing" ? AppTheme.suspiciousColor : AppTheme.primaryDarkColor
+        badge.backgroundColor = target == "phishing" ? AppTheme.suspiciousSoftColor : AppTheme.softColor
+        badge.layer.cornerRadius = 6
+        badge.clipsToBounds = true
+        let badgeRow = UIStackView(arrangedSubviews: [badge, UIView()])
+        stack.addArrangedSubview(badgeRow)
 
         var figures: [UIView] = []
         let originalURL = Constants.mediaURL(from: result.imageURL)
         if originalImage != nil || originalURL != nil {
-            figures.append(figure(caption: L10n.choose("Ảnh gốc", "Original image"), image: originalImage, url: originalURL))
+            figures.append(figure(caption: L10n.choose("Ảnh gốc của lần kiểm tra này", "Image submitted for this check"), image: originalImage, url: originalURL))
         }
-        figures.append(figure(caption: L10n.text("Bản đồ Grad-CAM"), image: nil, url: heatmapURL))
+        figures.append(figure(caption: L10n.choose("Grad-CAM giải thích lớp: \(classification)", "Grad-CAM for class: \(classification)"), image: nil, url: heatmapURL))
         let images = UIStackView(arrangedSubviews: figures)
         images.distribution = .fillEqually
         images.alignment = .top
@@ -58,36 +97,15 @@ final class GradCAMComparisonView: CardView {
         adapt(images)
         images.registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (row: UIStackView, _) in adapt(row) }
 
-        stack.addArrangedSubview(label(L10n.choose("Màu lạnh: ít tác động · Màu nóng: tác động mạnh",
-                                                  "Cool colors: lower contribution · Warm colors: higher contribution"),
+        stack.addArrangedSubview(label(L10n.choose("Ít tác động (màu lạnh)  →  Tác động mạnh (màu nóng)",
+                                                  "Lower contribution (cool)  →  Higher contribution (warm)"),
                                       style: .caption1))
-
-        let vision = result.visionAnalysis
-        let points = vision?.explanation_items ?? []
-        if vision?.explanation_source == "vision_language_model", !points.isEmpty {
-            stack.addArrangedSubview(label(L10n.choose("Giải thích", "Explanation"), style: .headline, color: AppTheme.titleColor))
-            for point in points {
-                if let observation = point.observation, !observation.isEmpty {
-                    stack.addArrangedSubview(label(observation, style: .subheadline, color: AppTheme.titleColor))
-                }
-                if let reason = point.why_risky, !reason.isEmpty {
-                    stack.addArrangedSubview(label(reason, style: .subheadline))
-                }
-            }
-        } else {
-            let fallback = L10n.choose(
-                "Chưa có giải thích từ AI thị giác. Grad-CAM cho biết vùng ảnh ảnh hưởng đến dự đoán.",
-                "A visual AI explanation is unavailable. Grad-CAM shows which regions influenced the prediction."
-            )
-            stack.addArrangedSubview(label(vision?.note.flatMap { $0.isEmpty ? nil : $0 } ?? fallback, style: .subheadline))
-        }
     }
 
     required init?(coder: NSCoder) { fatalError("Use init(result:originalImage:)") }
 
     private func gradCAMNote(_ result: ScanResult) -> String? {
         guard let note = result.imageGradCAM?.note, !note.isEmpty else { return nil }
-        // Backend diagnostics may include a stack trace and local filesystem paths.
         let summary = note.components(separatedBy: "Chi tiết:").first ?? ""
         guard !summary.contains("\n"), !summary.contains("/") else { return nil }
         return summary.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -98,7 +116,9 @@ final class GradCAMComparisonView: CardView {
         preview.backgroundColor = AppTheme.fieldBackgroundColor
         preview.tintColor = AppTheme.secondaryTextColor
         preview.contentMode = .scaleAspectFit
-        preview.layer.cornerRadius = 10
+        preview.layer.cornerRadius = 8
+        preview.layer.borderWidth = 1
+        preview.layer.borderColor = AppTheme.borderColor.cgColor
         preview.clipsToBounds = true
         preview.setContentHuggingPriority(.defaultLow, for: .horizontal)
         preview.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
@@ -107,7 +127,7 @@ final class GradCAMComparisonView: CardView {
         ratio.isActive = true
         preview.heightAnchor.constraint(lessThanOrEqualToConstant: 230).isActive = true
 
-        let text = label(caption, style: .caption1, color: AppTheme.titleColor)
+        let text = label(caption, style: .caption1, color: AppTheme.secondaryTextColor)
         let stack = UIStackView(arrangedSubviews: [preview, text])
         stack.axis = .vertical
         stack.spacing = 6

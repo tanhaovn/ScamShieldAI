@@ -40,7 +40,7 @@ App build và mở giao diện độc lập, nhưng phân tích ảnh/tin nhắn
 
 Chạy backend theo README của repository, từ thư mục gốc để backend tìm được `models/` và `uploads/`. Cấu hình iOS ở `ScamShieldAI/Utils/Constants.swift`:
 
-- Đặt địa chỉ backend trong Build Setting `SCAMSHIELD_API_BASE_URL` của cấu hình cần chạy. Chỉ dán phần gốc `https://domain`, không chép tham số `?` hoặc phần `#admin-login`. Nếu Debug không cấu hình, iOS Simulator dùng `http://127.0.0.1:8000` trên máy Mac; iPhone thật cần URL HTTPS. Release bắt buộc dùng địa chỉ HTTPS ổn định.
+- Đặt địa chỉ backend trong Build Setting `SCAMSHIELD_API_BASE_URL` của cấu hình cần chạy. Chỉ dán phần gốc `https://domain`, không chép tham số `?` hoặc phần `#overview`. Nếu Debug không cấu hình, app dùng URL HTTPS trong `Constants.swift` trên cả Simulator và iPhone. `START_ONLINE.command` tự thay URL Debug trong file này khi tạo tunnel mới; sau đó cần build và cài lại app. Release bắt buộc dùng địa chỉ HTTPS ổn định.
 - Debug trên Simulator dùng `SCAMSHIELD_DEBUG_API_BASE_URL` trong mục Run của scheme Xcode nếu cần trỏ tới backend khác, ví dụ `http://127.0.0.1:8000`. Địa chỉ HTTP chỉ được dùng cho localhost trong bản Debug.
 - iPhone thật cần truy cập được backend HTTPS. Không phải cùng Wi-Fi khi dùng tunnel Cloudflare.
 
