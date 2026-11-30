@@ -89,6 +89,7 @@ private extension ScanResultViewController {
 
         scrollView.keyboardDismissMode = .interactive
         contentStack.addArrangedSubview(makeHeroCard())
+        contentStack.addArrangedSubview(makeAskAIButton())
         if let detected = result.scamType, !detected.isEmpty {
             contentStack.addArrangedSubview(makeInfo(
                 L10n.choose("Nhận diện", "Detected"), scamTypeLabel(detected), symbol: "viewfinder"))
@@ -168,6 +169,23 @@ private extension ScanResultViewController {
         )
         summaryCard = card
         return card
+    }
+
+    func makeAskAIButton() -> UIView {
+        var configuration = UIButton.Configuration.tinted()
+        configuration.title = L10n.choose("Hỏi AI về kết quả này", "Ask AI about this result")
+        configuration.image = UIImage(systemName: "sparkles")
+        configuration.imagePadding = 10
+        configuration.baseForegroundColor = AppTheme.primaryColor
+        configuration.baseBackgroundColor = AppTheme.softColor
+        let button = UIButton(configuration: configuration)
+        button.heightAnchor.constraint(greaterThanOrEqualToConstant: 50).isActive = true
+        button.addTarget(self, action: #selector(openExplanationAssistant), for: .touchUpInside)
+        return button
+    }
+
+    @objc func openExplanationAssistant() {
+        navigationController?.pushViewController(ExplanationAssistantViewController(result: result), animated: true)
     }
 
     var isImageResult: Bool { result.sourceType == "image" || (result.sourceType == nil && image != nil) }

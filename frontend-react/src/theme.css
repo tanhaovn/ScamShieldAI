@@ -1,0 +1,102 @@
+/* Preferences use a page-owned popup rather than the operating system select. */
+.language-picker { position: relative; flex: 0 0 auto; }
+.preference-controls button.language-control {
+  position: relative; gap: 8px; padding: 0 27px 0 11px;
+  min-width: 78px; min-height: 44px; font: inherit; cursor: pointer;
+  transform: none;
+}
+.language-current { font-size: .75rem; font-weight: 700; line-height: 1; }
+.language-menu {
+  position: absolute; z-index: 500; top: calc(100% + 10px); right: 0;
+  width: 184px; padding: 6px; display: grid; gap: 3px;
+  color: var(--console-ink); background: var(--console-surface);
+  border: 1px solid var(--console-line); border-radius: 10px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .22);
+}
+.preference-controls .language-menu button {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  width: 100%; min-height: 44px; padding: 10px 12px;
+  color: var(--console-ink); background: transparent; border: 0;
+  border-radius: 6px; box-shadow: none; font-size: .85rem; text-align: left;
+  transform: none;
+}
+.preference-controls .language-menu button:hover,
+.preference-controls .language-menu button:focus-visible,
+.preference-controls .language-menu button[aria-selected="true"] {
+  color: var(--console-ink); background: var(--console-green-soft);
+  outline: 0; box-shadow: none; transform: none;
+}
+.language-option-check { color: var(--console-green-dark); font-weight: 800; }
+.language-control[aria-expanded="true"] .language-chevron { transform: rotate(180deg); }
+.preference-controls .language-control:focus-visible { outline: 2px solid #67cba1; outline-offset: 3px; }
+
+/* The page-specific styles retain their light colours as token fallbacks. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --ui-surface: #102822;
+  --ui-soft: #16332b;
+  --ui-ink: #edf7f3;
+  --ui-muted: #adc6bb;
+  --ui-line: #31574a;
+  --console-soft: #16332b;
+}
+html[data-theme="dark"] :is(.admin-shell, .account-design, .scan-redesign) {
+  --console-bg: #091b17;
+  --console-surface: #102822;
+  --console-surface-muted: #16332b;
+  --console-ink: #edf7f3;
+  --console-muted: #adc6bb;
+  --console-line: #31574a;
+  --console-green-dark: #8fffc9;
+  --console-green-soft: #173d31;
+  --check-ink: #edf7f3;
+  --text: #edf7f3;
+  --text-soft: #adc6bb;
+  --muted: #adc6bb;
+  --card: #102822;
+  --border: #31574a;
+}
+html[data-theme="dark"] :is(.auth-card, .auth-form-panel, .history-modal-card, .history-modal-body) {
+  color: var(--console-ink); background: var(--console-surface); border-color: var(--console-line);
+}
+html[data-theme="dark"] :is(.auth-mode-tabs, .auth-field > div, .auth-field input) {
+  color: var(--console-ink); background: var(--console-surface-muted); border-color: var(--console-line);
+}
+html[data-theme="dark"] :is(.auth-form-heading h2, .auth-field > span, .auth-mode-tabs button, .password-toggle) { color: var(--console-ink); }
+html[data-theme="dark"] :is(.auth-form-heading p, .admin-back-to-guest, .auth-field > div > i) { color: var(--console-muted); }
+html[data-theme="dark"] .auth-mode-tabs button.active { color: #bdf3df; background: #24513d; }
+html[data-theme="dark"] .auth-error { color: #ffb5ab; background: #452a29; border-color: #75413d; }
+html[data-theme="dark"] :is(.auth-detect-core, .auth-brand-icon) { color: #9de8c2; background: #163d32; border-color: #3c6d5a; }
+html[data-theme="dark"] .auth-detect-core strong { color: #c9f6e0; }
+html[data-theme="dark"] .auth-detect-core small { color: #adc6bb; }
+html[data-theme="dark"] .backend-offline-banner { color: #ffb5ab; background: #3c2727; border-color: #75413d; }
+html[data-theme="dark"] .backend-offline-banner :is(strong, p) { color: inherit; }
+html[data-theme="dark"] .workspace-kicker { color: #9ccab6; }
+html[data-theme="dark"] .public-shell :is(.scan-level-badge.nguy_hiem, .scan-plain-verdict.nguy_hiem) { color: #ffb5ab; background: #3c2727; border-color: #97554d; }
+html[data-theme="dark"] .public-shell :is(.scan-level-badge.nghi_ngo, .scan-plain-verdict.nghi_ngo) { color: #f5d28c; background: #393321; border-color: #8b7643; }
+html[data-theme="dark"] :is(.scan-input-error, .scan-feedback-error) { color: #ffb5ab !important; }
+html[data-theme="dark"] .scan-redesign .scan-verdict-copy :is(h3, p) { color: var(--console-ink); }
+html[data-theme="dark"] .scan-redesign .scan-result-score > div { color: var(--console-ink); background: var(--console-surface); }
+html[data-theme="dark"] .scan-redesign .scan-explanation-component-title b { color: #bdf3df; background: #24513d; }
+html[data-theme="dark"] .scan-redesign .scan-highlighted-text mark { color: #ffe4ad; background: #554420; }
+html[data-theme="dark"] :is(.scan-primary-action, .scan-explanation-action) { color: #bdf3df; background: #173d31; }
+html[data-theme="dark"] .scan-primary-action :is(strong, p) { color: var(--console-ink); }
+html[data-theme="dark"] :is(.scan-gradcam-comparison figure, .scan-gradcam-comparison figcaption, .scan-gradcam-unavailable) { color: var(--console-muted); background: var(--console-surface-muted); border-color: var(--console-line); }
+html[data-theme="dark"] :is(.history-explanation-panel, .history-explanation-section, .history-fallback-explanation, .history-modal-heading) { color: var(--console-ink); background: var(--console-surface); border-color: var(--console-line); }
+html[data-theme="dark"] .history-modal :is(h2, h3, strong) { color: var(--console-ink); }
+html[data-theme="dark"] .history-modal :is(p, small) { color: var(--console-muted); }
+html[data-theme="dark"] .profile-risk-pill.nguy_hiem { color: #ffb5ab; background: #452a29; }
+html[data-theme="dark"] .profile-risk-pill.nghi_ngo { color: #f5d28c; background: #393321; }
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder { color: #9ab4a8; opacity: 1; }
+html[data-theme="dark"] :is(.camera-modal, .scan-camera-modal, .scan-camera-header, .camera-actions) { color: var(--console-ink); background: var(--console-surface); border-color: var(--console-line); }
+html[data-theme="dark"] .camera-modal h3 { color: var(--console-ink); }
+html[data-theme="dark"] .admin-shell .confusion-matrix td.correct { color: #a9edc6; background: #193e2e; }
+html[data-theme="dark"] .admin-shell .confusion-matrix td.incorrect { color: #ffb5ab; background: #452a29; }
+html[data-theme="dark"] .leaflet-control-layers,
+html[data-theme="dark"] .leaflet-control-zoom a,
+html[data-theme="dark"] .leaflet-popup-content-wrapper,
+html[data-theme="dark"] .leaflet-popup-tip { color: var(--console-ink); background: var(--console-surface); }
+@media (max-width: 560px) {
+  .preference-controls button.language-control { min-width: 72px; padding-left: 8px; padding-right: 24px; gap: 6px; }
+}

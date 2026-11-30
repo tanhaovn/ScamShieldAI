@@ -12,7 +12,8 @@ if not exist ".venv\Scripts\python.exe" (
 echo Dang khoi dong Backend tai http://127.0.0.1:8000
 echo Swagger API: http://127.0.0.1:8000/docs
 echo.
-".venv\Scripts\python.exe" -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+rem Backend loads feature settings from .env; do not override them here.
+".venv\Scripts\python.exe" -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload
 
 echo.
 echo Backend da dung hoac gap loi.

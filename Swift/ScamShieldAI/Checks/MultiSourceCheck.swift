@@ -27,6 +27,7 @@ final class MockScanProtocol: URLProtocol {
         """
         if path == "/check-urls-batch" { json = #"{"results":[{"url":"https://example.com","status":"checked","risk_score":10,"risk_level":"an_toan"},{"url":"invalid","status":"invalid","risk_score":0,"risk_level":"unknown"}]}"# }
         if path == "/scan-feedback" { json = #"{"id":7,"status":"pending"}"# }
+        if path == "/explain-result" { json = #"{"answer":"Vì có yêu cầu OTP","model":"gemini"}"# }
         client?.urlProtocol(self, didReceive: HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: ["Content-Type":"application/json"])!, cacheStoragePolicy: .notAllowed)
         client?.urlProtocol(self, didLoad: Data(json.utf8))
         client?.urlProtocolDidFinishLoading(self)
@@ -51,8 +52,10 @@ final class MockScanProtocol: URLProtocol {
         let multipart = String(decoding: MockScanProtocol.bodies.last!, as: UTF8.self)
         precondition(multipart.contains("application/pdf") && multipart.contains("sample.pdf") && multipart.contains("name=\"file\""))
         let image = try await service.analyze(imageData: Data([1,2,3]), categoryID: 4)
-        precondition(MockScanProtocol.requests.last!.url!.path == "/check-image/guest")
-        precondition(MockScanProtocol.requests.last!.url!.query == "scam_category_id=4")
+        precondition(MockScanProtocol.requests.last!.url!.path == "/check-image")
+        precondition(MockScanProtocol.requests.last!.url!.query == nil)
+        let imageForm = String(decoding: MockScanProtocol.bodies.last!, as: UTF8.self)
+        precondition(imageForm.contains("name=\"scam_category_id\"\r\n\r\n4\r\n"))
         let batch = try await service.analyzeBatch(input: "https://example.com; invalid\n")
         precondition(batch.results.count == 2 && batch.results[1].risk_level == "unknown")
         let batchBody = try JSONSerialization.jsonObject(with: MockScanProtocol.bodies.last!) as! [String: [String]]
@@ -62,8 +65,12 @@ final class MockScanProtocol: URLProtocol {
         let feedback = try JSONSerialization.jsonObject(with: MockScanProtocol.bodies.last!) as! [String: Any]
         precondition(feedback["verdict"] as? String == "false_alarm" && feedback["note"] as? String == "Review")
         precondition(feedback["urls"] as? [String] == ["https://example.com"])
+        let explanation = try await service.explain(result: text, question: "Vì sao rủi ro?")
+        precondition(explanation.answer == "Vì có yêu cầu OTP")
+        let followup = try JSONSerialization.jsonObject(with: MockScanProtocol.bodies.last!) as! [String: Any]
+        precondition(followup["risk_score"] as? Int == 42 && followup["source_type"] as? String == "text")
         precondition(MockScanProtocol.requests.map { $0.url!.path } ==
-            ["/check-text", "/check-url", "/check-document", "/check-image/guest", "/check-urls-batch", "/scan-feedback"])
+            ["/check-text", "/check-url", "/check-document", "/check-image", "/check-urls-batch", "/scan-feedback", "/explain-result"])
         precondition(BatchInput.urls(from: " a,b; c\r\n\n") == ["a", "b", "c"])
         let malicious = BatchURLResult(url: "=SUM(1,2)", status: "invalid", risk_score: 0, risk_level: "unknown")
         let csv = String(decoding: BatchCSV.data([malicious]), as: UTF8.self)

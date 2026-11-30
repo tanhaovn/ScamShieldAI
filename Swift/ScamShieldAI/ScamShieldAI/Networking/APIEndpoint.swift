@@ -6,10 +6,9 @@ enum HTTPMethod: String {
 }
 
 enum APIEndpoint {
-    case checkText, checkURL, checkDocument, batch, feedback, health
+    case checkText, checkURL, checkDocument, batch, feedback, explainResult, health
     case scamCategories
-    case checkImage(categoryID: Int?)
-    case checkImageGuest(categoryID: Int?)
+    case checkImage
 
     // MARK: - Request Configuration
 
@@ -17,27 +16,21 @@ enum APIEndpoint {
         switch self {
         case .batch: return "/check-urls-batch"
         case .feedback: return "/scan-feedback"
+        case .explainResult: return "/explain-result"
         case .health: return "/health"
         case .checkText: return "/check-text"
         case .checkURL: return "/check-url"
         case .checkDocument: return "/check-document"
         case .scamCategories:
             return "/scam-categories"
-        case .checkImage(let categoryID):
-            var path = "/check-image"
-            if let categoryID { path += "?scam_category_id=\(categoryID)" }
-            return path
-        case .checkImageGuest(let categoryID):
-            var path = "/check-image/guest"
-            if let categoryID { path += "?scam_category_id=\(categoryID)" }
-            return path
+        case .checkImage: return "/check-image"
         }
     }
 
     var method: HTTPMethod {
         switch self {
         case .scamCategories, .health: return .get
-        case .checkImage, .checkImageGuest, .checkText, .checkURL, .checkDocument, .batch, .feedback: return .post
+        case .checkImage, .checkText, .checkURL, .checkDocument, .batch, .feedback, .explainResult: return .post
         }
     }
 
@@ -45,7 +38,7 @@ enum APIEndpoint {
         switch self {
         case .health: return 15
         case .batch: return 180
-        case .checkImage, .checkImageGuest, .checkDocument, .checkText, .checkURL: return 90
+        case .checkImage, .checkDocument, .checkText, .checkURL, .explainResult: return 90
         default: return 30
         }
     }

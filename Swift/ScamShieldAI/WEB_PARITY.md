@@ -1,48 +1,24 @@
-# Đối chiếu Swift với web
+# Đối chiếu iOS với web và backend
 
-Mốc đối chiếu: `origin/main` — `0d9d930d480070cc6e4b89b0de4ab453424ed909`, kiểm tra ngày 18/11/2026.
-Phạm vi gốc: chức năng cho người dùng khách. Bản cập nhật ngày 27/11/2026 thêm giao diện quản trị native trong ứng dụng iOS.
+Mốc mã nguồn: nhánh `tanhaovn`, commit `134351e` (30/11/2026). Ứng dụng Swift dùng cùng API FastAPI với frontend React.
 
-| Phần của web | Swift sau đồng bộ |
-| --- | --- |
-| Tổng quan | Radar, thống kê từ lịch sử thật, các lớp phân tích, xu hướng, phân bổ và 5 lượt gần nhất |
-| Đầu vào | Ảnh/QR, tin nhắn, liên kết, PDF, loạt URL |
-| Ảnh | Chọn từ thư viện hoặc camera; khung xem trước theo tỷ lệ ảnh, không cắt ảnh |
-| Kết quả | Điểm và mức nguy cơ từ backend; kết luận, loại lừa đảo, OCR/QR và phạm vi PDF |
-| Bằng chứng ảnh | Ảnh gốc và Grad-CAM; observation/why_risky khi backend có giải thích thị giác |
-| Phản hồi | Đúng, cảnh báo sai, bỏ sót; ghi chú tùy chọn và trạng thái gửi ngay trong kết quả |
-| Loạt URL | Giữ trạng thái URL lỗi riêng, xuất CSV cùng các cột URL/điểm/mức nguy cơ như web |
-| Lịch sử | Lọc mức nguy cơ, tìm tên hoặc mã, xem chi tiết, xóa mục và xuất PDF |
-| Giải thích trong lịch sử | Ưu tiên chi tiết AI, rồi chỉ báo rủi ro, rồi bằng chứng thành phần; dùng giải thích cũ nếu thiếu dữ liệu mới |
-| Cá nhân | Thẻ hồ sơ khách, thống kê, thông tin tài khoản, quyền riêng tư, lượt gần đây, Việt/English, sáng/tối |
-| Admin | Tab thứ năm mở đăng nhập và tám mục quản trị native: lịch sử, dataset, AI models, đánh giá, từ khóa, phản hồi, thiết bị và nhật ký |
+| Chức năng | iOS | Backend |
+| --- | --- | --- |
+| Quét ảnh/QR | Chọn ảnh, chụp ảnh hoặc dán ảnh; gửi `file` và danh mục trong multipart form | `POST /check-image` |
+| Tin nhắn, URL, PDF | Phân tích và xem bằng chứng | `POST /check-text`, `/check-url`, `/check-document` |
+| Nhiều URL | Kiểm tra hàng loạt và xuất CSV | `POST /check-urls-batch` |
+| Kết quả | Điểm, giải thích, Grad-CAM, AI thị giác, OCR/QR, phản hồi, báo cáo PDF | Phản hồi quét; `POST /scan-feedback` |
+| Hỏi AI | Hỏi tiếp về kết quả; chỉ gửi văn bản khi người dùng đặt câu hỏi | `POST /explain-result` |
+| Tài khoản thường | Đăng nhập tài khoản đã tạo trên web, sửa tên; lịch sử theo tài khoản | `POST /login`, `GET/PATCH /me`, `GET /scan-history` |
+| Admin | Đăng nhập và tám mục quản trị trong app | `POST /admin/login` và các API Admin |
 
-## Đã bỏ phần dư
+## Khác biệt có chủ ý
 
-- Trợ lý hỏi đáp, nút mở chatbot và API `/analysis-assistant`: backend/web mới đã gỡ.
-- Bộ chọn danh mục trên màn quét: web mới không còn hiển thị. Danh mục đầu tiên vẫn được chọn tự động.
-- Bảng chi tiết kỹ thuật: web mới đã gỡ khỏi kết quả; dữ liệu backend vẫn được lưu để lịch sử và xuất báo cáo sử dụng.
-- Các nút dán riêng, lối tắt nguồn quét trên Tổng quan và các thẻ chỉ số lặp lại; thao tác dán vẫn dùng menu nhập liệu của iOS.
+- iOS dùng tab bar, bộ chọn ảnh/tệp và bảng chia sẻ của hệ thống. Các biểu đồ và thống kê nằm trong tab Tổng quan; web có trang Thống kê riêng.
+- Lịch sử khách trên iPhone được lưu trong Application Support; lịch sử khách trên web được lưu trong `localStorage` của trình duyệt. Hai kho này không tự đồng bộ. Bản sao iPhone của tài khoản đã đăng nhập được tách theo ID để không hiện sau khi đăng xuất.
+- Backend hiện giữ ảnh tải lên sau quét thành công, kể cả ảnh khách, và trả đường dẫn `/uploads/...`; iOS hiển thị rõ điều này trước khi gửi và trong trang Quyền riêng tư. Xóa lịch sử trên iPhone không xóa ảnh hoặc lịch sử máy chủ. Cần hỗ trợ từ phía backend nếu muốn tự xóa dữ liệu máy chủ.
+- URL backend của bản Debug mặc định là `http://127.0.0.1:8000` cho Simulator. iPhone thật và Release cần cấu hình HTTPS ổn định bằng `SCAMSHIELD_API_BASE_URL`.
 
-## Khác biệt do nền tảng và dữ liệu
+## Kiểm tra
 
-- iOS dùng tab bar, bộ chọn ảnh/tệp và bảng chia sẻ của hệ thống. Giữ màu thương hiệu, radar và hiệu ứng điểm tăng dần; tôn trọng Giảm chuyển động và cỡ chữ hệ thống.
-- Lịch sử khách trên iPhone nằm trên thiết bị. Khi đăng nhập, app tải thêm lịch sử của tài khoản từ backend và ghép với bản ghi cục bộ; localStorage của trình duyệt web không được đồng bộ.
-- Hướng dẫn quyền riêng tư và xin quyền camera phục vụ luồng iOS. Chức năng quản trị thiết bị nằm trong Admin Console sau đăng nhập; app khách không yêu cầu quyền vị trí.
-- Admin đăng nhập bằng JWT lưu trong Keychain và gọi backend API. Sau khi đăng nhập, lịch sử tài khoản được tải từ backend; lịch sử khách trong trình duyệt web không tự đồng bộ.
-- Trạng thái thiếu OCR, model, Google Safe Browsing hoặc AI thị giác lấy từ backend. App không tự tạo điểm hoặc giả dữ liệu AI khi dịch vụ chưa sẵn sàng.
-
-## Đã kiểm tra
-
-- Build Xcode thành công từ thư mục `Swift` trong bản clone mới, không dùng thư mục build hay Simulator của repository cũ.
-- `Checks/run_checks.sh` qua: năm chế độ đầu vào, multipart, URL lỗi, payload phản hồi, CSV, lưu/đọc dữ liệu mới và lịch sử cũ. Có kiểm tra giải thích Gemini vẫn còn sau khi lưu và mở lại.
-- Backend main mới chạy với SQLite thử nghiệm riêng: health, danh mục, text, URL, batch, PDF, ảnh, phản hồi; endpoint trợ lý cũ trả 404. Grad-CAM thật trả `available: true`.
-- Web main mới build production thành công.
-- Mở app trên iOS Simulator 26.0 và 26.5; kiểm tra màn Tổng quan, màn quét, tỷ lệ ảnh xem trước và kết quả ảnh. Hiệu ứng điểm khi mở lại kết quả đã quan sát được.
-- Bản cập nhật native được build trên iOS Simulator 26.0; đã mở các màn Kiểm tra, Cá nhân, đăng nhập Admin, danh sách và chi tiết lịch sử, biểu mẫu dataset và kiểm tra trường bắt buộc. Phiên Admin trong Keychain được khôi phục sau khi khởi động lại bản app ký cho Simulator.
-
-Gemini trực tuyến và Google Safe Browsing chưa được kiểm tra bằng khóa dịch vụ thật. Camera trên iPhone thật, tạo bản ghi Admin và việc gửi phản hồi qua toàn bộ thao tác giao diện cần kiểm tra bổ sung; kiểm tra API phản hồi đã qua.
-
-## Chạy
-
-Xem [README.md](README.md) để mở Xcode, cấu hình backend và chạy kiểm tra. Phân tích cần backend đang hoạt động; build và mở giao diện không cần máy chủ. Simulator và các file build không nằm trong mã nguồn Swift.
+Chạy `bash Swift/ScamShieldAI/Checks/run_checks.sh` để kiểm tra hợp đồng request/response và lịch sử cục bộ. Chạy `xcodebuild` như trong [README.md](README.md) để kiểm tra build Simulator. Các dịch vụ Gemini, Safe Browsing, camera thật và backend production vẫn cần kiểm tra với cấu hình phát hành tương ứng.

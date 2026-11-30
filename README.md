@@ -1,30 +1,60 @@
+---
+title: Scam Shield AI
+emoji: 🛡️
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # Vietnamese Scam Detection - Multi-source Scanner
 
 Hệ thống hỗ trợ phát hiện dấu hiệu lừa đảo tiếng Việt từ ảnh, mã QR, tin nhắn,
-URL và tài liệu PDF. Người dùng dùng ngay không cần tài khoản; lịch sử được lưu
-trong `localStorage`. MySQL chỉ lưu lịch sử và dữ liệu quản trị của admin.
+URL và tài liệu PDF. Khách có thể dùng ngay và lưu lịch sử trong `localStorage`;
+người dùng đăng nhập được lưu lịch sử riêng theo tài khoản trong database.
 
 ## Cấu trúc project
 
 ```
 scam-detector/
-├── backend/
-│   └── app/
-│       ├── main.py          # Backend FastAPI, các endpoint
-│       ├── ai/
-│       │   ├── train_image_model.py # Training image classifier
-│       │   └── phishing_model.py    # AI inference khi backend nhận ảnh
-│       ├── ocr/             # Trích văn bản từ ảnh
-│       ├── document/        # Trích chữ và QR từ PDF
-│       ├── risk/            # Tính risk score từ văn bản
-│       ├── visual/          # EXIF, ELA, deepfake và giải mã QR
-│       └── db/              # Kết nối và model database
-├── frontend/
-│   └── index.html            # Giao diện web (HTML/CSS/JS)
-├── schema.sql                # Schema MySQL (chạy 1 lần để tạo DB)
+├── backend/app/             # FastAPI, AI/OCR, risk engine và database
+├── frontend-react/          # React + Vite frontend
+├── models/                  # Model đã huấn luyện và metrics
+├── datasets/                # Dữ liệu nghiên cứu/tham chiếu
+├── database/                # Schema và tài nguyên database
+├── tests/                   # Test tự động và fixture
+├── scripts/                 # Script đánh giá, kiểm thử và chuẩn bị dữ liệu
+├── tessdata/                # Dữ liệu ngôn ngữ Tesseract
+├── Dockerfile
+├── render.yaml
 ├── requirements.txt
 └── .env.example
 ```
+
+### Cấu trúc backend
+
+```text
+backend/app/
+├── main.py                 # Khởi tạo FastAPI, middleware và static files
+├── api/
+│   ├── router.py           # Đăng ký toàn bộ feature router
+│   ├── dependencies.py     # Dependency xác thực dùng chung
+│   └── routers/            # auth, scans, history, feedback, devices, admin, system
+├── core/                   # Cấu hình môi trường và bảo mật JWT/mật khẩu
+├── schemas/                # Pydantic request schemas theo từng chức năng
+├── services/               # Pipeline phân tích, runtime info và khởi tạo dữ liệu
+├── db/                     # SQLAlchemy engine, session và ORM models
+├── ai/                     # Model ảnh, URL, VLM và domain intelligence
+├── ocr/                    # OCR và đánh dấu vùng đáng ngờ
+├── risk/                   # Chấm điểm và tạo giải thích
+├── visual/                 # EXIF, ELA, deepfake và QR
+├── document/               # Xử lý PDF
+└── evaluation/             # Benchmark/regression detector
+```
+
+Các URL API cũ được giữ nguyên sau khi tách router. Swagger nhóm API theo chức
+năng tại `http://127.0.0.1:8000/docs`.
 
 ## Cài đặt
 
@@ -46,8 +76,11 @@ Các bước bên dưới dành cho trường hợp cần cài hoặc chạy th�
 
 ### 1. Cài MySQL và tạo database
 
+Local mặc định dùng SQLite tại `scam_detector.db`, nên có thể bỏ qua bước MySQL.
+Chỉ chạy lệnh dưới đây nếu chủ động cấu hình dùng MySQL.
+
 ```bash
-mysql -u root -p < schema.sql
+mysql -u root -p < database/schema.sql
 ```
 
 ### 2. Cài Tesseract OCR + gói tiếng Việt (bắt buộc cho OCR)
@@ -88,15 +121,45 @@ uvicorn backend.app.main:app --reload
 Server chạy tại `http://localhost:8000`. Xem docs tự động (Swagger UI) tại
 `http://localhost:8000/docs`.
 
-### 6. Chế độ khách và đăng nhập Admin
+### 6. Tài khoản khách, người dùng và Admin
 
-- Người dùng mở web và kiểm tra ảnh ngay, không đăng nhập hoặc đăng ký.
-- Tối đa 50 kết quả gần nhất được lưu bằng `localStorage` trên trình duyệt hiện
-  tại và vẫn còn sau khi đóng/mở lại web.
+- Khách có thể kiểm tra ngay, không cần đăng nhập; kết quả lưu bằng `localStorage`
+  trên trình duyệt hiện tại.
+- Người dùng có thể đăng ký/đăng nhập. Kết quả ảnh, tin nhắn, URL và PDF sau khi
+  đăng nhập được lưu theo `user_id` và xem lại tại trang Lịch sử.
 - Lịch sử khách không đồng bộ sang trình duyệt hoặc thiết bị khác.
-- Chỉ Admin đăng nhập để truy cập Dataset, AI Models, đánh giá và system logs.
+- Chỉ Admin được truy cập Dataset, AI Models, đánh giá và system logs.
 - Tài khoản mặc định cho môi trường demo được tạo lúc backend khởi động; hãy đổi
   mật khẩu và `JWT_SECRET` trước khi triển khai thật.
+- Tài khoản admin chỉ được tạo nếu email cấu hình chưa tồn tại. Khởi động lại
+  không đặt lại mật khẩu, mở khóa tài khoản hoặc đổi quyền tài khoản có sẵn.
+
+### Chạy online trên Windows
+
+Nhấp đúp `START_ONLINE.bat` hoặc chạy `.\START_ONLINE.bat` trong PowerShell.
+Script build giao diện,
+chờ backend sẵn sàng, rồi tạo link HTTPS bằng Cloudflare. Giữ cửa sổ mở để duy trì
+link; nhấn Ctrl+C để dừng.
+
+Nếu khởi động lỗi, xem thông báo trong cửa sổ và hai file
+`runtime/online-backend.log`, `runtime/online-cloudflared.log`.
+Nếu báo `lookup api.trycloudflare.com: no such host`, kiểm tra kết nối và DNS.
+
+### Chạy online trên macOS
+
+Cài `cloudflared` một lần bằng `brew install cloudflared`. Sau khi đã cài Python
+packages và frontend dependencies, mở Terminal tại thư mục gốc rồi chạy:
+
+```bash
+./START_ONLINE.command
+```
+
+Script build frontend, khởi động backend nếu cổng 8000 chưa có backend của dự án,
+rồi tạo link HTTPS tạm thời. Giữ Terminal mở để link hoạt động; nhấn Ctrl+C để dừng.
+Nếu chưa cài frontend dependencies, chạy `cd frontend-react && npm ci` trước.
+Quick Tunnel tạo URL mới mỗi lần chạy; URL cũ có thể không còn dùng được. Trên
+iPhone, cấu hình URL HTTPS mới cho bản Debug trong Xcode theo hướng dẫn tại
+`Swift/ScamShieldAI/README.md`.
 
 ## Test nhanh
 
@@ -124,13 +187,39 @@ curl -X POST "http://localhost:8000/check-document" \
 - PDF tối đa 15 MB và xử lý 10 trang đầu. PDF có lớp chữ được trích trực tiếp;
   PDF scan được chuyển thành ảnh để OCR và quét QR.
 
-Kết quả khách do frontend lưu trong `localStorage`. Endpoint lịch sử máy chủ yêu
-cầu token Admin:
+Kết quả khách do frontend lưu trong `localStorage`. Người dùng hoặc Admin đã đăng
+nhập lấy lịch sử tài khoản bằng JWT:
 
 ```bash
 curl -H "Authorization: Bearer <ADMIN_JWT>" \
   "http://localhost:8000/history/1"
 ```
+
+## Black-box regression
+
+Bộ black-box gọi ứng dụng đang chạy hoàn toàn qua HTTP, bao phủ system API,
+validation, text, URL, xác thực/phân quyền, admin, feedback, PDF, ảnh và truy cập
+đồng thời cơ bản:
+
+```powershell
+python scripts/run_black_box_suite.py `
+  --base-url http://127.0.0.1:8765 `
+  --admin-email <admin-email> `
+  --admin-password <admin-password> `
+  --json-out .pytest-work/black-box-results.json
+```
+
+Script xuất kết quả chi tiết ra file JSON được truyền qua `--json-out`.
+Mặc định bộ kiểm tra chấp nhận phản hồi 503 có thông báo rõ ràng khi Gemini chưa
+khả dụng. Thêm `--require-external-ai` nếu cần kiểm tra bắt buộc Gemini trả lời.
+
+Để chạy unit/regression tests, cài `pip install -r requirements-dev.txt`, rồi chạy
+`python -m pytest -q`. Chạy `npm test` trong `frontend-react` cho frontend.
+Pytest dùng database và thư mục upload riêng trong
+`.codex-work/tests`, không ghi tài khoản hoặc ảnh thử vào dữ liệu ứng dụng thật.
+GitHub Actions kiểm tra backend, frontend và build frontend mỗi lần push hoặc mở
+pull request. Dockerfile đóng gói backend, frontend đã build, model và OCR trong
+cùng một ứng dụng; `render.yaml` khai báo dịch vụ cùng PostgreSQL.
 
 ## Về phần "kiểm tra ảnh giả mạo" (visual forensics)
 
@@ -150,6 +239,39 @@ Endpoint `/check-image` giờ trả về **2 điểm rủi ro riêng biệt**, c
       số FFT, **độ tin cậy THẤP, dễ báo sai (false positive) với ảnh có nhiều cạnh
       sắc như văn bản/đồ họa**. Chỉ nên dùng để demo/test nhanh, KHÔNG dùng làm căn
       cứ kết luận cuối trong sản phẩm thật.
+
+### Giải thích dự đoán ResNet18 bằng Grad-CAM
+
+Khi model ảnh khả dụng, `/check-image` dùng `pytorch-grad-cam` trên lớp tích chập
+cuối `model.layer4[-1]` và đầu ra của lớp được ResNet18 dự đoán (`phishing` hoặc
+`legitimate`). API trả thêm
+`image_model_gradcam.image_url`; giao diện hiển thị ảnh gốc cạnh bản đồ nhiệt để
+cho biết vùng nào đóng góp mạnh vào điểm phishing. Vùng đỏ/vàng chỉ thể hiện nơi
+model tập trung, không phải bounding box vật thể và không tự chứng minh ảnh là
+lừa đảo. OCR/highlight vẫn là lớp giải thích riêng cho nội dung chữ.
+
+Thư viện tham khảo: https://github.com/jacobgil/pytorch-grad-cam (MIT). Nếu dùng
+trong báo cáo nghiên cứu, trích dẫn theo hướng dẫn của dự án thư viện.
+
+### Giải thích ngữ nghĩa bằng Vision-Language Model
+
+Grad-CAM chỉ định vị pixel tác động đến lớp ResNet18; nó không tự hiểu một vùng
+chứa con chó, biểu mẫu đăng nhập hay yêu cầu chuyển tiền. Để có lời giải thích
+"tại sao", backend có thể gửi **ảnh gốc + ảnh Grad-CAM** cho một VLM và yêu cầu
+trả về bằng chứng có cấu trúc: chi tiết quan sát được, vị trí và cơ chế rủi ro.
+
+```env
+USE_VLM_ANALYZER=true
+VLM_MODEL_ID=HuggingFaceTB/SmolVLM-500M-Instruct
+GEMINI_API_KEY=your_google_ai_studio_key
+GEMINI_VISION_MODEL=gemini-3.5-flash-lite
+VLM_DEVICE=auto
+```
+
+Lần chạy đầu sẽ tải model từ Hugging Face. Có thể thay bằng một model VLM mạnh
+hơn nếu máy có đủ RAM/GPU. Khi VLM chưa bật hoặc nạp thất bại, API vẫn dùng luật
+để tính điểm dự phòng nhưng giao diện **không trình bày câu luật đó như lời giải
+thích của AI**; nó báo rõ rằng chỉ có bản đồ Grad-CAM, chưa có giải thích ngữ nghĩa.
 
 ## Roadmap nâng cấp
 
@@ -199,7 +321,7 @@ Backend tích hợp **PhishVN v3.1.0** theo đúng phạm vi của bộ dữ li�
    được dùng như một model phân loại SMS/email vì bản phát hành này chỉ có nhãn URL.
 
 Model tham chiếu có sẵn tại
-`PhishVN A Time-Stamped Vietnamese URL Phishing Dat/p1a_results_bundle/models/HistGB_seed0.joblib`.
+`datasets/phishvn/p1a_results_bundle/models/HistGB_seed0.joblib`.
 Để huấn luyện lại theo official gold/silver temporal split:
 
 ```bash

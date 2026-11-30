@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import "../account-pages.css";
 
 const iconPaths = {
   edit: ["M12 20h9", "M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"],
@@ -45,6 +46,7 @@ export default function ProfilePage({
 }) {
   const en = language === "en";
   const [editing, setEditing] = useState(false);
+  const [mobilePanel, setMobilePanel] = useState("info");
   const [fullName, setFullName] = useState(user.full_name || "");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -118,7 +120,7 @@ export default function ProfilePage({
   }
 
   return (
-    <div className={`profile-page ${isAdmin ? "profile-admin" : "profile-user"}`}>
+    <div className={`profile-page account-design ${isAdmin ? "profile-admin" : "profile-user"}`} data-mobile-panel={mobilePanel}>
       <section className="profile-identity-hero">
         <div className="profile-simple-avatar" aria-hidden="true">
           <span className="profile-avatar-large">{initials}</span>
@@ -149,6 +151,11 @@ export default function ProfilePage({
         ))}
       </section>
 
+      <nav className="mobile-section-tabs" aria-label={en ? "Profile sections" : "Nội dung cá nhân"}>
+        {[["info", en ? "Information" : "Thông tin"], ["privacy", en ? "Privacy" : "Bảo vệ"], ["activity", en ? "Activity" : "Hoạt động"]].map(([id, label]) => (
+          <button type="button" key={id} aria-pressed={mobilePanel === id} onClick={() => setMobilePanel(id)}>{label}</button>
+        ))}
+      </nav>
       <div className="profile-content-grid">
         <section className="profile-panel profile-account-panel">
           <div className="profile-panel-heading">
@@ -187,11 +194,6 @@ export default function ProfilePage({
           <div className="profile-panel-heading">
             <div><span>{en ? "PRIVACY" : "QUYỀN RIÊNG TƯ"}</span><h3>{en ? "Your data is protected" : "Dữ liệu của bạn được bảo vệ"}</h3></div>
             <span className="profile-secure-dot">{en ? "Protected" : "Bảo vệ"}</span>
-          </div>
-          <div className="profile-security-visual">
-            <div className="security-ring" style={{ "--security": user.auth_provider === "google" ? "100" : isGuest ? "95" : "92" }}>
-              <div><Icon name="shield" /><strong>{user.auth_provider === "google" ? "100" : isGuest ? "95" : "92"}%</strong><small>{en ? "Trust score" : "Độ tin cậy"}</small></div>
-            </div>
           </div>
           <ul className="profile-security-list">
             <li><i /> {isGuest ? (en ? "No email or password is collected" : "Không thu thập email hoặc mật khẩu") : (en ? "Encrypted sign-in session" : "Phiên đăng nhập được mã hóa")}</li>

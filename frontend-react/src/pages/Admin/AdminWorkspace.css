@@ -1,0 +1,64 @@
+/* Common interior layout for all seven administration screens. */
+.admin-shell .admin-workspace { grid-template-columns: minmax(0,1fr); width: 100%; max-width: none; font-family: Arial, "Segoe UI", sans-serif; }
+.admin-shell .admin-workspace > .panel { width: 100%; min-width: 0; box-sizing: border-box; padding: 28px; border-radius: 5px; }
+.admin-shell .admin-workspace .admin-section-intro { margin-bottom: 20px; padding-bottom: 0; border: 0; }
+.admin-shell .admin-workspace h3 { font-size: 24px; }
+.admin-shell .admin-workspace .admin-evaluation-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; }
+.admin-shell .admin-workspace .admin-evaluation-heading > div:first-child { min-width: 0; flex: 1; }
+.admin-shell .admin-workspace .admin-evaluation-heading .eyebrow { display: none; }
+.admin-shell .admin-workspace .admin-evaluation-heading p,.admin-shell .admin-workspace .admin-section-intro p { font-size: 14px; color: var(--ui-muted, #6b7f72); }
+.admin-shell .admin-workspace .admin-form { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 14px; width: 100%; max-width: none; box-sizing: border-box; padding: 20px; margin: 22px 0; background: var(--ui-soft, #f6f9f7); }
+.admin-shell .admin-workspace .admin-form > input,.admin-shell .admin-workspace .admin-form > select { flex: 1 1 190px; height: 42px; min-height: 42px; max-height: 42px; width: auto; padding: 10px 12px; font-size: 13px; }
+.admin-shell .admin-workspace .admin-form button { min-height: 42px; padding: 10px 17px; flex: 0 0 auto; }
+.admin-shell .admin-workspace .admin-metric-field { display: grid; flex: 1 1 150px; gap: 8px; }
+.admin-shell .admin-workspace .admin-metric-field input { flex: none; height: 42px; min-height: 42px; max-height: 42px; }
+.admin-shell .admin-workspace .admin-form .check-row { flex: 0 0 auto; }
+.admin-shell .admin-workspace .admin-form input[type=checkbox] { flex: none; height: 16px; min-height: 0; }
+.admin-shell .admin-workspace .admin-heading-actions { display: flex; align-items: center; gap: 12px; }
+.admin-shell .admin-workspace .admin-records-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin: 20px 0 16px; }
+.admin-shell .admin-workspace .admin-records-toolbar > span { font-size: 13px; color: var(--ui-muted, #789180); }
+.admin-shell .admin-workspace .admin-records-toolbar input { width: 280px; max-width: 100%; min-height: 40px; padding: 10px 12px; border: 1px solid var(--ui-line, #d9e3dc); border-radius: 4px; background: var(--ui-surface, #fff); color: var(--ui-ink, #345841); font-size: 13px; box-sizing: border-box; }
+.admin-shell .admin-workspace .admin-records-scroll { overflow-x: auto; border: 1px solid var(--ui-line, #dfe7e1); border-radius: 4px; }
+.admin-shell .admin-workspace .admin-records table { border-collapse: collapse; width: 100%; text-align: left; }
+.admin-shell .admin-workspace .admin-records th { padding: 14px 16px; color: var(--ui-muted, #667e6c); background: var(--ui-soft, #f4f8f5); font-size: 12px; font-weight: 600; border-bottom: 1px solid var(--ui-line, #dfe7e1); white-space: nowrap; }
+.admin-shell .admin-workspace .admin-records td { padding: 17px 16px; color: var(--ui-muted, #526c59); font-size: 13px; line-height: 1.6; border-bottom: 1px solid var(--ui-line, #e9eeea); min-width: 100px; overflow-wrap: anywhere; }
+.admin-shell .admin-workspace .admin-records td strong { color: var(--ui-ink, #2f533b); font-size: 13px; font-weight: 600; }
+.admin-shell .admin-workspace .admin-records tr:last-child td { border-bottom: 0; }
+.admin-shell .admin-workspace .admin-records tbody tr:hover { background: var(--ui-surface, #fbfdfb); }
+.admin-shell .admin-workspace .admin-cell-note { display: block; max-width: 430px; margin-top: 4px; color: var(--ui-muted, #8b9b90); font-size: 12px; }
+.admin-shell .admin-workspace .admin-records-empty { text-align: center; padding: 42px 20px; color: var(--ui-muted, #8b9b90); }
+.admin-shell .admin-workspace .admin-state { display: inline-block; padding: 4px 8px; background: var(--ui-soft, #f1f5f2); color: var(--ui-muted, #7b8c7f); border-radius: 3px; font-size: 11px; white-space: nowrap; }
+.admin-shell .admin-workspace .admin-state.positive { background: var(--ui-soft, #edf6ef); color: var(--ui-muted, #408055); }
+.admin-shell .admin-workspace :is(.evaluation-kpi-grid,.admin-metric-grid) { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 0; border: 1px solid var(--ui-line, #dfe7e1); border-radius: 4px; overflow: hidden; margin: 20px 0; }
+.admin-shell .admin-workspace :is(.evaluation-kpi-grid,.admin-metric-grid) > article { display: grid; gap: 9px; min-height: 0; padding: 22px; background: var(--ui-surface, #fff); border: 0; border-right: 1px solid var(--ui-line, #e3ebe5); border-radius: 0; box-shadow: none; }
+.admin-shell .admin-workspace :is(.evaluation-kpi-grid,.admin-metric-grid) > article:last-child { border-right: 0; }
+.admin-shell .admin-workspace :is(.evaluation-kpi-grid,.admin-metric-grid) strong { color: var(--ui-ink, #284e37); font-size: 29px; }
+.admin-shell .admin-workspace :is(.evaluation-kpi-grid,.admin-metric-grid) span { color: var(--ui-muted, #718878); font-size: 12px; }
+.admin-shell .admin-workspace :is(.evaluation-kpi-grid,.admin-metric-grid) small { color: var(--ui-muted, #8d9c91); font-size: 11px; }
+.admin-shell .admin-workspace .admin-metric-grid article > div { height: 3px; background: var(--ui-soft, #edf2ee); border-radius: 0; }
+.admin-shell .admin-workspace .admin-metric-grid article > div > i { background: #85b699; }
+.admin-shell .admin-workspace .admin-quality-summary { display: flex; gap: 20px; align-items: center; padding: 20px; background: var(--ui-soft, #f7faf8); box-shadow: none; }
+.admin-shell .admin-workspace .admin-quality-ring { flex-shrink: 0; width: 70px; height: 70px; }
+.admin-shell .admin-workspace .admin-evaluation-list li { padding: 16px 0; font-size: 13px; }
+.admin-shell .admin-workspace .evaluation-empty-state { margin: 20px 0; padding: 20px; display: flex; gap: 14px; }
+.admin-shell .admin-workspace .evaluation-empty-state strong { font-size: 14px; color: var(--ui-muted, #5c7866); }
+.admin-shell .admin-workspace .evaluation-empty-state small { display: block; margin-top: 6px; color: var(--ui-muted, #8d9c91); font-size: 12px; }
+.admin-shell .admin-workspace .admin-device-kpis { display: flex; gap: 20px; padding: 0; background: transparent; }
+.admin-shell .admin-workspace .admin-device-kpis > span { background: transparent; border: 0; padding: 0; color: var(--ui-muted, #829587); font-size: 10px; }
+.admin-shell .admin-workspace .admin-device-kpis strong { color: var(--ui-muted, #436c51); font-size: 22px; }
+.admin-shell .admin-workspace .admin-device-layout { display: grid; grid-template-columns: minmax(280px,.85fr) minmax(0,1.4fr); gap: 20px; align-items: start; }
+.admin-shell .admin-workspace .admin-device-list { max-height: 590px; overflow-y: auto; }
+.admin-shell .admin-workspace .admin-device-list > button { display: grid; grid-template-columns: 10px minmax(0,1fr); gap: 8px 10px; width: 100%; text-align: left; padding: 16px; }
+.admin-shell .admin-workspace .admin-device-list > button > span { min-width: 0; }
+.admin-shell .admin-workspace .admin-device-list > button strong { display: block; font-size: 13px; color: var(--ui-ink, #395d44); white-space: normal; overflow-wrap: anywhere; }
+.admin-shell .admin-workspace .admin-device-list > button small { display: block; margin-top: 4px; font-size: 11px; line-height: 1.6; white-space: normal; overflow-wrap: anywhere; }
+.admin-shell .admin-workspace .admin-device-list > button b { grid-column: 2; width: fit-content; font-size: 10px; font-weight: 500; }
+.admin-shell .admin-workspace .admin-device-list > button i { padding-top: 3px; font-size: 9px; }
+.admin-shell .admin-workspace .admin-leaflet-map { min-height: 480px; height: 480px; }
+.admin-shell .admin-workspace .admin-map-caption { padding: 18px; }
+.admin-shell .admin-workspace .admin-map-caption strong { font-size: 14px; }
+.admin-shell .app-footer .footer-main { display: none; }
+.admin-shell .app-footer { background: transparent; padding: 20px 0; }
+.admin-shell .app-footer .footer-legal { padding: 0; color: var(--ui-muted, #819487); border-top: 0; font-size: 11px; }
+@media(max-width:1000px) { .admin-shell .admin-workspace .admin-device-layout { grid-template-columns: 1fr; } .admin-shell .admin-workspace .admin-device-list { max-height: 350px; } }
+@media(max-width:600px) { .admin-shell .admin-workspace > .panel { padding: 20px 16px; } .admin-shell .admin-workspace h3 { font-size: 21px; } .admin-shell .admin-workspace .admin-form > input,.admin-shell .admin-workspace .admin-form > select { flex-basis: 100%; } .admin-shell .admin-workspace :is(.evaluation-kpi-grid,.admin-metric-grid) { grid-template-columns: repeat(2,minmax(0,1fr)); } .admin-shell .admin-workspace :is(.evaluation-kpi-grid,.admin-metric-grid) > article { padding: 17px; } .admin-shell .admin-workspace .admin-records table { min-width: 600px; } }

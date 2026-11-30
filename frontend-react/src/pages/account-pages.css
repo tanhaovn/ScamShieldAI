@@ -1,0 +1,165 @@
+/* Shared public account screens. Matches the scan page's restrained visual language. */
+.public-shell .account-design {
+  --text: #183d40; --text-soft: #526b61; --muted: #75867d;
+  --card: #fff; --border: #dfe7e1;
+  width: min(100%,1200px); margin-inline: auto; gap: 24px;
+}
+.public-shell .account-design *,
+.public-shell.route-history .history-modal * { animation: none; }
+.public-shell .account-design :is(button,input,textarea),
+.public-shell.route-history .history-modal button { border-radius: 3px; box-shadow: none; }
+.public-shell .account-design button:hover { transform: none; box-shadow: none; }
+.public-shell .account-design :is(button,input,textarea):focus-visible { outline: 3px solid #67cba1; outline-offset: 3px; }
+
+/* Page introductions */
+.public-shell .account-design :is(.statistics-heading,.history-command-center,.profile-identity-hero) {
+  position: relative; padding: 36px 38px; min-height: 0; border: 0; border-radius: 4px;
+  background: #10373e; color: #fff; box-shadow: none; overflow: hidden;
+}
+.public-shell .account-design :is(.statistics-heading,.history-command-center,.profile-identity-hero)::before,
+.public-shell .account-design :is(.statistics-heading,.history-command-center,.profile-identity-hero)::after { display: none; }
+.public-shell .account-design .statistics-heading { display: block; }
+.public-shell .account-design :is(.statistics-heading h2,.history-command-center h2,.profile-identity-hero h2) {
+  color: #fff; margin: 12px 0; font-size: clamp(27px,3.2vw,40px); line-height: 1.25; letter-spacing: -.03em;
+}
+.public-shell .account-design :is(.statistics-heading p,.history-command-center p,.profile-identity-hero p) {
+  color: #b8cfce; max-width: 720px; font-size: 14px; line-height: 1.75; margin: 0;
+}
+.public-shell .account-design :is(.statistics-heading > div > span,.history-live,.profile-live-label) {
+  color: #81c9aa; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+}
+.public-shell .account-design :is(.history-live i,.profile-live-label i) { box-shadow: none; background: #42bf8a; }
+
+/* Simple numeric summaries */
+.public-shell .account-design :is(.console-stat-grid,.profile-stat-grid) { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 0; background: var(--ui-surface, #fff); border: 1px solid var(--ui-line, #dfe7e1); border-radius: 4px; overflow: hidden; }
+.public-shell .account-design :is(.console-stat-card,.profile-stat-card) { display: block; padding: 24px; min-height: 0; background: transparent; border: 0; border-right: 1px solid var(--ui-line, #e5ebe7); border-radius: 0; box-shadow: none; transform: none; }
+.public-shell .account-design :is(.console-stat-card,.profile-stat-card):last-child { border-right: 0; }
+.public-shell .account-design :is(.console-stat-card,.profile-stat-card)::after,
+.public-shell .account-design :is(.console-stat-card,.profile-stat-card)::before,
+.public-shell .account-design :is(.profile-stat-icon,.profile-stat-signal) { display: none; }
+.public-shell .account-design :is(.console-stat-card,.profile-stat-card) > div { display: grid; gap: 7px; }
+.public-shell .account-design :is(.console-stat-card,.profile-stat-card) small { color: var(--ui-muted, #5c7467); font-size: 12px; font-weight: 500; }
+.public-shell .account-design :is(.console-stat-card,.profile-stat-card) strong { color: var(--ui-ink, #173d40); font-size: 34px; line-height: 1.15; }
+.public-shell .account-design :is(.console-stat-card,.profile-stat-card) div > span { color: var(--ui-muted, #8a978e); font-size: 11px; }
+
+/* Statistics */
+.public-shell .account-design :is(.console-panel,.profile-panel,.history-browser) { background: var(--ui-surface, #fff); border: 1px solid var(--ui-line, #dfe7e1); border-radius: 4px; box-shadow: none; padding: 24px; }
+.public-shell .account-design .console-analytics-grid { gap: 20px; }
+.public-shell .account-design :is(.console-panel header,.profile-panel-heading) { background: transparent; padding: 0 0 18px; margin-bottom: 18px; border-bottom: 1px solid var(--ui-line, #edf1ee); }
+.public-shell .account-design :is(.console-panel h3,.profile-panel h3,.history-browser h3) { color: var(--ui-ink, #1c4140); font-size: 19px; font-weight: 650; margin: 5px 0; letter-spacing: -.015em; }
+.public-shell .account-design :is(.console-panel header span,.profile-panel-heading > div > span,.history-browser .eyebrow) { color: var(--ui-muted, #789082); font-size: 10px; letter-spacing: .06em; }
+.public-shell .account-design .console-panel header p { color: var(--ui-muted, #829085); font-size: 12px; }
+.public-shell .account-design .console-panel header > b { color: var(--ui-muted, #607b68); background: var(--ui-soft, #f3f7f4); border: 0; border-radius: 3px; box-shadow: none; }
+.public-shell .account-design .console-donut { box-shadow: none; }
+.public-shell .account-design .console-recent-panel header button,
+.public-shell .account-design .console-empty button { background: #1baa69; color: #fff; border: 0; padding: 10px 15px; min-height: 38px; }
+.public-shell .account-design .console-recent-list article { padding: 15px 0; background: transparent; border: 0; border-bottom: 1px solid var(--ui-line, #edf1ee); border-radius: 0; }
+.public-shell .account-design .console-recent-list article:last-child { border-bottom: 0; }
+.public-shell .account-design .console-recent-icon { width: 40px; height: 40px; border-radius: 3px; background: var(--ui-soft, #eff5f1); color: var(--ui-muted, #61836e); box-shadow: none; }
+.public-shell .account-design .console-recent-list article > b { border-radius: 3px; font-size: 11px; }
+
+/* History list */
+.public-shell .account-design .history-command-copy { max-width: none; }
+.public-shell .account-design .history-command-metrics { display: flex; gap: 30px; margin-top: 26px; padding-top: 20px; border-top: 1px solid #32565c; background: transparent; }
+.public-shell .account-design .history-command-metrics > div { padding: 0; background: transparent; border: 0; }
+.public-shell .account-design .history-command-metrics strong { color: #fff; font-size: 26px; }
+.public-shell .account-design .history-command-metrics span { color: #94b5ae; font-size: 11px; }
+.public-shell .account-design .history-local-notice { padding: 0; margin-top: 22px; border: 0; background: transparent; color: #9fbfb2; font-size: 11px; }
+.public-shell .account-design .history-local-notice strong { color: #b7d5c6; font-weight: 500; }
+.public-shell .account-design .history-local-notice i { display: none; }
+.public-shell .account-design .history-browser-header { padding: 0 0 18px; border-bottom: 1px solid var(--ui-line, #e5ebe7); }
+.public-shell .account-design .history-search { border: 1px solid var(--ui-line, #d8e3db); border-radius: 3px; background: var(--ui-surface, #fafcfb); box-shadow: none; }
+.public-shell .account-design .history-search input { color: var(--ui-ink, #2b5141); font-size: 13px; background: transparent; }
+.public-shell .account-design .history-filter-row { padding: 0; gap: 20px; border-bottom: 1px solid var(--ui-line, #e5ebe7); background: transparent; }
+.public-shell .account-design .history-filter-row button { padding: 13px 0; background: transparent; color: var(--ui-muted, #74877a); border: 0; border-bottom: 2px solid transparent; border-radius: 0; font-size: 13px; }
+.public-shell .account-design .history-filter-row button.active { color: #198454; background: transparent; border-bottom-color: #1baa69; box-shadow: none; }
+.public-shell .account-design .history-filter-row b { background: var(--ui-soft, #f0f5f1); color: var(--ui-muted, #7c8e80); border-radius: 3px; font-size: 10px; }
+.public-shell .account-design .history-card-grid { display: grid; grid-template-columns: 1fr; gap: 0; margin-top: 8px; }
+.public-shell .account-design .history-record-card { display: grid; grid-template-columns: 100px minmax(0,1fr); gap: 20px; padding: 20px 0; border: 0; border-bottom: 1px solid var(--ui-line, #e5ebe7); border-radius: 0; box-shadow: none; background: transparent; }
+.public-shell .account-design .history-record-card:last-child { border-bottom: 0; }
+.public-shell .account-design .history-detect-preview { height: 100px; min-height: 0; border-radius: 3px; background: var(--ui-soft, #eff4f1); border: 1px solid var(--ui-line, #e4ebe5); }
+.public-shell .account-design .history-detect-preview img { object-fit: contain; }
+.public-shell .account-design .history-record-body { padding: 0; }
+.public-shell .account-design .history-record-body h3 { font-size: 15px; margin: 6px 0; overflow-wrap: anywhere; }
+.public-shell .account-design .history-record-body h4 { color: var(--ui-ink, #294d3d); font-size: 15px; font-weight: 600; margin: 8px 0; overflow-wrap: anywhere; }
+.public-shell .account-design .history-record-body > p { color: var(--ui-muted, #8a988e); font-size: 11px; }
+.public-shell .account-design .history-record-topline { gap: 10px; flex-wrap: wrap; }
+.public-shell .account-design .history-record-topline > span:last-child { color: var(--ui-muted, #8a988e); font-size: 11px; }
+.public-shell .account-design .history-record-footer { padding: 10px 0 0; border-top: 0; }
+.public-shell .account-design .history-record-footer button { color: var(--ui-muted, #258154); background: transparent; border: 1px solid var(--ui-line, #d9e5dc); padding: 7px 12px; min-height: 34px; font-size: 12px; }
+.public-shell .account-design .history-score-ring { width: auto; height: auto; padding: 0; background: transparent; box-shadow: none; }
+.public-shell .account-design .history-score-ring > div { position: static; display: flex; gap: 2px; align-items: baseline; width: auto; height: auto; background: transparent; }
+.public-shell .account-design .history-score-ring strong { font-size: 18px; color: var(--ui-muted, #526c5d); }
+.public-shell .account-design .history-score-ring small { font-size: 10px; }
+.public-shell .account-design .history-risk-status { border-radius: 3px; font-size: 11px; }
+.public-shell .account-design .empty-radar { width: 42px; height: 42px; background: var(--ui-soft, #f2f6f3); border: 1px solid var(--ui-line, #dde7df); box-shadow: none; }
+.public-shell .account-design .empty-radar::before,.public-shell .account-design .empty-radar::after { display: none; }
+
+/* Saved-result dialog */
+.public-shell.route-history .history-modal { border-radius: 4px; background: var(--ui-surface, #fff); border: 1px solid var(--ui-line, #dfe7e1); }
+.public-shell.route-history .history-modal-header { background: #10373e; color: #fff; border: 0; padding: 22px 26px; }
+.public-shell.route-history .history-modal-header h3 { color: #fff; font-size: 22px; }
+.public-shell.route-history .history-modal-header .history-live { color: #81c9aa; }
+.public-shell.route-history .history-modal-header button { color: #d3e7df; background: #21474c; border: 1px solid #3c5e60; box-shadow: none; }
+.public-shell.route-history .history-analysis-section { background: transparent; box-shadow: none; border: 0; border-bottom: 1px solid var(--ui-line, #e5ebe7); border-radius: 0; }
+.public-shell.route-history .history-evidence-list li { background: transparent; padding: 14px 0; border: 0; border-bottom: 1px solid var(--ui-line, #edf1ee); border-radius: 0; }
+.public-shell.route-history .history-evidence-list li > span { background: transparent; color: var(--ui-muted, #339361); border-radius: 0; }
+.public-shell.route-history .history-evidence-list strong { color: var(--ui-ink, #294b3e); font-size: 14px; }
+.public-shell.route-history .history-evidence-list p { color: var(--ui-muted, #6d7e72); font-size: 13px; line-height: 1.75; }
+.public-shell.route-history .history-ai-conclusion { background: var(--ui-soft, #f6f9f7); border-radius: 3px; border: 0; }
+.public-shell.route-history .history-ocr-section { border-radius: 3px; background: var(--ui-surface, #fafcfb); }
+
+/* Profile */
+.public-shell .account-design .profile-identity-hero { display: flex; align-items: center; gap: 25px; }
+.public-shell .account-design .profile-simple-avatar { padding: 0; background: transparent; box-shadow: none; }
+.public-shell .account-design .profile-avatar-large { width: 80px; height: 80px; background: #24584f; color: #9ed8b7; border: 1px solid #3d7263; border-radius: 4px; box-shadow: none; font-size: 28px; }
+.public-shell .account-design .profile-role-chip { display: inline-block; padding: 3px 7px; margin-top: 10px; color: #a6c6b8; background: #234b4c; border: 0; border-radius: 3px; font-size: 10px; }
+.public-shell .account-design .profile-hero-meta { margin-top: 18px; gap: 18px; }
+.public-shell .account-design .profile-hero-meta span { color: #8cb3a6; background: transparent; border: 0; padding: 0; font-size: 11px; }
+.public-shell .account-design .profile-content-grid { gap: 20px; }
+.public-shell .account-design .profile-edit-button { color: var(--ui-muted, #277049); background: var(--ui-soft, #f7faf8); border: 1px solid var(--ui-line, #dce6de); padding: 7px 12px; font-size: 12px; }
+.public-shell .account-design .profile-info-list > div { padding: 18px 0; border: 0; border-bottom: 1px solid var(--ui-line, #edf1ee); background: transparent; border-radius: 0; gap: 13px; }
+.public-shell .account-design .profile-info-list > div:last-child { border-bottom: 0; }
+.public-shell .account-design .profile-info-icon { background: var(--ui-soft, #f3f7f4); color: var(--ui-muted, #708c79); border-radius: 3px; box-shadow: none; }
+.public-shell .account-design .profile-info-list strong { font-size: 13px; color: var(--ui-ink, #355343); }
+.public-shell .account-design .profile-info-list small { font-size: 11px; color: var(--ui-muted, #859589); }
+.public-shell .account-design .profile-info-list b { background: var(--ui-soft, #f1f6f2); color: var(--ui-muted, #708c79); border: 0; border-radius: 3px; font-size: 10px; font-weight: 500; }
+.public-shell .account-design :is(.profile-secure-dot,.profile-record-count) { color: var(--ui-muted, #809584); background: var(--ui-soft, #f3f7f4); border: 0; border-radius: 3px; font-size: 10px; }
+.public-shell .account-design .profile-security-list { padding: 0; margin-top: 8px; }
+.public-shell .account-design .profile-security-list li { padding: 13px 0; background: transparent; color: var(--ui-muted, #607a69); border: 0; border-bottom: 1px solid var(--ui-line, #edf1ee); border-radius: 0; font-size: 13px; line-height: 1.6; }
+.public-shell .account-design .profile-timeline-item { padding: 16px 0; border-bottom: 1px solid var(--ui-line, #edf1ee); background: transparent; }
+.public-shell .account-design .timeline-node { color: var(--ui-muted, #7d9686); background: var(--ui-soft, #f1f6f2); border-radius: 3px; box-shadow: none; }
+.public-shell .account-design .profile-timeline-item strong { font-size: 13px; color: var(--ui-ink, #365444); }
+.public-shell .account-design .profile-risk-pill { border-radius: 3px; font-size: 10px; }
+.public-shell .account-design .profile-edit-form input { border: 1px solid var(--ui-line, #cddbd1); background: var(--ui-surface, #fafcfb); color: var(--ui-ink, #294d3a); padding: 12px; border-radius: 3px; }
+.public-shell .account-design .profile-form-actions button { background: #1baa69; color: #fff; border: 0; border-radius: 3px; padding: 10px 15px; box-shadow: none; }
+.public-shell .account-design .profile-form-actions .profile-cancel-button { background: var(--ui-soft, #f1f5f2); color: var(--ui-muted, #607d69); }
+.public-shell .account-design .profile-permission-map { display: flex; flex-wrap: wrap; gap: 10px; min-height: 0; padding: 0; background: transparent; }
+.public-shell .account-design .permission-core { display: none; }
+.public-shell .account-design .permission-node { position: static; inset: auto; transform: none; background: var(--ui-soft, #f7faf8); border: 1px solid var(--ui-line, #e0e8e2); border-radius: 3px; padding: 10px 13px; box-shadow: none; color: var(--ui-muted, #5b7867); }
+.public-shell .account-design .permission-node::before,.public-shell .account-design .permission-node::after { display: none; }
+@media(max-width:800px) {
+  .public-shell .account-design :is(.statistics-heading,.history-command-center,.profile-identity-hero) { padding: 27px 24px; }
+  .public-shell .account-design :is(.console-stat-grid,.profile-stat-grid) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .public-shell .account-design :is(.console-stat-card,.profile-stat-card) { border-bottom: 1px solid var(--ui-line, #e5ebe7); padding: 20px; }
+  .public-shell .account-design :is(.console-stat-card,.profile-stat-card):nth-child(2) { border-right: 0; }
+  .public-shell .account-design :is(.console-stat-card,.profile-stat-card):nth-child(n+3) { border-bottom: 0; }
+  .public-shell .account-design :is(.console-analytics-grid,.profile-content-grid) { grid-template-columns: 1fr; }
+}
+@media(max-width:520px) {
+  .public-shell .account-design { gap: 16px; }
+  .public-shell .account-design :is(.statistics-heading,.history-command-center,.profile-identity-hero) { padding: 24px 19px; }
+  .public-shell .account-design :is(.statistics-heading h2,.history-command-center h2,.profile-identity-hero h2) { font-size: 28px; }
+  .public-shell .account-design :is(.console-panel,.profile-panel,.history-browser) { padding: 18px 16px; }
+  .public-shell .account-design .history-record-card { grid-template-columns: 65px minmax(0,1fr); gap: 13px; }
+  .public-shell .account-design .history-detect-preview { height: 70px; }
+  .public-shell .account-design .history-command-metrics { gap: 20px; }
+  .public-shell .account-design .history-filter-row { gap: 12px; overflow-x: auto; }
+  .public-shell .account-design .history-filter-row button { white-space: nowrap; font-size: 12px; }
+  .public-shell .account-design .profile-identity-hero { align-items: flex-start; flex-direction: column; gap: 16px; }
+  .public-shell .account-design .profile-avatar-large { width: 56px; height: 56px; font-size: 21px; }
+  .public-shell .account-design .profile-hero-meta { flex-wrap: wrap; gap: 10px; }
+  .public-shell .account-design .profile-info-list > div { flex-wrap: wrap; }
+  .public-shell .account-design .profile-timeline-item { flex-wrap: wrap; }
+  .public-shell.route-history .history-modal-header { padding: 18px; }
+}

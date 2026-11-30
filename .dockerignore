@@ -7,8 +7,16 @@ __pycache__
 .env
 phishing_dataset
 datasets
+database/backups
+docs
 .pytest-tmp
 .pytest_cache
+.pytest-work
+.codex-work
+.tmp-whitebox
+outputs
+runtime
+cloudflared.exe
 tests
 flutter
 mobile_flutter
@@ -16,3 +24,4 @@ frontend-react/node_modules
 frontend-react/dist
 uploads
 scam_detector.db
+*.db-journal

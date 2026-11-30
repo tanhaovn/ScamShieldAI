@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { exportScanReport } from "../../utils/reportExport";
+import "../account-pages.css";
 
 const riskMeta = {
   an_toan: { label: "An toàn", short: "An toàn", className: "safe" },
@@ -52,6 +53,48 @@ function DetectionPreview({ item, apiBase, modal = false, language = "vi" }) {
         />
       ) : (
         <div className="history-preview-placeholder"><span>AI</span><small>{language === "en" ? "No image preview" : "Không có ảnh xem trước"}</small></div>
+      )}
+    </div>
+  );
+}
+
+function HistoryExplanation({ item, language }) {
+  const en = language === "en";
+  const vlm = item.vlm_analysis || item.highlighted_regions?.vlm_analysis || {};
+  const geminiItems = Array.isArray(vlm.explanation_items) ? vlm.explanation_items : [];
+  const aiSummary = String(vlm.summary || vlm.reasoning || "").trim();
+  const aiIndicators = Array.isArray(vlm.risk_indicators) ? vlm.risk_indicators : [];
+  const components = item.analysis_breakdown?.components || item.highlighted_regions?.analysis_breakdown?.components || [];
+  const fallbackLines = String(item.explanation || "")
+    .split(/\r?\n+/)
+    .map((line) => line.replace(/^[-•]\s*/, "").trim())
+    .filter(Boolean)
+    .slice(0, 8);
+  const evidence = geminiItems.length
+    ? geminiItems.map((entry) => ({
+        title: entry.observation || (en ? "Detail identified by AI" : "Chi tiết AI nhận diện"),
+        detail: entry.why_risky || entry.explanation || "",
+      }))
+    : aiIndicators.length
+      ? aiIndicators.slice(0, 6).map((indicator) => ({ title: indicator, detail: "" }))
+      : components.flatMap((component) => (component.findings || []).map((finding) => ({ title: component.title, detail: finding }))).slice(0, 6);
+  const sourceIsGemini = vlm.provider === "gemini" || String(vlm.model || "").toLowerCase().includes("gemini");
+
+  return (
+    <div className="history-explanation">
+      <div className="history-explanation-summary">
+        <span className={`history-risk-status ${getRiskMeta(item.risk_level, language).className}`}><i /> {getRiskMeta(item.risk_level, language).label} · {item.risk_score}/100</span>
+        {(sourceIsGemini || geminiItems.length > 0) && <b>Scam Detector</b>}
+      </div>
+      {aiSummary && <div className="history-ai-conclusion"><small>{en ? "AI CONCLUSION" : "KẾT LUẬN CỦA AI"}</small><p>{aiSummary}</p></div>}
+      {evidence.length > 0 ? (
+        <ol className="history-evidence-list">
+          {evidence.map((entry, index) => <li key={`${entry.title}-${index}`}><span>{index + 1}</span><div><strong>{entry.title}</strong>{entry.detail && <p>{entry.detail}</p>}</div></li>)}
+        </ol>
+      ) : (
+        <div className="history-fallback-explanation">
+          {(fallbackLines.length ? fallbackLines : [en ? "No explanation was saved for this check." : "Không có giải thích được lưu cho lượt kiểm tra này."]).map((line, index) => <p key={`${line}-${index}`}>{line}</p>)}
+        </div>
       )}
     </div>
   );
@@ -112,7 +155,7 @@ export default function HistoryPage({
 
   return (
     <>
-      <div className="history-experience">
+      <div className="history-experience account-design">
         <section className="history-command-center">
           <div className="history-command-copy">
             <span className="history-live"><i /> {isGuest ? (en ? "History saved on this device" : "Lịch sử lưu trên thiết bị") : (en ? "Account history" : "Lịch sử tài khoản")}</span>
@@ -240,14 +283,14 @@ export default function HistoryPage({
 
               <div className="history-modal-analysis">
                 <section className="history-analysis-section">
-                  <header><span>01</span><div><strong>{en ? "Conclusion" : "Kết luận"}</strong><small>{en ? "Why did I get this result?" : "Vì sao có kết quả này?"}</small></div></header>
-                  <p>{selectedHistory.explanation || (en ? "No explanation was saved for this check." : "Không có giải thích được lưu cho lượt kiểm tra này.")}</p>
+                  <header><span>01</span><div><strong>{en ? "Scam Detector explanation" : "Scam Detector giải thích kết quả"}</strong><small>{en ? "Evidence behind this result" : "Các bằng chứng dẫn đến kết quả"}</small></div></header>
+                  <HistoryExplanation item={selectedHistory} language={language} />
                 </section>
                 <section className="history-analysis-section">
                   <header><span>02</span><div><strong>{en ? "What should you do?" : "Bạn nên làm gì?"}</strong><small>{en ? "Safety guidance" : "Hướng dẫn an toàn"}</small></div></header>
                   <p>{selectedHistory.suggested_action || (en ? "No suggested action is available." : "Chưa có hành động đề xuất.")}</p>
                 </section>
-                <details className="history-ocr-section" open>
+                <details className="history-ocr-section">
                   <summary><span>03</span><div><strong>{en ? "Content read by the system" : "Nội dung hệ thống đã đọc"}</strong><small>{en ? "Recognized text" : "Văn bản nhận diện được"}</small></div><b>⌄</b></summary>
                   <pre>{selectedHistory.extracted_text || (en ? "No text was recognized in the image." : "Không nhận diện được văn bản trong ảnh.")}</pre>
                 </details>

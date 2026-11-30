@@ -38,7 +38,7 @@ if errorlevel 1 goto :setup_error
 
 echo [3/4] Dang cai thu vien React...
 pushd frontend-react
-npm.cmd install
+call npm.cmd install
 if errorlevel 1 (
     popd
     goto :setup_error

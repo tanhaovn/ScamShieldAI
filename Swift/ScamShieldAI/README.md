@@ -40,7 +40,7 @@ App build và mở giao diện độc lập, nhưng phân tích ảnh/tin nhắn
 
 Chạy backend theo README của repository, từ thư mục gốc để backend tìm được `models/` và `uploads/`. Cấu hình iOS ở `ScamShieldAI/Utils/Constants.swift`:
 
-- Đặt địa chỉ backend trong Build Setting `SCAMSHIELD_API_BASE_URL` của cấu hình cần chạy. Chỉ dán phần gốc `https://domain`, không chép `?zarsrc=...` hoặc `#admin-login`. Trong Debug, nếu setting trống, app dùng tunnel tạm ở `fallbackAPIBaseURL` trong `Constants.swift`; Release không dùng tunnel dự phòng và cần một địa chỉ HTTPS ổn định.
+- Đặt địa chỉ backend trong Build Setting `SCAMSHIELD_API_BASE_URL` của cấu hình cần chạy. Chỉ dán phần gốc `https://domain`, không chép tham số `?` hoặc phần `#admin-login`. Nếu Debug không cấu hình, iOS Simulator dùng `http://127.0.0.1:8000` trên máy Mac; iPhone thật cần URL HTTPS. Release bắt buộc dùng địa chỉ HTTPS ổn định.
 - Debug trên Simulator dùng `SCAMSHIELD_DEBUG_API_BASE_URL` trong mục Run của scheme Xcode nếu cần trỏ tới backend khác, ví dụ `http://127.0.0.1:8000`. Địa chỉ HTTP chỉ được dùng cho localhost trong bản Debug.
 - iPhone thật cần truy cập được backend HTTPS. Không phải cùng Wi-Fi khi dùng tunnel Cloudflare.
 
@@ -49,30 +49,31 @@ Các endpoint app cần:
 | Chức năng | Endpoint |
 | --- | --- |
 | Danh mục | `GET /scam-categories` |
-| Ảnh / QR khách | `POST /check-image/guest` (ảnh tạm được xóa trên máy chủ sau phân tích) |
-| Ảnh / QR Admin | `POST /check-image` (lưu vào lịch sử tài khoản) |
+| Ảnh / QR | `POST /check-image` với `file` và `scam_category_id` trong multipart form |
 | Tin nhắn | `POST /check-text` |
 | Liên kết | `POST /check-url` |
 | PDF | `POST /check-document` |
 | Nhiều URL | `POST /check-urls-batch` |
 | Phản hồi | `POST /scan-feedback` |
 | Trạng thái máy chủ | `GET /health` |
+| Tài khoản thường | `POST /login`, `GET/PATCH /me` |
 | Đăng nhập Admin | `POST /admin/login`, `GET /me` |
 | Lịch sử theo tài khoản | `GET /scan-history` với Bearer token |
+| Hỏi AI về kết quả | `POST /explain-result` |
 
 ## Admin trên iPhone
 
-Trang **Cá nhân** giữ bố cục hồ sơ khách của bản web tham chiếu: thẻ hồ sơ, thống kê, thông tin tài khoản, quyền riêng tư và hoạt động gần đây. Đăng nhập quản trị nằm riêng trong tab **Admin**.
+Trang **Cá nhân** có hồ sơ khách, thống kê, thông tin tài khoản, quyền riêng tư và hoạt động gần đây. Người dùng thường có thể đăng nhập tài khoản đã tạo trên web và sửa tên hồ sơ để đồng bộ lịch sử tài khoản; đăng nhập quản trị nằm riêng trong tab **Admin**. App chưa mở đăng ký trong iOS vì backend chưa có API xóa tài khoản.
 
 Tab **Admin** là giao diện UIKit chạy trực tiếp trên iPhone. Đăng nhập bằng tài khoản admin của backend để xem lịch sử kiểm tra, dữ liệu huấn luyện, mô hình AI, đánh giá, từ khóa, phản hồi, thiết bị và nhật ký. Những mục có dữ liệu có thể mở chi tiết; dataset, model, đánh giá, từ khóa và nhật ký có biểu mẫu tạo bản ghi. Mục đánh giá có lệnh chạy đánh giá tự động. Thiết bị có bản đồ khi backend cung cấp tọa độ.
 
-Ứng dụng chỉ hiện các chức năng Admin sau khi backend xác thực thành công. JWT được lưu trong iOS Keychain, không lưu mật khẩu, và được gắn với địa chỉ máy chủ. Sau khi đăng nhập, tab **Lịch sử** tải `/scan-history` của tài khoản đó và hiển thị cùng các lượt lưu trên iPhone, loại những lượt trùng mã. Lượt khách chỉ lưu trong trình duyệt web không nằm trong lịch sử tài khoản máy chủ.
+Ứng dụng chỉ hiện các chức năng Admin sau khi backend xác thực thành công. JWT được lưu trong iOS Keychain, không lưu mật khẩu, và được gắn với địa chỉ máy chủ. Sau khi đăng nhập tài khoản thường hoặc Admin, tab **Lịch sử** tải `/scan-history` của tài khoản đó và ghép với bản sao của chính tài khoản trên iPhone, loại những lượt trùng mã. Lịch sử khách trên web chỉ lưu trong trình duyệt, không tự đồng bộ sang iPhone.
 
 Admin dùng cùng địa chỉ backend API với màn kiểm tra; không cần chạy frontend React.
 
-Đối chiếu chức năng người dùng với web nhánh `main`, commit `0d9d930`. App dùng endpoint ảnh dành riêng cho khách để tránh lưu ảnh trên máy chủ; Admin dùng endpoint ảnh gắn với tài khoản. Các trường Grad-CAM, vùng ảnh, AI thị giác và nguồn đối chiếu là optional để vẫn mở được kết quả cũ. Dữ liệu phụ thuộc model/cấu hình của backend; app hiển thị trạng thái chưa có dữ liệu khi máy chủ không trả kết quả.
+Đối chiếu API và giao diện với web/backend nhánh `tanhaovn`, commit `134351e`. App dùng cùng endpoint `/check-image` như web. Backend hiện giữ ảnh tải lên sau lượt quét thành công, kể cả chế độ khách; xóa lịch sử trên iPhone không xóa ảnh trên máy chủ. Các trường Grad-CAM, vùng ảnh, AI thị giác và nguồn đối chiếu là optional để vẫn mở được kết quả cũ. Dữ liệu phụ thuộc model/cấu hình của backend; app hiển thị trạng thái chưa có dữ liệu khi máy chủ không trả kết quả.
 
-Lịch sử được lưu cục bộ trong Application Support trên thiết bị. Lịch sử đã có có thể xem không cần mạng; có thể xóa từng lượt hoặc toàn bộ lịch sử trên iPhone trong tab Lịch sử. Xóa cục bộ không xóa lịch sử Admin trên máy chủ. Clone mới không mang theo dữ liệu người dùng hoặc lịch sử trong Simulator của máy cũ. Trước lần phân tích đầu tiên với mỗi máy chủ, app hỏi đồng ý gửi nội dung và nêu khả năng dùng Google Gemini/Safe Browsing; có thể đặt lại lựa chọn trong trang Quyền riêng tư.
+Lịch sử được lưu cục bộ trong Application Support trên thiết bị và tách theo tài khoản. Có thể xóa từng lượt hoặc toàn bộ bản sao trên iPhone trong tab Lịch sử; thao tác này không xóa dữ liệu máy chủ. Clone mới không mang theo dữ liệu người dùng hoặc lịch sử trong Simulator của máy cũ. Trước lần phân tích đầu tiên với mỗi máy chủ, app hỏi đồng ý gửi nội dung và nêu khả năng dùng Google Gemini/Safe Browsing; có thể đặt lại lựa chọn trong trang Quyền riêng tư. Màn kết quả có nút Hỏi AI dùng `/explain-result` như web.
 
 ## Kiểm tra source
 

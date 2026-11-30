@@ -1,3 +1,5 @@
+import { useEffect, useId, useRef, useState } from "react";
+
 const languageLabels = {
   vi: { short: "VI", name: "Tiếng Việt" },
   en: { short: "EN", name: "English" },
@@ -26,23 +28,82 @@ function ThemeIcon({ theme }) {
 }
 
 export default function PreferencesControl({ language, setLanguage, theme, toggleTheme }) {
+  const [languageOpen, setLanguageOpen] = useState(false);
+  const pickerRef = useRef(null);
+  const triggerRef = useRef(null);
+  const menuRef = useRef(null);
+  const pickerId = useId();
   const isEnglish = language === "en";
   const themeLabel = theme === "dark"
     ? (isEnglish ? "Switch to light mode" : "Chuyển sang chế độ sáng")
     : (isEnglish ? "Switch to dark mode" : "Chuyển sang chế độ tối");
 
+  useEffect(() => {
+    if (!languageOpen) return;
+    menuRef.current?.querySelector('[aria-selected="true"]')?.focus();
+    const closeOutside = (event) => {
+      if (!pickerRef.current?.contains(event.target)) setLanguageOpen(false);
+    };
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") {
+        setLanguageOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [languageOpen]);
+
+  function moveOption(event) {
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const options = Array.from(menuRef.current.querySelectorAll('[role="option"]'));
+    const current = options.indexOf(document.activeElement);
+    const next = event.key === "Home" ? 0 : event.key === "End" ? options.length - 1
+      : (current + (event.key === "ArrowDown" ? 1 : -1) + options.length) % options.length;
+    options[next]?.focus();
+  }
+
   return (
     <div className="preference-controls" aria-label={isEnglish ? "Display preferences" : "Tùy chọn hiển thị"}>
-      <label className="language-control">
+      <div className="language-picker" ref={pickerRef} onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setLanguageOpen(false);
+      }}>
+      <button className="language-control" type="button" ref={triggerRef}
+        id={`${pickerId}-trigger`} aria-haspopup="listbox" aria-expanded={languageOpen}
+        aria-controls={languageOpen ? `${pickerId}-options` : undefined}
+        aria-label={isEnglish ? "Choose language" : "Chọn ngôn ngữ"}
+        onClick={() => setLanguageOpen((open) => !open)}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            setLanguageOpen(true);
+          }
+        }}>
         <GlobeIcon />
-        <span className="sr-only">{isEnglish ? "Language" : "Ngôn ngữ"}</span>
-        <select value={language} onChange={(event) => setLanguage(event.target.value)} aria-label={isEnglish ? "Choose language" : "Chọn ngôn ngữ"}>
-          {Object.entries(languageLabels).map(([value, item]) => (
-            <option key={value} value={value} aria-label={item.name}>{item.short}</option>
-          ))}
-        </select>
+        <span className="language-current">{languageLabels[language]?.short || "VI"}</span>
         <svg className="language-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4" /></svg>
-      </label>
+      </button>
+      {languageOpen && (
+        <div className="language-menu" id={`${pickerId}-options`} role="listbox"
+          aria-labelledby={`${pickerId}-trigger`} ref={menuRef} onKeyDown={moveOption}>
+          {Object.entries(languageLabels).map(([value, item]) => (
+            <button key={value} type="button" role="option" aria-selected={value === language}
+              lang={value} onClick={() => {
+                setLanguage(value);
+                setLanguageOpen(false);
+                triggerRef.current?.focus();
+              }}>
+              <span>{item.name}</span><span className="language-option-check" aria-hidden="true">{value === language ? "✓" : ""}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      </div>
 
       <button className="theme-control" type="button" onClick={toggleTheme} aria-label={themeLabel} title={themeLabel}>
         <span className="theme-control-track"><span className="theme-control-thumb"><ThemeIcon theme={theme} /></span></span>

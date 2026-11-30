@@ -19,7 +19,7 @@ if not exist "node_modules" (
 
 echo Dang khoi dong Frontend tai http://127.0.0.1:5173
 echo.
-npm.cmd run dev
+call npm.cmd run dev
 
 echo.
 echo Frontend da dung hoac gap loi.

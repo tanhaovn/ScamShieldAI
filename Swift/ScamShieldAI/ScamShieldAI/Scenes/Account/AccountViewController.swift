@@ -15,6 +15,7 @@ final class AccountViewController: UIViewController {
     private let privacyDetail = UILabel()
     private let privacyBullets = (0..<2).map { _ in UILabel() }
     private weak var editNameButton: UIButton?
+    private weak var accountActionButton: UIButton?
     private let total = ProfileStatView(title: L10n.choose("Đã kiểm tra", "Checked"), symbol: "viewfinder")
     private let safe = ProfileStatView(title: L10n.choose("An toàn", "Safe"), symbol: "checkmark.shield")
     private let review = ProfileStatView(title: L10n.choose("Cần chú ý", "Needs attention"), symbol: "exclamationmark.triangle")
@@ -173,7 +174,7 @@ private extension AccountViewController {
         ])
         intro.axis = .vertical
         intro.spacing = 4
-        [intro, makeIdentityCard(), makeStatistics(), makeProfileInformation(), makePrivacyCard(), makeRecentActivity(),
+        [intro, makeIdentityCard(), makeAccountAction(), makeStatistics(), makeProfileInformation(), makePrivacyCard(), makeRecentActivity(),
          makePreferencesCard()].forEach(contentStack.addArrangedSubview)
         contentStack.setCustomSpacing(18, after: intro)
         view.addSubview(scrollView)
@@ -227,6 +228,19 @@ private extension AccountViewController {
         return card
     }
 
+    func makeAccountAction() -> UIView {
+        let button = UIButton(type: .system)
+        button.setTitle(L10n.choose("Đăng nhập tài khoản", "Sign in to your account"), for: .normal)
+        button.titleLabel?.font = AppTheme.font(size: 14, weight: .semibold)
+        button.setTitleColor(AppTheme.primaryColor, for: .normal)
+        button.backgroundColor = AppTheme.softColor
+        button.layer.cornerRadius = 12
+        button.heightAnchor.constraint(greaterThanOrEqualToConstant: 48).isActive = true
+        button.addTarget(self, action: #selector(didTapAccountAction), for: .touchUpInside)
+        accountActionButton = button
+        return button
+    }
+
     func makeStatistics() -> UIView {
         total.setAccentColor(AppTheme.primaryColor)
         safe.setAccentColor(AppTheme.safeColor)
@@ -271,7 +285,7 @@ private extension AccountViewController {
         heading.distribution = .equalSpacing
         let rows = [
             infoRow("envelope", L10n.choose("Đăng nhập", "Sign in"), L10n.choose("Không yêu cầu đăng nhập hoặc đăng ký", "No sign in or registration required"), valueLabel: signInInfo),
-            infoRow("key", L10n.choose("Cách bảo vệ dữ liệu", "Data protection"), L10n.choose("Lưu riêng trên thiết bị", "Stored only on this device"), valueLabel: storageInfo),
+            infoRow("key", L10n.choose("Cách lưu dữ liệu", "Data storage"), L10n.choose("Lịch sử trên iPhone; ảnh trên máy chủ", "History on iPhone; images on server"), valueLabel: storageInfo),
             infoRow("calendar", L10n.choose("Bắt đầu lưu trên thiết bị", "Storage started"), storageStartDate()),
             infoRow("checkmark.shield", L10n.choose("Quyền sử dụng", "Access"), L10n.choose("Người dùng thông thường", "Standard user"), valueLabel: roleInfo)
         ]
@@ -332,8 +346,8 @@ private extension AccountViewController {
         let headingRow = UIStackView(arrangedSubviews: [shield, heading])
         headingRow.alignment = .center
         headingRow.spacing = 9
-        privacyDetail.text = L10n.choose("Chỉ gửi nội dung khi bạn nhấn Phân tích. Lịch sử khách lưu trên iPhone này.",
-                                         "Content is sent only when you tap Analyze. Guest history stays on this iPhone.")
+        privacyDetail.text = L10n.choose("Chỉ gửi nội dung khi bạn nhấn Phân tích. Lịch sử khách lưu trên iPhone; ảnh tải lên được giữ trên máy chủ.",
+                                         "Content is sent only when you tap Analyze. Guest history stays on this iPhone; uploaded images remain on the server.")
         privacyDetail.font = AppTheme.font(size: 12)
         privacyDetail.textColor = AppTheme.secondaryTextColor
         privacyDetail.numberOfLines = 0
@@ -404,6 +418,16 @@ private extension AccountViewController {
 
 private extension AccountViewController {
 
+    @objc func didTapAccountAction() {
+        if AccountSession.shared.isAuthenticated {
+            AccountSession.shared.signOut()
+            refreshAccountUI()
+            refreshCount()
+        } else {
+            navigationController?.pushViewController(AccountAuthViewController(), animated: true)
+        }
+    }
+
     func refreshAccountUI() {
         let user = AccountSession.shared.user
         let signedIn = user != nil
@@ -421,14 +445,16 @@ private extension AccountViewController {
             : L10n.choose("Lịch sử lưu riêng trên iPhone này", "History stays on this iPhone")
         signInInfo.text = user?.email ?? L10n.choose("Không yêu cầu đăng nhập hoặc đăng ký", "No sign in or registration required")
         storageInfo.text = signedIn ? L10n.choose("Máy chủ và bản sao trên iPhone", "Server and iPhone copy")
-                                    : L10n.choose("Lưu riêng trên thiết bị", "Stored only on this device")
+                                    : L10n.choose("Lịch sử trên iPhone; ảnh trên máy chủ", "History on iPhone; images on server")
         roleInfo.text = user?.role == "admin" ? "Admin" : L10n.choose("Người dùng thông thường", "Standard user")
-        editNameButton?.isHidden = signedIn
+        accountActionButton?.setTitle(signedIn ? L10n.choose("Đăng xuất tài khoản", "Sign out")
+                                               : L10n.choose("Đăng nhập tài khoản", "Sign in to your account"), for: .normal)
+        editNameButton?.isHidden = false
         privacyDetail.text = signedIn
             ? L10n.choose("Lịch sử tài khoản tải từ máy chủ; lượt kiểm tra trên iPhone cũng được lưu cục bộ.",
                           "Account history loads from the server; iPhone scans also keep a local copy.")
-            : L10n.choose("Chỉ gửi nội dung khi bạn nhấn Phân tích. Lịch sử khách lưu trên iPhone này.",
-                          "Content is sent only when you tap Analyze. Guest history stays on this iPhone.")
+            : L10n.choose("Chỉ gửi nội dung khi bạn nhấn Phân tích. Lịch sử khách lưu trên iPhone; ảnh tải lên được giữ trên máy chủ.",
+                          "Content is sent only when you tap Analyze. Guest history stays on this iPhone; uploaded images remain on the server.")
         let values = signedIn ? [
                 L10n.choose("✓ Phiên đăng nhập lưu an toàn trong Keychain", "✓ Session stored securely in Keychain"),
                 L10n.choose("✓ Chỉ tài khoản này xem được lịch sử của mình", "✓ Only this account can view its history")
@@ -444,7 +470,7 @@ private extension AccountViewController {
         historyTask = Task { [weak self] in
             guard let self else { return }
             do {
-                let local = try await historyService.fetchHistory()
+                var local = try await historyService.fetchHistory()
                 var history = local
                 var syncError = false
                 if AccountSession.shared.token != nil {
@@ -454,6 +480,10 @@ private extension AccountViewController {
                         history = HistoryService.merge(local: local, account: account)
                     } catch {
                         syncError = true
+                        if AccountSession.shared.token == nil {
+                            local = try await historyService.fetchHistory()
+                            history = local
+                        }
                     }
                 }
                 let count = history.count
@@ -538,10 +568,15 @@ private extension AccountViewController {
     }
 
     func editName() {
-        let alert = UIAlertController(title: L10n.text("Tên hiển thị"), message: L10n.text("Tên chỉ được lưu trên thiết bị của bạn."), preferredStyle: .alert)
+        let signedIn = AccountSession.shared.isAuthenticated
+        let alert = UIAlertController(title: L10n.text("Tên hiển thị"),
+                                      message: signedIn
+                                        ? L10n.choose("Tên tài khoản sẽ được cập nhật trên máy chủ.", "Your account name will be updated on the server.")
+                                        : L10n.choose("Tên chỉ được lưu trên thiết bị của bạn.", "This name is saved only on this device."),
+                                      preferredStyle: .alert)
         alert.addTextField { field in
             field.placeholder = L10n.text("Bạn muốn được gọi là gì?")
-            field.text = UserDefaults.standard.string(forKey: "scamShield.displayName")
+            field.text = AccountSession.shared.user?.fullName ?? UserDefaults.standard.string(forKey: "scamShield.displayName")
             field.autocapitalizationType = .words
         }
         alert.addAction(UIAlertAction(title: L10n.text("Hủy"), style: .cancel))
@@ -552,6 +587,15 @@ private extension AccountViewController {
         let save = UIAlertAction(title: L10n.text("Lưu"), style: .default) { [weak self, weak alert] _ in
             let value = normalizedName(alert?.textFields?.first?.text)
             guard value.count >= 2 else { return }
+            if signedIn {
+                Task { [weak self] in
+                    do {
+                        try await AccountSession.shared.updateProfile(fullName: value)
+                        self?.refreshAccountUI()
+                    } catch { self?.showErrorAlert(message: error.localizedDescription) }
+                }
+                return
+            }
             UserDefaults.standard.set(value, forKey: "scamShield.displayName")
             self?.identityName.text = value
             let parts = value.split(whereSeparator: \.isWhitespace)

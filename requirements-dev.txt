@@ -1,0 +1,4 @@
+-r requirements.txt
+
+# Required by Starlette/FastAPI TestClient; not needed by the running API.
+httpx>=0.27.0,<0.29.0

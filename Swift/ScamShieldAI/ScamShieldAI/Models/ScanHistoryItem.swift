@@ -15,6 +15,7 @@ struct ScanHistoryItem: Codable {
 
     var sourceType: String? = nil
     var result: ScanResult? = nil
+    var ownerUserID: Int? = nil
 
     var listTitle: String {
         guard let originalFilename, !originalFilename.isEmpty else {
@@ -49,6 +50,7 @@ struct ScanHistoryItem: Codable {
         case id
         case sourceType = "source_type"
         case result
+        case ownerUserID = "owner_user_id"
         case imageURL = "image_url"
         case originalFilename = "original_filename"
         case riskScore = "risk_score"

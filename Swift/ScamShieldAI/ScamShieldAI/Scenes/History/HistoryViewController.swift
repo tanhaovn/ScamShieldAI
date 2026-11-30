@@ -262,7 +262,7 @@ private extension HistoryViewController {
             guard let self else { return }
 
             do {
-                let local = try await historyService.fetchHistory()
+                var local = try await historyService.fetchHistory()
                 var loadedItems = local
                 var hint = L10n.choose("Lịch sử khách lưu trên thiết bị.", "Guest history stays on this device.")
                 if AccountSession.shared.token != nil {
@@ -272,6 +272,10 @@ private extension HistoryViewController {
                         loadedItems = HistoryService.merge(local: local, account: account)
                         hint = L10n.choose("Đã tải lịch sử tài khoản từ máy chủ.", "Account history loaded from the server.")
                     } catch {
+                        if AccountSession.shared.token == nil {
+                            local = try await historyService.fetchHistory()
+                            loadedItems = local
+                        }
                         hint = L10n.choose("Chưa đồng bộ được với máy chủ. Kéo xuống để thử lại.",
                                            "Could not sync with the server. Pull to retry.")
                     }
@@ -314,7 +318,7 @@ private extension HistoryViewController {
         case .empty:
             stateIcon.image = UIImage(systemName: "clock.badge.questionmark")
             stateTitleLabel.text = items.isEmpty ? L10n.text("Chưa có lịch sử") : L10n.text("Chưa có kết quả phù hợp")
-            stateMessageLabel.text = items.isEmpty ? L10n.text("Ảnh bạn kiểm tra sẽ xuất hiện tại đây.") : L10n.text("Thử đổi từ khóa hoặc chọn một mức rủi ro khác.")
+            stateMessageLabel.text = items.isEmpty ? L10n.choose("Các lượt kiểm tra sẽ xuất hiện tại đây.", "Your checks will appear here.") : L10n.text("Thử đổi từ khóa hoặc chọn một mức rủi ro khác.")
         case .error:
             stateIcon.image = UIImage(systemName: "wifi.exclamationmark")
             stateTitleLabel.text = L10n.text("Không thể tải dữ liệu")

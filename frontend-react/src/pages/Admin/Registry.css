@@ -1,0 +1,40 @@
+.admin-shell .admin-grid > .admin-registry-page { padding: 28px; font-family: Arial, "Segoe UI", sans-serif; }
+.admin-shell .admin-registry-page .admin-section-intro { padding: 0; margin: 0 0 22px; border: 0; }
+.admin-shell .admin-registry-page .admin-section-intro h3 { font-size: 24px; color: var(--ui-ink, #183d35); }
+.admin-shell .admin-registry-page .admin-section-intro p { font-size: 14px; color: var(--ui-muted, #697b71); }
+.admin-shell .registry-summary { display: flex; flex-wrap: wrap; gap: 16px 32px; padding: 16px 20px; margin-bottom: 20px; background: var(--ui-soft, #f3f7f4); border-radius: 5px; }
+.admin-shell .registry-summary > div { display: flex; align-items: baseline; gap: 10px; }
+.admin-shell .registry-summary span { color: var(--ui-muted, #667e6e); font-size: 13px; }
+.admin-shell .registry-summary strong { color: var(--ui-ink, #28563d); font-size: 24px; }
+.admin-shell .registry-add-disclosure { margin-bottom: 20px; }
+.admin-shell .registry-add-disclosure > summary { display: inline-flex; align-items: center; gap: 10px; padding: 11px 16px; border-radius: 4px; background: #1b9e62; color: white; font-size: 13px; list-style: none; cursor: pointer; }
+.admin-shell .registry-add-disclosure > summary::-webkit-details-marker { display: none; }
+.admin-shell .registry-add-disclosure .admin-form { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: center; gap: 16px; width: 100%; box-sizing: border-box; }
+.admin-shell .registry-add-disclosure .admin-form > input,
+.admin-shell .registry-add-disclosure .admin-form > select { width: 100%; height: 42px; min-height: 42px; max-height: 42px; box-sizing: border-box; flex: none; font-size: 13px; }
+.admin-shell .registry-add-disclosure .admin-form > button { grid-column: 1 / -1; justify-self: end; width: auto; }
+.admin-shell .registry-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; }
+.admin-shell .registry-filters { display: flex; flex-wrap: wrap; gap: 18px; }
+.admin-shell .registry-filters button { padding: 10px 0; background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--ui-muted, #6c7e72); font-size: 13px; }
+.admin-shell .registry-filters button[aria-pressed=true] { color: var(--ui-muted, #187a4c); border-bottom-color: #1baa69; }
+.admin-shell .registry-toolbar input { width: 280px; max-width: 100%; height: 40px; padding: 10px 12px; border: 1px solid var(--ui-line, #d6e1d9); border-radius: 4px; background: white; color: var(--ui-ink, #345a43); font-size: 13px; }
+.admin-shell .registry-table-scroll { overflow: auto; border: 1px solid var(--ui-line, #e0e8e2); border-radius: 4px; }
+.admin-shell .registry-table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: left; }
+.admin-shell .registry-table th { padding: 14px 16px; background: var(--ui-soft, #f5f8f6); border-bottom: 1px solid var(--ui-line, #dfe7e1); color: var(--ui-muted, #657e6d); font-size: 12px; font-weight: 600; }
+.admin-shell .registry-table th:first-child { width: 34%; }
+.admin-shell .registry-table td { padding: 16px; border-bottom: 1px solid var(--ui-line, #e9eeea); font-size: 13px; line-height: 1.5; color: var(--ui-muted, #4a6654); overflow-wrap: anywhere; }
+.admin-shell .registry-table tr:last-child td { border-bottom: 0; }
+.admin-shell .registry-file { display: flex; gap: 12px; align-items: center; }
+.admin-shell .registry-file > div { min-width: 0; }
+.admin-shell .registry-file strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; color: var(--ui-ink, #2d503b); }
+.admin-shell .registry-file-icon { display: grid; place-items: center; width: 34px; height: 40px; flex-shrink: 0; background: var(--ui-soft, #f0f5f1); border: 1px solid var(--ui-line, #dce6df); border-radius: 4px; }
+.admin-shell .registry-file-icon svg { width: 19px; fill: none; stroke: var(--ui-muted, #72947d); stroke-width: 1.5; }
+.admin-shell .registry-source { display: block; margin-top: 4px; color: var(--ui-muted, #8a9b8f); font-size: 11px; }
+.admin-shell .registry-status { display: inline-block; padding: 4px 7px; background: var(--ui-soft, #eff6f0); color: var(--ui-muted, #427b53); border-radius: 3px; font-size: 11px; }
+.admin-shell .registry-status.pending { background: var(--ui-soft, #faf5e9); color: var(--ui-muted, #90743a); }
+.admin-shell .registry-empty { padding: 40px 20px; text-align: center; }
+.admin-shell .registry-pagination { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; padding-top: 18px; color: var(--ui-muted, #809186); font-size: 12px; }
+.admin-shell .registry-pagination > div { display: flex; align-items: center; gap: 12px; }
+.admin-shell .registry-pagination button { padding: 7px 12px; background: var(--ui-surface, #fff); border: 1px solid var(--ui-line, #dce6de); color: var(--ui-muted, #607b68); }
+@media(max-width:1100px) { .admin-shell .registry-table :is(th,td):nth-child(n+4) { display: none; } .admin-shell .registry-table th:first-child { width: 45%; } }
+@media(max-width:600px) { .admin-shell .admin-grid > .admin-registry-page { padding: 20px 16px; } .admin-shell .registry-file-icon { display: none; } .admin-shell .registry-table :is(th,td) { padding: 12px 9px; } .admin-shell .registry-toolbar input { width: 100%; } .admin-shell .registry-add-disclosure .admin-form { grid-template-columns: 1fr; } }

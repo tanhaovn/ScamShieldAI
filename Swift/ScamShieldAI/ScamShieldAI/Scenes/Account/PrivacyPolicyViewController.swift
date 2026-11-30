@@ -20,13 +20,13 @@ final class PrivacyPolicyViewController: UIViewController {
 
         addSection(
             L10n.choose("Dữ liệu được xử lý", "Data processed"),
-            L10n.choose("Ảnh, tin nhắn, URL hoặc PDF bạn chọn chỉ được gửi đến máy chủ khi nhấn Phân tích. Tùy cấu hình máy chủ, ảnh có thể được phân tích bằng Google Gemini và URL có thể được đối chiếu qua Google Safe Browsing. Ứng dụng không dùng dữ liệu để quảng cáo.",
-                        "Images, messages, URLs or PDFs you choose are sent to the server only when you tap Analyze. Depending on server settings, images may be analyzed by Google Gemini and URLs may be checked with Google Safe Browsing. The app does not use this data for advertising.")
+            L10n.choose("Ảnh, tin nhắn, URL hoặc PDF bạn chọn chỉ được gửi đến máy chủ khi nhấn Phân tích. Nếu bạn dùng Hỏi AI, kết quả và văn bản trích xuất cũng được gửi để giải thích. Tùy cấu hình máy chủ, ảnh có thể được phân tích bằng Google Gemini và URL có thể được đối chiếu qua Google Safe Browsing. Ứng dụng không dùng dữ liệu để quảng cáo.",
+                        "Images, messages, URLs or PDFs you choose are sent to the server only when you tap Analyze. If you use Ask AI, the result and extracted text are also sent for explanation. Depending on server settings, images may be analyzed by Google Gemini and URLs may be checked with Google Safe Browsing. The app does not use this data for advertising.")
         )
         addSection(
             L10n.choose("Lưu trữ và xóa", "Storage and deletion"),
-            L10n.choose("Lượt kiểm tra của khách lưu trong ứng dụng trên iPhone; ảnh tải lên để quét ở chế độ khách được xóa khỏi máy chủ sau khi trả kết quả. Bạn có thể xóa từng lượt hoặc toàn bộ lịch sử cục bộ trong tab Lịch sử. Ảnh và lịch sử của tài khoản Admin có thể được lưu trên máy chủ; xóa ứng dụng không xóa dữ liệu này.",
-                        "Guest checks are saved in the app on this iPhone; guest image uploads are deleted from the server after the result is returned. You can delete individual checks or all local history in the History tab. Admin account images and history may be stored on the server; uninstalling the app does not delete that server data.")
+            L10n.choose("Kết quả của khách lưu trong ứng dụng trên iPhone. Máy chủ hiện giữ ảnh đã tải lên sau khi quét, kể cả ảnh của khách; xóa lịch sử trên iPhone không xóa ảnh này. Khi đăng nhập, lượt kiểm tra cũng được lưu trong lịch sử tài khoản trên máy chủ. Bạn có thể xóa từng lượt hoặc toàn bộ bản sao cục bộ trong tab Lịch sử. Để yêu cầu xóa dữ liệu máy chủ, hãy liên hệ kênh hỗ trợ của ứng dụng.",
+                        "Guest results are saved in the app on this iPhone. The server currently retains uploaded images after scanning, including guest images; deleting iPhone history does not delete them. Signed-in checks are also saved to account history on the server. You can delete local copies in the History tab. Contact app support to request deletion of server data.")
         )
         addSection(
             L10n.choose("Quyền truy cập", "Permissions"),
@@ -40,8 +40,8 @@ final class PrivacyPolicyViewController: UIViewController {
         )
         addSection(
             L10n.choose("Liên hệ và yêu cầu xóa", "Contact and deletion requests"),
-            L10n.choose("Để yêu cầu hỗ trợ hoặc xóa dữ liệu tài khoản trên máy chủ, hãy dùng kênh hỗ trợ công bố trên trang App Store. Việc xóa lịch sử trên iPhone không xóa bản ghi của tài khoản Admin trên máy chủ.",
-                        "To request support or deletion of account data on the server, use the support contact listed on the App Store page. Deleting iPhone history does not remove Admin account records from the server.")
+            L10n.choose("Để yêu cầu hỗ trợ hoặc xóa ảnh hay lịch sử tài khoản trên máy chủ, hãy dùng kênh hỗ trợ công bố trên trang App Store. Việc xóa lịch sử trên iPhone chỉ xóa bản sao trên thiết bị.",
+                        "To request support or deletion of uploaded images or account history on the server, use the support contact listed on the App Store page. Deleting iPhone history removes only the on-device copy.")
         )
 
         var resetConfiguration = UIButton.Configuration.bordered()

@@ -6,14 +6,14 @@ struct Constants {
 
     static let analysisConsentServerKey = "scamShield.analysisConsentServer"
 
-    // Development tunnel only. Release must use SCAMSHIELD_API_BASE_URL from Xcode.
-    static let fallbackAPIBaseURL = "https://florida-naturals-junction-balance.trycloudflare.com"
+    // The iOS Simulator reaches a backend running on this Mac through localhost.
+    static let debugAPIBaseURL = "http://127.0.0.1:8000"
 
     static var defaultAPIBaseURL: String {
         let configured = Bundle.main.object(forInfoDictionaryKey: "SCAMSHIELD_API_BASE_URL") as? String ?? ""
         if let primary = normalizedServerURL(configured) { return primary }
         #if DEBUG
-        return normalizedServerURL(fallbackAPIBaseURL) ?? ""
+        return debugAPIBaseURL
         #else
         return ""
         #endif

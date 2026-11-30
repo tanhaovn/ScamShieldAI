@@ -17,12 +17,12 @@ final class ScanService {
     }
 
     func analyze(imageData: Data, categoryID: Int?) async throws -> ScanResult {
-        let admin = await MainActor.run { AccountSession.shared.isSignedIn }
         return try await apiClient.upload(
-            endpoint: admin ? .checkImage(categoryID: categoryID) : .checkImageGuest(categoryID: categoryID),
+            endpoint: .checkImage,
             imageData: imageData,
             filename: "scam-check-\(UUID().uuidString).jpg",
-            mimeType: "image/jpeg"
+            mimeType: "image/jpeg",
+            fields: categoryID.map { ["scam_category_id": String($0)] } ?? [:]
         )
     }
 
@@ -47,6 +47,46 @@ final class ScanService {
         let _: FeedbackResponse = try await apiClient.request(endpoint: .feedback, body: feedback)
     }
 
+    func explain(result: ScanResult, question: String) async throws -> ExplanationFollowupResponse {
+        let evidence = (result.visionAnalysis?.explanation_items ?? []).prefix(8).map {
+            ExplanationFollowupRequest.Evidence(
+                observation: String(($0.observation ?? "").prefix(1000)),
+                why_risky: String(($0.why_risky ?? "").prefix(2000))
+            )
+        }
+        let request = ExplanationFollowupRequest(
+            question: String(question.trimmingCharacters(in: .whitespacesAndNewlines).prefix(600)),
+            language: L10n.language == "en" ? "en" : "vi",
+            risk_score: result.riskScore,
+            risk_level: result.riskLevel.rawValue,
+            source_type: result.sourceType ?? "unknown",
+            explanation: String(result.explanation.prefix(8000)),
+            extracted_text: String(result.extractedText.prefix(6000)),
+            evidence: evidence
+        )
+        return try await apiClient.request(endpoint: .explainResult, body: request)
+    }
+
+}
+
+struct ExplanationFollowupRequest: Encodable {
+    struct Evidence: Encodable {
+        let observation: String
+        let why_risky: String
+    }
+    let question: String
+    let language: String
+    let risk_score: Int
+    let risk_level: String
+    let source_type: String
+    let explanation: String
+    let extracted_text: String
+    let evidence: [Evidence]
+}
+
+struct ExplanationFollowupResponse: Decodable {
+    let answer: String
+    let model: String?
 }
 
 /// The input types supported by the same backend as the web app.

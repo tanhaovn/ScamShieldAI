@@ -572,8 +572,8 @@ private extension ScanViewController {
             let alert = UIAlertController(
                 title: L10n.choose("Cho phép gửi nội dung để phân tích?", "Allow content to be sent for analysis?"),
                 message: L10n.choose(
-                    "Nội dung bạn chọn sẽ được gửi đến máy chủ ScamShield AI khi nhấn Đồng ý. Tùy cấu hình, ảnh có thể được xử lý bởi Google Gemini và liên kết có thể được kiểm tra bằng Google Safe Browsing. Lịch sử của tài khoản Admin có thể được lưu trên máy chủ. Bạn có thể thu hồi lựa chọn này trong Quyền riêng tư.",
-                    "Your selected content will be sent to the ScamShield AI server when you agree. Depending on server settings, images may be processed by Google Gemini and links may be checked with Google Safe Browsing. Admin account history may be stored on the server. You can reset this choice in Privacy."
+                    "Nội dung bạn chọn sẽ được gửi đến máy chủ Scam Detector. Ảnh tải lên hiện được giữ trên máy chủ sau khi quét, kể cả ở chế độ khách. Khi đăng nhập, kết quả được lưu vào lịch sử tài khoản. Tùy cấu hình, ảnh có thể được xử lý bởi Google Gemini và URL có thể được đối chiếu qua Google Safe Browsing. Bạn có thể đặt lại lựa chọn này trong Quyền riêng tư.",
+                    "Your content will be sent to the Scam Detector server. Uploaded images are currently retained after scanning, including guest scans. Signed-in results are saved to account history. Depending on server settings, images may be processed by Google Gemini and URLs may be checked with Google Safe Browsing. You can reset this choice in Privacy."
                 ),
                 preferredStyle: .alert
             )
@@ -612,7 +612,8 @@ private extension ScanViewController {
                 setLoading(false)
                 var saveError: Error?
                 do {
-                    try HistoryService().save(result: result, imageData: imageData)
+                    try HistoryService().save(result: result, imageData: imageData,
+                                              ownerUserID: AccountSession.shared.historyOwnerID)
                     NotificationCenter.default.post(name: .scanDidComplete, object: nil)
                 } catch {
                     saveError = error

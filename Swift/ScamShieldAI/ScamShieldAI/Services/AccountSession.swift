@@ -10,6 +10,7 @@ final class AccountSession {
     private let keychainService = "ScamShieldAI.AccountSession"
     private let keychainAccount = "account-jwt"
     private let sessionServerKey = "scamShield.sessionServerURL"
+    private let sessionUserIDKey = "scamShield.sessionUserID"
     private(set) var token: String?
     private(set) var user: User?
 
@@ -19,6 +20,10 @@ final class AccountSession {
 
     var isAuthenticated: Bool { token != nil && user != nil }
     var isSignedIn: Bool { isAuthenticated && user?.role == "admin" }
+    var historyOwnerID: Int? {
+        guard token != nil else { return nil }
+        return user?.id ?? UserDefaults.standard.object(forKey: sessionUserIDKey) as? Int
+    }
 
     func signIn(account: String, password: String, adminOnly: Bool = false) async throws {
         let credentials = ["email": account.trimmingCharacters(in: .whitespacesAndNewlines), "password": password]
@@ -27,8 +32,20 @@ final class AccountSession {
         guard !adminOnly || response.user.role == "admin" else {
             throw APIError.server(message: L10n.text("Tài khoản này không có quyền quản trị."))
         }
+        try completeSignIn(response)
+    }
+
+    func updateProfile(fullName: String) async throws {
+        let normalized = fullName.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        let data = try await send(path: "/me", method: "PATCH", payload: ["full_name": normalized])
+        user = try JSONDecoder().decode(User.self, from: data)
+        NotificationCenter.default.post(name: Self.didChange, object: nil)
+    }
+
+    private func completeSignIn(_ response: LoginResponse) throws {
         try storeToken(response.token)
         UserDefaults.standard.set(Constants.apiBaseURL, forKey: sessionServerKey)
+        UserDefaults.standard.set(response.user.id, forKey: sessionUserIDKey)
         token = response.token
         user = response.user
         NotificationCenter.default.post(name: Self.didChange, object: nil)
@@ -40,6 +57,7 @@ final class AccountSession {
             let data = try await send(path: "/me")
             let verified = try JSONDecoder().decode(User.self, from: data)
             user = verified
+            UserDefaults.standard.set(verified.id, forKey: sessionUserIDKey)
             NotificationCenter.default.post(name: Self.didChange, object: nil)
         } catch {
             // Keep the keychain entry during a temporary network outage.
@@ -52,6 +70,7 @@ final class AccountSession {
         user = nil
         SecItemDelete(keychainQuery() as CFDictionary)
         UserDefaults.standard.removeObject(forKey: sessionServerKey)
+        UserDefaults.standard.removeObject(forKey: sessionUserIDKey)
         NotificationCenter.default.post(name: Self.didChange, object: nil)
     }
 
