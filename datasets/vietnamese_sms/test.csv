@@ -1,0 +1,15 @@
+message_id,message,label,label_id,scam_type,source,collected_at,anonymized,verified,origin,split
+VNSCAM-0050,Hẹn bạn 8 giờ tối nay đi uống cà phê ở đường Nguyễn Huệ nhé.,legitimate,0,none,daily_chat_vn_test,2026-12-01,true,false,synthetic_fixture,test
+VNSCAM-0051,"Bố vừa tưới cây ngoài sân xong, chiều về nhớ mua thêm một túi đất trồng hoa nha.",legitimate,0,none,daily_chat_vn_test,2026-12-01,true,false,synthetic_fixture,test
+VNSCAM-0052,"Cảnh báo an toàn: tuyệt đối không cung cấp mã OTP, không chuyển tiền theo yêu cầu của người tự xưng công an hay viện kiểm sát.",legitimate,0,none,bank_safety_test,2026-12-01,true,false,synthetic_fixture,test
+VNSCAM-0053,Phòng Kế toán thông báo đã hoàn tất chi lương tháng 11 cho toàn thể cán bộ nhân viên công ty.,legitimate,0,none,sme_office_test,2026-12-01,true,false,synthetic_fixture,test
+VNSCAM-0054,"Biên bản nghiệm thu phần mềm giai đoạn 2 đã có chữ ký số của hai bên, mời anh kiểm tra trên cổng lưu trữ.",legitimate,0,none,sme_office_test,2026-12-01,true,false,synthetic_fixture,test
+VNSCAM-0055,Hệ thống đào tạo trực tuyến bảo trì nâng cấp máy chủ lúc 00:30 đêm nay. Sinh viên không cần đăng nhập hay đổi mật khẩu.,legitimate,0,none,service_info_test,2026-12-01,true,false,synthetic_fixture,test
+VNSCAM-0056,Câu lạc bộ An toàn thông tin tổ chức hội thảo nhận diện lừa đảo trực tuyến miễn phí cho sinh viên vào sáng Chủ nhật.,legitimate,0,none,community_event_test,2026-12-01,true,false,synthetic_fixture,test
+VNSCAM-0057,Thông báo khẩn: Tài khoản của bạn sẽ bị khóa vĩnh viễn trong 24h. Nhấn vào <URL> để nhập mật khẩu và mã OTP ngay lập tức.,scam,1,phishing,scam_otp_test,2026-12-01,true,false,synthetic_fixture,test
+VNSCAM-0058,Bộ Công an thông báo lệnh bắt khẩn cấp do liên quan tài khoản rửa tiền. Yêu cầu chuyển khoản gấp 40 triệu vào tài khoản giám sát để phục vụ điều tra.,scam,1,impersonation,scam_police_test,2026-12-01,true,false,synthetic_fixture,test
+VNSCAM-0059,Tuyển cộng tác viên online làm nhiệm vụ đánh giá sản phẩm. Đóng phí đặt cọc 500.000 đồng để mở nhiệm vụ VIP và nhận tiền hoa hồng ngay.,scam,1,job_scam,scam_job_test,2026-12-01,true,false,synthetic_fixture,test
+VNSCAM-0060,"Kính gửi bộ phận kế toán, bên giao nhận thông báo hóa đơn chưa thanh toán phí hải quan 18 triệu, đề nghị chuyển tiền gấp vào STK cá nhân trước 16h để nhận hàng.",scam,1,fake_invoice,scam_invoice_test,2026-12-01,true,false,synthetic_fixture,test
+VNSCAM-0061,"Em kế toán ơi sếp đang ngồi họp kín với đoàn thanh tra, chuyển khoản gấp 65 triệu đặt cọc hợp đồng vào tài khoản này ngay lập tức đừng gọi điện nhé.",scam,1,fake_invoice,scam_bec_ceo_test,2026-12-01,true,false,synthetic_fixture,test
+VNSCAM-0062,"Th0ng ba0: t.a.i k.h.o.a.n bi tam kh0a do giao dich bat thuong, gui m4 0TP xac minh tk ngay!",scam,1,phishing,scam_evasion_test_01,2026-12-01,true,false,synthetic_fixture,test
+VNSCAM-0063,"Vien kiem sat ra l.e.n.h b.a.t va phong toa tk, yeu cau ck gap 25 trieu de xac minh.",scam,1,impersonation,scam_evasion_test_02,2026-12-01,true,false,synthetic_fixture,test

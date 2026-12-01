@@ -68,7 +68,7 @@ def extract_text(image_path: str) -> str:
     return completed.stdout.decode("utf-8", errors="replace").strip()
 
 
-def extract_text_with_boxes(image_path: str):
+def extract_text_with_boxes(image_path: str, *, timeout: float = 60):
     """
     Trích văn bản kèm tọa độ bounding box của từng từ — dùng để highlight
     trực tiếp lên ảnh gốc ở phía frontend.
@@ -99,7 +99,7 @@ def extract_text_with_boxes(image_path: str):
             command,
             capture_output=True,
             check=True,
-            timeout=60,
+            timeout=timeout,
         )
     except (OSError, subprocess.SubprocessError):
         return []
@@ -130,9 +130,9 @@ def extract_text_with_boxes(image_path: str):
     return boxes
 
 
-def extract_text_and_boxes(image_path: str) -> tuple[str, list[dict]]:
+def extract_text_and_boxes(image_path: str, *, timeout: float = 60) -> tuple[str, list[dict]]:
     """Run OCR once, returning readable lines and their word coordinates."""
-    boxes = extract_text_with_boxes(image_path)
+    boxes = extract_text_with_boxes(image_path, timeout=timeout)
     lines: list[str] = []
     current_line_key = None
     current_line_words: list[str] = []

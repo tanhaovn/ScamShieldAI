@@ -1,10 +1,28 @@
 """Regression checks for online startup failures and nonblocking tunnel output."""
 import queue
+import socket
 from unittest.mock import Mock, patch
 
 import pytest
 
 from scripts import run_online
+
+
+def test_online_uses_an_available_port_when_another_backend_is_running():
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as occupied:
+        occupied.bind(('127.0.0.1', 0))
+        taken = occupied.getsockname()[1]
+        assert run_online.choose_backend_port() != taken
+
+
+def test_online_falls_back_instead_of_reusing_an_old_backend():
+    listener = Mock()
+    listener.bind.side_effect = [OSError('port busy'), None]
+    listener.getsockname.return_value = ('127.0.0.1', 8123)
+    with patch.object(run_online.socket, 'socket') as factory:
+        factory.return_value.__enter__.return_value = listener
+        assert run_online.choose_backend_port() == 8123
+    assert listener.bind.call_args_list[1].args == (('127.0.0.1', 0),)
 
 
 def test_tunnel_silence_has_a_real_timeout():
@@ -26,6 +44,55 @@ def test_tunnel_url_is_extracted():
     lines = queue.Queue()
     lines.put("INF | https://example-test.trycloudflare.com |\n")
     assert run_online.wait_for_tunnel(Mock(), lines) == "https://example-test.trycloudflare.com"
+
+
+def test_provisioning_429_is_reported_as_rate_limit_immediately():
+    lines = queue.Queue()
+    lines.put('quick tunnel provisioning failed with status 429: [10000] Tunnelstore request failed\n')
+    lines.put(None)
+    with pytest.raises(run_online.TunnelRateLimited, match='HTTP 429'):
+        run_online.wait_for_tunnel(Mock(), lines)
+
+
+def test_rate_limit_cooldown_expires_without_restarting_the_clock(tmp_path):
+    path = tmp_path / 'cooldown.json'
+    assert run_online.cooldown_remaining(path, now=100) == 0
+    run_online.record_rate_limit(path, now=100)
+    assert run_online.cooldown_remaining(path, now=150) == 251
+    assert run_online.cooldown_remaining(path, now=401) == 0
+
+
+def test_corrupt_cooldown_does_not_break_startup(tmp_path):
+    path = tmp_path / 'cooldown.json'
+    path.write_text('invalid', encoding='utf-8')
+    assert run_online.cooldown_remaining(path, now=100) == 0
+
+
+@pytest.mark.parametrize('already_limited', [False, True])
+def test_rate_limit_keeps_backend_available_locally_until_user_stops(tmp_path, monkeypatch, capsys, already_limited):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(run_online, 'ROOT', tmp_path)
+    monkeypatch.setattr(run_online, 'COOLDOWN_FILE', tmp_path / 'cooldown.json')
+    (tmp_path / 'cloudflared.exe').write_text('test placeholder', encoding='utf-8')
+    if already_limited:
+        run_online.record_rate_limit()
+    backend, tunnel = Mock(), Mock()
+    backend.poll.return_value = None
+    with patch.object(run_online, 'build_frontend'), patch.object(run_online, 'load_dotenv'), \
+         patch.object(run_online, 'choose_backend_port', return_value=8123), \
+         patch.object(run_online, 'wait_for_backend'), \
+         patch.object(run_online, 'wait_for_tunnel', side_effect=run_online.TunnelRateLimited('HTTP 429')), \
+         patch.object(run_online.subprocess, 'Popen', side_effect=[backend, tunnel]) as spawn, \
+         patch.object(run_online.threading, 'Thread'), \
+         patch.object(run_online, 'stop_process') as stop, \
+         patch.object(run_online.time, 'sleep', side_effect=KeyboardInterrupt) as keep_running:
+        assert run_online.main(['--no-browser']) == 0
+        keep_running.assert_called_once_with(0.5)
+        assert spawn.call_count == (1 if already_limited else 2)
+        stop.assert_any_call(backend)
+    output = capsys.readouterr().out
+    assert 'Link website LOCAL: http://127.0.0.1:8123' in output
+    assert run_online.cooldown_remaining() > 0
 
 
 def test_backend_exit_fails_before_opening_a_tunnel():

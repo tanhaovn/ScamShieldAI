@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { exportScanReport } from "../../utils/reportExport";
 import { isValidUrlOrDomain } from "../../utils/inputValidation";
+import WebpageReport from "../../components/WebpageReport";
+import MediaReport from "../../components/MediaReport";
+import ExplanationRating from "../../components/ExplanationRating";
 import "./ScanPage.css";
 import "./scan-redesign.css";
 
@@ -9,7 +12,7 @@ function ScanViewport({ imageSource, loading, result, mode, textPreview, documen
   const en = language === "en";
   const sourceReady = Boolean(imageSource || textPreview || documentName);
   const status = loading ? (en ? "Analyzing" : "Đang phân tích") : result ? (en ? "Completed" : "Đã hoàn tất") : sourceReady ? (en ? "Ready to check" : "Sẵn sàng kiểm tra") : (en ? "Waiting for content" : "Chờ nội dung");
-  const sourceLabels = en ? { image: "Image & QR", text: "Message", url: "Link", pdf: "PDF document" } : { image: "Ảnh & QR", text: "Tin nhắn", url: "Đường link", pdf: "Tài liệu PDF" };
+  const sourceLabels = en ? { image: "Image & QR", media: "Audio & Video", text: "Message", url: "Link", pdf: "PDF document" } : { image: "Ảnh & QR", media: "Âm thanh & Video", text: "Tin nhắn", url: "Đường link", pdf: "Tài liệu PDF" };
   const annotations = result?.image_annotations || [];
   const dimensions = result?.image_dimensions;
   const canAnnotate = Boolean(imageSource && dimensions?.width && dimensions?.height);
@@ -80,7 +83,9 @@ function ScanViewport({ imageSource, loading, result, mode, textPreview, documen
         <div className="scan-progress-overlay">
           <strong>{en ? "ANALYZING" : "ĐANG PHÂN TÍCH"}</strong>
           <span><i /></span>
-          <small>{en ? "Extracting data and checking scam signals..." : "Trích xuất dữ liệu và đối chiếu tín hiệu lừa đảo..."}</small>
+          <small>{mode === "url"
+            ? (en ? "Reading the website, capturing a preview and checking risk signals..." : "Đang đọc website, chụp ảnh xem trước và kiểm tra dấu hiệu rủi ro...")
+            : (en ? "Extracting data and checking scam signals..." : "Trích xuất dữ liệu và đối chiếu tín hiệu lừa đảo...")}</small>
         </div>
       )}
       {!loading && annotations.length > 0 && (
@@ -184,20 +189,36 @@ function AiExplanationAssistant({ result, apiBase, language, evidence }) {
     }
   }
 
-  const quickQuestion = en ? "Why was this content flagged?" : "Tại sao nội dung này bị đánh dấu?";
+  const quickQuestions = en
+    ? [
+      "Which exact detail is most suspicious?",
+      "How can I verify this safely?",
+      "What if I already clicked or replied?",
+    ]
+    : [
+      "Chi tiết nào đáng ngờ nhất?",
+      "Làm sao tự kiểm chứng nhanh?",
+      "Lỡ bấm link hoặc trả lời rồi thì xử lý sao?",
+    ];
   return <>
     <button type="button" className="scan-ai-ask-trigger" onClick={() => setOpen(true)}><span className="scan-ai-trigger-icon">AI</span>{en ? "Ask" : "Hỏi"}</button>
     {open && createPortal(<div className="scan-ai-dialog-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
       <section className="scan-ai-assistant" role="dialog" aria-modal="false" aria-label={en ? "AI explanation assistant" : "Trợ lý AI giải thích kết quả"}>
         <header>
           <span className="scan-ai-avatar" aria-hidden="true"><i /><b>AI</b></span>
-          <div><small>{en ? "AI EXPLANATION ASSISTANT" : "TRỢ LÝ AI GIẢI THÍCH"}</small><strong>{en ? "Ask why this result was produced" : "Hỏi thêm vì sao có kết quả này"}</strong></div>
+          <div><small>{en ? "AI EXPLANATION ASSISTANT" : "TRỢ LÝ AI GIẢI THÍCH"}</small><strong>{en ? "Short, specific answers about this scan" : "Giải đáp ngắn gọn, đúng trọng tâm mẫu này"}</strong></div>
           <span className="scan-ai-online"><i />{en ? "Ready" : "Sẵn sàng"}</span>
           <button type="button" className="scan-ai-dialog-close" onClick={() => setOpen(false)} aria-label={en ? "Close" : "Đóng"}>×</button>
         </header>
         <div className="scan-ai-chat">
-          <div className="scan-ai-message assistant"><span className="scan-ai-avatar mini" aria-hidden="true"><b>AI</b></span><p>{en ? "I can explain the evidence above in simpler terms. What would you like to understand?" : "Mình có thể giải thích các bằng chứng phía trên theo cách dễ hiểu hơn. Bạn muốn hỏi điều gì?"}</p></div>
-          {!messages.length && <button type="button" className="scan-ai-quick-question" onClick={() => askGemini(quickQuestion)}>{quickQuestion}</button>}
+          <div className="scan-ai-message assistant"><span className="scan-ai-avatar mini" aria-hidden="true"><b>AI</b></span><p>{en ? "Ask about any specific phrase, link, QR code, or next step in this result." : "Chọn nhanh câu hỏi dưới đây hoặc nhập chi tiết bạn muốn kiểm tra kỹ hơn:"}</p></div>
+          {!messages.length && (
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+              {quickQuestions.map((q) => (
+                <button key={q} type="button" className="scan-ai-quick-question" onClick={() => askGemini(q)}>{q}</button>
+              ))}
+            </div>
+          )}
           {messages.map((message, index) => <div className={`scan-ai-message ${message.role}`} key={`${message.role}-${index}`}><span>{message.role === "user" ? (en ? "You" : "Bạn") : message.role === "error" ? "!" : "AI"}</span><p>{message.text}</p>{message.model && <small>{message.model}</small>}</div>)}
           {loading && <div className="scan-ai-message assistant loading"><span className="scan-ai-avatar mini"><b>AI</b></span><p>{en ? "AI is reviewing the evidence" : "AI đang xem lại các bằng chứng"}<i /><i /><i /></p></div>}
         </div>
@@ -260,39 +281,25 @@ function ResultFeedback({ result, apiBase, language }) {
   );
 }
 
-function ResultConsole({ result, apiBase, language }) {
+function ResultConsole({ result, apiBase, language, mediaFile, imageSource }) {
   const en = language === "en";
   const score = Math.min(100, Math.max(0, Number(result.risk_score) || 0));
-  const levelLabels = en ? { an_toan: "Safe", nghi_ngo: "Suspicious", nguy_hiem: "Dangerous" } : { an_toan: "An toàn", nghi_ngo: "Nghi ngờ", nguy_hiem: "Nguy hiểm" };
+  const levelLabels = en
+    ? { an_toan: "Low risk", nghi_ngo: "Needs verification", nguy_hiem: "High scam risk" }
+    : { an_toan: "Nguy cơ thấp", nghi_ngo: "Đáng nghi — cần xác minh", nguy_hiem: "Nguy cơ lừa đảo cao" };
   const level = levelLabels[result.risk_level] || result.risk_level;
   const levelCopy = (en ? {
-    an_toan: {
-      title: "Low scam risk",
-      icon: "✓",
-    },
-    nghi_ngo: {
-      title: "Suspicious content",
-      icon: "!",
-    },
-    nguy_hiem: {
-      title: "High scam risk",
-      icon: "!",
-    },
+    an_toan: { title: "No strong scam sign detected", icon: "✓" },
+    nghi_ngo: { title: "Suspicious — verify before acting", icon: "!" },
+    nguy_hiem: { title: "High scam risk — stop & verify", icon: "!" },
   } : {
-    an_toan: {
-      title: "Nguy cơ lừa đảo thấp",
-      icon: "✓",
-    },
-    nghi_ngo: {
-      title: "Nội dung đáng nghi",
-      icon: "!",
-    },
-    nguy_hiem: {
-      title: "Nguy cơ lừa đảo cao",
-      icon: "!",
-    },
+    an_toan: { title: "Chưa phát hiện dấu hiệu lừa đảo mạnh", icon: "✓" },
+    nghi_ngo: { title: "Nội dung đáng nghi — đừng vội làm theo", icon: "!" },
+    nguy_hiem: { title: "Cảnh báo nguy cơ lừa đảo cao!", icon: "!" },
   })[result.risk_level] || {};
-  const suspiciousUrls = (result.phishvn_urls || []).map((item) => item.url || item.normalized_url);
+  const suspiciousUrls = (result.phishvn_urls || [])
+    .filter((item) => Number(item.risk_score ?? 100) >= 25)
+    .map((item) => item.url || item.normalized_url);
   const hasGradcamPayload = Object.prototype.hasOwnProperty.call(result, "image_model_gradcam");
   const gradcam = result.image_model_gradcam || {};
   const gradcamTarget = gradcam.target_class || result.image_model_label || "unavailable";
@@ -307,7 +314,14 @@ function ResultConsole({ result, apiBase, language }) {
   const hasAiExplanation = vlm.explanation_source === "vision_language_model"
     && aiExplanationItems.length > 0;
   const breakdown = result.analysis_breakdown || {};
+  const highlights = Array.isArray(breakdown.highlights) ? breakdown.highlights : [];
   const explanationComponents = Array.isArray(breakdown.components) ? breakdown.components : [];
+  const annotations = Array.isArray(result.image_annotations) ? result.image_annotations : [];
+  const dimensions = result.image_dimensions;
+  const canAnnotate = Boolean(result.source_type === "image" && imageSource && dimensions?.width && dimensions?.height);
+  const markerUnit = canAnnotate ? Math.max(dimensions.width, dimensions.height) / 100 : 10;
+  const qrDetails = Array.isArray(result.qr_details) ? result.qr_details : [];
+
   const assistantEvidence = hasAiExplanation
     ? aiExplanationItems
     : explanationComponents.flatMap((component) => {
@@ -318,56 +332,182 @@ function ResultConsole({ result, apiBase, language }) {
         why_risky: `${component.summary || ""}${component.summary ? " " : ""}${finding}`,
       }));
     });
+
   return (
     <section className="scan-result-console">
       <header className="scan-result-header">
         <div className="scan-result-heading">
-          <span className="scan-result-live"><i /> {en ? "ANALYSIS COMPLETE" : "ĐÃ PHÂN TÍCH XONG"}</span>
-          <h2>{en ? "Check result" : "Kết quả kiểm tra"}</h2>
-          <p>{en ? "A clear explanation to help you understand and respond safely." : "Giải thích ngắn gọn để mọi người đều có thể hiểu và xử lý an toàn."}</p>
-          <span className={`scan-level-badge ${result.risk_level}`}>{en ? "Risk level" : "Mức độ"}: <strong>{level}</strong></span>
+          <span className="scan-result-live"><i /> {en ? "ANALYSIS COMPLETE" : "ĐÃ KIỂM TRA XONG"}</span>
+          <h2>{en ? "Safety check result" : "Kết quả kiểm tra an toàn"}</h2>
+          <p>{en ? "Read the summary and recommended action below before clicking, replying or sending money." : "Đọc kỹ phần tóm tắt và hướng dẫn xử lý bên dưới trước khi bấm link, trả lời hay chuyển tiền."}</p>
+          <span className={`scan-level-badge ${result.risk_level}`}>{en ? "Assessment" : "Đánh giá"}: <strong>{level}</strong></span>
         </div>
         <div className="scan-result-header-actions">
           <button type="button" className="scan-report-button" onClick={() => exportScanReport(result, language)}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 17v3h14v-3" /></svg>
             <span>{en ? "Export PDF" : "Xuất báo cáo PDF"}</span>
           </button>
-          <div className="scan-result-score" style={{ "--scan-score": `${score * 3.6}deg` }} aria-label={en ? `Risk score ${score} out of 100` : `Điểm rủi ro ${score} trên 100`}>
+          <div className={`scan-result-score level-${result.risk_level || "an_toan"}`} style={{ "--scan-score": `${score * 3.6}deg` }} aria-label={en ? `Risk score ${score} out of 100` : `Điểm rủi ro ${score} trên 100`}>
             <div><small>{en ? "RISK" : "RỦI RO"}</small><span><strong>{score}</strong><small>/100</small></span></div>
           </div>
         </div>
       </header>
 
+      <section className={`scan-plain-verdict ${result.risk_level}`}>
+        <span>{levelCopy.icon || "i"}</span>
+        <div className="scan-verdict-copy">
+          <small>{en ? "SUMMARY IN PLAIN LANGUAGE" : "TÓM TẮT DỄ HIỂU"}</small>
+          <h3>{levelCopy.title || level}</h3>
+          <p>{breakdown.verdict?.reason || result.explanation || (en ? "The system summarizes the signals used for this result." : "Hệ thống tổng hợp các tín hiệu đã dùng để đưa ra kết quả.")}</p>
+          {highlights.length > 0 && (
+            <ul className="scan-key-highlights">
+              {highlights.map((item, idx) => (
+                <li key={`${item.title}-${idx}`} className={`highlight-${item.severity || "warning"}`}>
+                  <strong>{item.title}:</strong> {item.detail}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+
+      {result.suggested_action && (
+        <section className={`scan-primary-action action-${result.risk_level || "an_toan"}`}>
+          <span>{result.risk_level === "nguy_hiem" ? "!" : "✓"}</span>
+          <div>
+            <small>{en ? "WHAT YOU SHOULD DO NOW" : "BẠN NÊN LÀM GÌ NGAY LÚC NÀY"}</small>
+            <strong>{en ? "Recommended safe action" : "Hướng dẫn xử lý an toàn"}</strong>
+            <p>{result.suggested_action}</p>
+          </div>
+        </section>
+      )}
+
+      {result.source_type === "image" && imageSource && (
+        <section className="scan-image-review-card" aria-label={en ? "Inspected image and highlighted regions" : "Ảnh đã kiểm tra và vùng đáng chú ý"}>
+          <header className="scan-image-review-header">
+            <div>
+              <span>{en ? "IMAGE INSPECTION" : "SOI CHI TIẾT HÌNH ẢNH"}</span>
+              <h3>{en ? "Highlighted areas on your image" : "Các vùng chữ / đường dẫn đáng chú ý trên ảnh"}</h3>
+            </div>
+            {annotations.length > 0 && (
+              <b className="scan-image-review-badge">
+                {en ? `${annotations.length} area(s) marked` : `Đã khoanh ${annotations.length} vị trí`}
+              </b>
+            )}
+          </header>
+          <div className={`scan-image-review-grid ${annotations.length ? "has-annotations" : "single"}`}>
+            <div className="scan-image-review-canvas">
+              {canAnnotate ? (
+                <svg
+                  className="scan-annotated-image"
+                  viewBox={`0 0 ${dimensions.width} ${dimensions.height}`}
+                  preserveAspectRatio="xMidYMid meet"
+                  role="img"
+                  aria-label={en ? `Analyzed image with ${annotations.length} areas to review` : `Ảnh đã phân tích, phát hiện ${annotations.length} vùng cần chú ý`}
+                >
+                  <image href={imageSource} width={dimensions.width} height={dimensions.height} />
+                  {annotations.map((region, index) => {
+                    const badgeX = Math.max(region.left, markerUnit * 1.35);
+                    const badgeY = Math.max(region.top, markerUnit * 1.35);
+                    return (
+                      <g className={`scan-image-annotation ${region.severity || "warning"}`} key={`${region.label}-${index}`}>
+                        <rect x={region.left} y={region.top} width={region.width} height={region.height} rx={markerUnit * 0.45} />
+                        <circle cx={badgeX} cy={badgeY} r={markerUnit * 1.25} />
+                        <text x={badgeX} y={badgeY} fontSize={markerUnit * 1.3}>{index + 1}</text>
+                        <title>{`${region.label}: ${region.reason}`}</title>
+                      </g>
+                    );
+                  })}
+                </svg>
+              ) : (
+                <img src={imageSource} alt={en ? "Inspected image" : "Ảnh đã gửi kiểm tra"} />
+              )}
+            </div>
+            {annotations.length > 0 && (
+              <ol className="scan-image-annotation-legend">
+                {annotations.map((region, index) => (
+                  <li key={`${region.label}-${index}`} className={`legend-${region.severity || "warning"}`}>
+                    <span className="legend-index">{index + 1}</span>
+                    <div>
+                      <strong>“{region.label}”</strong>
+                      <p>{region.reason}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        </section>
+      )}
+
+      {(qrDetails.length > 0 || result.qr_codes?.length > 0) && (
+        <section className="scan-qr-explain-card" aria-label={en ? "Decoded QR code details" : "Giải mã nội dung mã QR"}>
+          <header>
+            <span>QR CODE</span>
+            <h3>{en ? "What is hidden inside the QR code?" : "Bên trong mã QR này chứa gì?"}</h3>
+          </header>
+          <div className="scan-qr-explain-list">
+            {(qrDetails.length > 0 ? qrDetails : result.qr_codes.map((raw) => ({ raw, label_vi: "Nội dung mã QR", summary: raw, warning: "" }))).map((qr, idx) => (
+              <article key={`${qr.raw}-${idx}`} className={`scan-qr-item kind-${qr.kind || "text_qr"}`}>
+                <strong>{qr.label_vi}</strong>
+                <p>{qr.summary}</p>
+                {qr.warning && <p className="scan-qr-warning">{qr.warning}</p>}
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {result.email_analysis && (
+        <section className="scan-email-report" aria-label={en ? "Email header and attachment check" : "Kiểm tra người gửi và tệp đính kèm email"}>
+          <header>
+            <span>EMAIL CHECK</span>
+            <h3>{en ? "Email sender & attachment inspection" : "Kiểm tra người gửi & tệp đính kèm Email"}</h3>
+          </header>
+          <dl className="web-report-facts">
+            <div><dt>{en ? "Subject" : "Tiêu đề"}</dt><dd>{result.email_analysis.subject || "—"}</dd></div>
+            <div><dt>{en ? "From (Declared)" : "Người gửi hiển thị (From)"}</dt><dd>{result.email_analysis.from || "—"}</dd></div>
+            <div><dt>{en ? "Reply-To" : "Địa chỉ nhận trả lời (Reply-To)"}</dt><dd>{result.email_analysis.reply_to || (en ? "Same as sender" : "Trùng người gửi")}</dd></div>
+          </dl>
+          {result.email_analysis.findings?.length > 0 && (
+            <ul className="web-report-findings">
+              {result.email_analysis.findings.map((finding, index) => <li key={index}>{finding}</li>)}
+            </ul>
+          )}
+          {result.email_analysis.attachments?.length > 0 && (
+            <div className="scan-email-attachments">
+              <strong>{en ? "Attachments found (not opened):" : "Tệp đính kèm phát hiện (không mở tự động):"}</strong>
+              <ul>
+                {result.email_analysis.attachments.map((item, index) => <li key={index}><code>{item.filename}</code> · {item.content_type}</li>)}
+              </ul>
+            </div>
+          )}
+          <small className="web-report-caution">{en ? "Uploaded .eml headers can be forged; sender SPF/DKIM cryptographic signatures are not verified offline." : "Lưu ý: Thông tin người gửi trong file .eml có thể bị làm giả; không mở tệp đính kèm lạ khi chưa xác nhận với người gửi."}</small>
+        </section>
+      )}
+
+      <WebpageReport result={result} apiBase={apiBase} language={language} />
+      <MediaReport result={result} file={mediaFile} language={language} />
+
       <details className="check-text-disclosure">
-        <summary>{en ? "View text" : "Xem văn bản"}<span aria-hidden="true">⌄</span></summary>
+        <summary>{en ? "View recognized text & highlighted phrases" : "Xem toàn bộ văn bản & cụm từ bị đánh dấu"}<span aria-hidden="true">⌄</span></summary>
         <div className="scan-highlighted-text">
           <HighlightedContent text={result.extracted_text} terms={result.highlighted_terms} urls={suspiciousUrls} language={language} />
         </div>
         {(result.highlighted_terms?.length > 0 || suspiciousUrls.length > 0) && (
-          <p className="scan-highlight-note">{en ? "Highlighted words and links need attention." : "Từ và đường link được tô nền là nội dung cần chú ý."}</p>
+          <p className="scan-highlight-note">{en ? "Highlighted words and links need attention." : "Từ khóa và đường link tô màu vàng là các dấu hiệu bạn cần đặc biệt lưu ý."}</p>
         )}
       </details>
 
-      <section className={`scan-plain-verdict ${result.risk_level}`}>
-        <span>{levelCopy.icon || "i"}</span>
-        <div className="scan-verdict-copy">
-          <small>{en ? "RESULT EXPLANATION" : "GIẢI THÍCH KẾT QUẢ"}</small>
-          <h3>{levelCopy.title || level}</h3>
-          <p>{breakdown.verdict?.reason || result.explanation || (en ? "The system summarizes the signals used for this result." : "Hệ thống tổng hợp các tín hiệu đã dùng để đưa ra kết quả.")}</p>
-        </div>
-      </section>
-
-      <section className={`scan-gemini-explanation ${hasAiExplanation ? "has-analysis" : "ask-only"}`}>
+      <section className={`scan-gemini-explanation ${hasAiExplanation && !highlights.length ? "has-analysis" : "ask-only"}`}>
         <header>
           <div>
-            <small>SCAM DETECTOR</small>
-            <h3>{hasAiExplanation
-              ? (en ? "Result explanation" : "Giải thích kết quả")
-              : (en ? "Ask about this result" : "Hỏi thêm về kết quả này")}</h3>
+            <small>{hasAiExplanation && vlm.model_name ? `SCAM DETECTOR AI · ${vlm.model_name}` : "SCAM DETECTOR AI"}</small>
+            <h3>{en ? "Need specifics on a detail? Ask AI" : "Cần hỏi sâu thêm một chi tiết? Bấm Hỏi AI"}</h3>
           </div>
           <AiExplanationAssistant key={result.id || result.created_at || result.scan_id || "result"} result={result} apiBase={apiBase} language={language} evidence={assistantEvidence} />
         </header>
-        {hasAiExplanation ? (
+        {hasAiExplanation && !highlights.length ? (
           <ol className="scan-ai-evidence-list">
             {aiExplanationItems.map((item, index) => (
               <li key={`${item.observation}-${index}`}>
@@ -378,21 +518,10 @@ function ResultConsole({ result, apiBase, language }) {
           </ol>
         ) : (
           <p>{en
-            ? "Ask Scam Detector to explain the result in simpler language."
-            : "Bấm AI Hỏi để Scam Detector giải thích kết quả theo cách dễ hiểu hơn."}</p>
+            ? "AI answers directly from the exact phrases, domains, QR data, or timestamps detected above."
+            : "AI trả lời ngắn gọn, chỉ rõ đúng cụm chữ, tên miền, mã QR hoặc mốc giây trong mẫu vừa quét."}</p>
         )}
       </section>
-
-      {result.suggested_action && (
-        <section className="scan-primary-action">
-          <span>✓</span>
-          <div>
-            <small>{en ? "WHAT TO DO NOW" : "BẠN NÊN LÀM GÌ"}</small>
-            <strong>{en ? "Recommended safe action" : "Cách xử lý an toàn"}</strong>
-            <p>{result.suggested_action}</p>
-          </div>
-        </section>
-      )}
 
       <details className="scan-evidence-disclosure">
         <summary>
@@ -482,26 +611,14 @@ function ResultConsole({ result, apiBase, language }) {
         </details>
       )}
 
-      {(result.qr_codes?.length > 0 || result.document_info) && <div className="scan-readable-content">
-
-          {result.qr_codes?.length > 0 && (
-            <details className="scan-qr-console">
-              <summary>
-                <span className="scan-section-index">QR</span>
-                <div><small>QR DECODE · {result.qr_codes.length} {en ? "RESULTS" : "KẾT QUẢ"}</small><strong>{en ? "QR code content found" : "Nội dung mã QR tìm thấy"}</strong></div>
-                <b>⌄</b>
-              </summary>
-              <div>{result.qr_codes.map((value) => <code key={value}>{value}</code>)}</div>
-            </details>
-          )}
-
-          {result.document_info && (
-            <div className="scan-document-summary">
-              <span>PDF</span>
-              <div><strong>{result.document_info.processed_pages}/{result.document_info.page_count} {en ? "pages read" : "trang đã đọc"}</strong><small>{result.document_info.truncated ? (en ? "Limited to the first 10 pages" : "Giới hạn xử lý 10 trang đầu") : (en ? "Entire document processed" : "Đã xử lý toàn bộ tài liệu")}</small></div>
-            </div>
-          )}
-      </div>}
+      {result.document_info && (
+        <div className="scan-readable-content">
+          <div className="scan-document-summary">
+            <span>PDF</span>
+            <div><strong>{result.document_info.processed_pages}/{result.document_info.page_count} {en ? "pages read" : "trang đã đọc"}</strong><small>{result.document_info.truncated ? (en ? "Limited to the first 10 pages" : "Giới hạn xử lý 10 trang đầu") : (en ? "Entire document processed" : "Đã xử lý toàn bộ tài liệu")}</small></div>
+          </div>
+        </div>
+      )}
 
       <ResultFeedback result={result} apiBase={apiBase} language={language} />
 
@@ -510,6 +627,7 @@ function ResultConsole({ result, apiBase, language }) {
 }
 
 export default function ScanPage({
+  me,
   scanMode,
   setScanMode,
   categories,
@@ -524,6 +642,10 @@ export default function ScanPage({
   urlInput,
   setUrlInput,
   documentFile,
+  token,
+  mediaFile,
+  mediaStatus,
+  handleMediaSelect,
   handleDocumentSelect,
   onOpenCamera,
   loading,
@@ -550,10 +672,18 @@ export default function ScanPage({
       ? Boolean(textInput.trim())
       : scanMode === "url"
         ? urlIsValid
-        : Boolean(documentFile);
+        : scanMode === "media" ? Boolean(mediaFile) : Boolean(documentFile);
+  const canUseSmeEmail = me?.role === "admin" || me?.account_type === "sme";
+  useEffect(() => {
+    if (!canUseSmeEmail && scanMode === "email") {
+      setScanMode("image");
+    }
+  }, [canUseSmeEmail, scanMode, setScanMode]);
   const modes = [
     ["image", en ? "Image & QR" : "Ảnh & QR", "▣"],
-    ["text", en ? "Message" : "Tin nhắn", "Aa"],
+    ["media", en ? "Audio & Video" : "Âm thanh & Video", "♫"],
+    ["text", en ? "Message" : "Tin nhắn", "≡"],
+    ...(canUseSmeEmail ? [["email", "Email (SME)", "@"]] : []),
     ["url", en ? "Link" : "Đường link", "⌁"],
     ["pdf", en ? "Document" : "Tài liệu", "▤"],
   ];
@@ -600,6 +730,20 @@ export default function ScanPage({
           </div>
 
           <form onSubmit={scanMode === "image" ? onSubmit : onContentSubmit} className="scan-control-form">
+            {scanMode === "media" && <div>
+              <label className={`scan-upload-zone ${mediaFile ? "has-file" : ""}`}>
+                <input type="file" accept=".mp3,.wav,.m4a,.mp4,.mov,.webm,.ogg,.flac,.mkv" onChange={handleMediaSelect} />
+                <span className="scan-upload-icon">♫</span>
+                <strong>{mediaFile ? mediaFile.name : (en ? "Choose a call recording or video" : "Chọn bản ghi cuộc gọi hoặc video")}</strong>
+                <small>{en ? "UP TO 30 MB · 3 MINUTES · VIETNAMESE SPEECH" : "TỐI ĐA 30 MB · 3 PHÚT · LỜI NÓI TIẾNG VIỆT"}</small>
+              </label>
+              <span className="media-upload-note">{en ? "Check speech plus text/QR on sampled video frames. View suspicious requests, timestamps and danger levels. Voice/face deepfake authenticity is not verified." : "Kiểm tra lời nói cùng chữ/QR trên khung hình video lấy mẫu. Chỉ ra yêu cầu đáng ngờ, mốc thời gian và mức nguy hiểm. Chưa kiểm định deepfake giọng nói/khuôn mặt."}</span>
+              {loading && mediaStatus && <div className="media-processing-status" role="status" aria-live="polite">
+                <strong>{mediaStatus.stage}</strong>
+                {Number.isFinite(mediaStatus.progress) && <progress max="100" value={mediaStatus.progress} aria-label={en ? "Processing progress" : "Tiến trình xử lý"} />}
+                <small>{en ? "The file is processed in the background. Keep this tab open; do not upload it again while waiting." : "File đang xử lý nền. Giữ tab này mở, không cần tải lại file trong lúc chờ."}</small>
+              </div>}
+            </div>}
             {scanMode === "image" && (
               <label className={`scan-upload-zone ${imagePreview ? "has-file" : ""}`}>
                 <input type="file" accept="image/*" onChange={onImageSelect} />
@@ -633,11 +777,17 @@ export default function ScanPage({
                 <small className={urlInput.trim() && !urlIsValid ? "scan-input-error" : ""}>
                   {urlInput.trim() && !urlIsValid
                     ? (en ? "Enter a valid URL or domain, such as https://example.com/login." : "Hãy nhập URL hoặc tên miền hợp lệ, ví dụ https://example.com/login.")
-                    : (en ? "Only the URL structure is analyzed; the link is never opened." : "Hệ thống chỉ phân tích cấu trúc URL, không tự mở liên kết.")}
+                    : (en ? "Open the website in a separate browser, read its displayed content and capture a screenshot to explain the risk." : "Hệ thống tự mở website bằng trình duyệt riêng, đọc nội dung hiển thị và chụp ảnh để giải thích mức độ rủi ro.")}
                 </small>
               </label>
             )}
 
+            {scanMode === "email" && <label className="scan-upload-zone">
+              <input type="file" accept=".eml,message/rfc822" onChange={handleDocumentSelect} />
+              <span className="scan-upload-icon">@</span>
+              <strong>{documentFile?.name || (en ? "Choose an email file" : "Chọn file email")}</strong>
+              <small>EML · {en ? "UP TO 5 MB · SENDER / REPLY-TO / ATTACHMENTS" : "TỐI ĐA 5 MB · NGƯỜI GỬI / REPLY-TO / TỆP ĐÍNH KÈM"}</small>
+            </label>}
             {scanMode === "pdf" && (
               <label className={`scan-upload-zone scan-pdf-zone ${documentFile ? "has-file" : ""}`}>
                 <input type="file" accept="application/pdf,.pdf" onChange={handleDocumentSelect} />
@@ -688,7 +838,8 @@ export default function ScanPage({
       </div>
       </div>
 
-      {result && <ResultConsole result={result} apiBase={apiBase} language={language} />}
+      {result && <ResultConsole result={result} apiBase={apiBase} language={language} mediaFile={mediaFile} imageSource={imageSource} />}
+      {result && <ExplanationRating key={result.scan_id || result.created_at} result={result} token={token} apiBase={apiBase} language={language} />}
 
       {isCameraOpen && (
         <div className="camera-modal-backdrop scan-camera-backdrop">

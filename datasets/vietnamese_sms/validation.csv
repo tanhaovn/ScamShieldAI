@@ -1,0 +1,13 @@
+message_id,message,label,label_id,scam_type,source,collected_at,anonymized,verified,origin,split
+VNSCAM-0038,"Sáng mai mình ghé thư viện mượn sách Giải tích, cậu có đi cùng không?",legitimate,0,none,daily_chat_vn_02,2026-12-01,true,false,synthetic_fixture,validation
+VNSCAM-0039,"Cảm ơn anh chị đã gửi biên bản cuộc họp hôm qua, em đã lưu vào thư mục dự án.",legitimate,0,none,daily_chat_vn_02,2026-12-01,true,false,synthetic_fixture,validation
+VNSCAM-0040,Lưu ý an toàn bảo mật: Ngân hàng không bao giờ gửi đường link yêu cầu khách hàng nhập mật khẩu hay mã OTP.,legitimate,0,none,bank_safety_advisory_02,2026-12-01,true,false,synthetic_fixture,validation
+VNSCAM-0041,Bộ phận Thu mua gửi bảng báo giá 3 nhà cung cấp thiết bị mạng để Ban Giám đốc xem xét phê duyệt vào tuần sau.,legitimate,0,none,sme_office_vn_02,2026-12-01,true,false,synthetic_fixture,validation
+VNSCAM-0042,Nhắc lịch nộp báo cáo tiến độ công việc tháng 12 trước thứ Sáu trên hệ thống quản trị nội bộ.,legitimate,0,none,sme_office_vn_02,2026-12-01,true,false,synthetic_fixture,validation
+VNSCAM-0043,Bạn vừa đặt lịch cắt tóc thành công lúc 18:30 tối thứ Bảy. Hẹn gặp bạn tại tiệm.,legitimate,0,none,ecommerce_notice_02,2026-12-01,true,false,synthetic_fixture,validation
+VNSCAM-0044,"Hệ thống phát hiện đăng nhập lạ. Tài khoản bị khóa tạm thời, vui lòng đăng nhập tại <URL> và nhập mã OTP xác nhận.",scam,1,phishing,scam_otp_bank_02,2026-12-01,true,false,synthetic_fixture,validation
+VNSCAM-0045,"Tôi là điều tra viên Công an TP, hồ sơ định danh của anh dính líu vụ án lừa đảo. Chuyển khoản ngay 15 triệu để chứng minh trong sạch.",scam,1,impersonation,scam_police_gov_02,2026-12-01,true,false,synthetic_fixture,validation
+VNSCAM-0046,Cần tuyển cộng tác viên làm việc tại nhà. Nạp 1.000.000đ làm nhiệm vụ đơn đôi nhận ngay hoa hồng 35% rút về ngân hàng tức thì.,scam,1,job_scam,scam_job_task_02,2026-12-01,true,false,synthetic_fixture,validation
+VNSCAM-0047,Đề nghị phòng kế toán thanh toán hóa đơn chưa thanh toán quá hạn 42 triệu sang tài khoản thụ hưởng mới trên mã QR đính kèm trong vòng 2 giờ.,scam,1,fake_invoice,scam_invoice_sme_02,2026-12-01,true,false,synthetic_fixture,validation
+VNSCAM-0048,"Canh bao: tk ngan hang tam khoa, vui long xac thuc tk va gui 0tp ngay lap tuc qua t.me/hotro_nhanh.",scam,1,phishing,scam_evasion_02,2026-12-01,true,false,synthetic_fixture,validation
+VNSCAM-0049,"Chị ơi em vừa gọi video Zalo thoáng qua đó mạng yếu quá bị tắt, cho em mượn gấp 10 triệu chuyển vào số tài khoản bạn em <CCCD> chiều em trả ngay.",scam,1,impersonation,scam_deepfake_call_02,2026-12-01,true,false,synthetic_fixture,validation

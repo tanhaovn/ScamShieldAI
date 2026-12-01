@@ -5,6 +5,7 @@ const primaryItems = [
   { page: "scan", vi: "Kiểm tra lừa đảo", en: "Scam check", icon: "scan" },
   { page: "statistics", vi: "Thống kê", en: "Statistics", icon: "chart" },
   { page: "history", vi: "Lịch sử", en: "History", icon: "history" },
+  { page: "incidents", vi: "Sự cố SMEs", en: "SME incidents", icon: "file" },
   { page: "profile", vi: "Cá nhân", en: "Profile", icon: "user" },
 ];
 
@@ -205,7 +206,7 @@ export default function Navbar({ activePage, navigate, user, onLogout, onLogin, 
             title={isEnglish ? "Open profile" : "Mở trang cá nhân"}
             aria-label={`${isEnglish ? "Open profile for" : "Mở trang cá nhân của"} ${displayName || user.email}`}
           >
-            <span className="user-avatar">{initials}</span>
+            <span className="user-avatar">{user.avatar_url ? <img src={user.avatar_url} alt="" /> : initials}</span>
             <span className="sidebar-user-copy">
               <strong>{displayName || (isEnglish ? "User" : "Người dùng")}</strong>
               <small>{isAdmin ? (isEnglish ? "Administrator" : "Quản trị viên") : isSignedIn ? (isEnglish ? "Account history synced" : "Lịch sử đã đồng bộ") : (isEnglish ? "History saved on device" : "Lịch sử lưu trên thiết bị")}</small>

@@ -68,7 +68,7 @@ def _analyze_with_model(image_path: str, model) -> DeepfakeResult:
     fake_score = 0.0
     for pred in predictions:
         label = pred["label"].lower()
-        if "fake" in label or "deepfake" in label or "ai" in label or "generated" in label:
+        if label.replace('_', '-').strip() in {'fake', 'deepfake', 'ai', 'ai-generated', 'generated', 'synthetic', 'artificial'}:
             fake_score = max(fake_score, pred["score"])
 
     is_fake = fake_score > 0.5
@@ -92,9 +92,25 @@ def _analyze_with_fft_heuristic(image_path: str) -> DeepfakeResult:
     Fallback không cần model: phân tích năng lượng miền tần số cao bằng FFT.
     Ảnh AI-generated/deepfake thường có pattern lưới đều đặn ở tần số cao
     (artifact từ upsampling), khác với nhiễu tự nhiên của ảnh chụp camera thật.
+    Lưu ý: Ảnh chụp màn hình giao diện/văn bản (nhiều vùng nền phẳng + chữ sắc cạnh)
+    tự nhiên có năng lượng tần số cao lớn do font chữ nên cần loại trừ để tránh báo giả.
     """
-    image = Image.open(image_path).convert("L")  # chuyển grayscale để đơn giản hóa
+    image = Image.open(image_path).convert("L")
     arr = np.array(image, dtype=np.float64)
+
+    # Detect flat digital UI screenshots / text documents (large ratio of zero local gradient)
+    if arr.shape[0] >= 32 and arr.shape[1] >= 32:
+        gx = np.abs(np.diff(arr, axis=1))
+        gy = np.abs(np.diff(arr, axis=0))
+        flat_ratio = float((np.mean(gx < 1.5) + np.mean(gy < 1.5)) / 2.0)
+        if flat_ratio >= 0.58:
+            return DeepfakeResult(
+                is_likely_fake=False,
+                confidence=0.0,
+                method="heuristic_fft",
+                risk_contribution=0,
+                note="Ảnh dạng chụp màn hình/văn bản kỹ thuật số nên không áp dụng cảnh báo deepfake tần số.",
+            )
 
     f_transform = np.fft.fft2(arr)
     f_shift = np.fft.fftshift(f_transform)
@@ -102,7 +118,6 @@ def _analyze_with_fft_heuristic(image_path: str) -> DeepfakeResult:
 
     h, w = magnitude.shape
     center_h, center_w = h // 2, w // 2
-    # vùng lõi trung tâm = tần số thấp, vùng rìa = tần số cao
     radius = min(h, w) // 4
 
     y, x = np.ogrid[:h, :w]
@@ -114,13 +129,11 @@ def _analyze_with_fft_heuristic(image_path: str) -> DeepfakeResult:
     low_energy = float(np.mean(magnitude[low_freq_mask]))
     high_energy = float(np.mean(magnitude[high_freq_mask]))
 
-    # tỷ lệ năng lượng cao/thấp bất thường cao có thể là dấu hiệu artifact nhân tạo
     ratio = high_energy / max(low_energy, 1e-6)
 
-    # ngưỡng này CHỈ MANG TÍNH THAM KHẢO, cần tinh chỉnh với dữ liệu thật
-    is_suspicious = ratio > 0.15
-    confidence = min(ratio / 0.3, 1.0) if is_suspicious else round(ratio / 0.15, 2)
-    risk = int(confidence * 15) if is_suspicious else 0  # heuristic nên risk cap thấp hơn model thật
+    is_suspicious = ratio > 0.24
+    confidence = min(ratio / 0.42, 1.0) if is_suspicious else round(ratio / 0.24, 2)
+    risk = int(confidence * 15) if is_suspicious else 0
 
     return DeepfakeResult(
         is_likely_fake=is_suspicious,
@@ -128,9 +141,9 @@ def _analyze_with_fft_heuristic(image_path: str) -> DeepfakeResult:
         method="heuristic_fft",
         risk_contribution=risk,
         note=(
-            "[Heuristic - độ tin cậy thấp] Phát hiện pattern tần số cao bất thường, "
-            "có thể là dấu hiệu ảnh qua xử lý AI. Khuyến nghị xác minh thêm bằng model chuyên dụng."
+            "[Tín hiệu tham khảo] Ảnh có phân bố tần số khác thường so với ảnh chụp tự nhiên; "
+            "cần kiểm tra thêm nếu đây là ảnh chân dung/giấy tờ."
             if is_suspicious
-            else "[Heuristic - độ tin cậy thấp] Không phát hiện pattern tần số bất thường rõ rệt."
+            else "Không phát hiện bất thường tần số đáng kể trên ảnh."
         ),
     )

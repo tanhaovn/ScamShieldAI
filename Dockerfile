@@ -40,6 +40,7 @@ RUN pip install --no-cache-dir --upgrade pip && \
 # Copy and install Python requirements
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+RUN python -m playwright install --with-deps chromium
 
 # Copy source code, trained models, and tessdata
 COPY backend/ /app/backend/

@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import json
+import shutil
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -20,30 +22,36 @@ SAMPLES = ROOT / "tests" / "fixtures" / "images"
 
 def main() -> int:
     rows: list[dict] = []
-    for expected, folder in (("an_toan", "an_toan_safe"), ("nguy_hiem", "lua_dao_scam")):
-        for path in sorted((SAMPLES / folder).glob("*")):
-            text, _boxes = extract_text_and_boxes(str(path))
-            payload = _analyze_content_payload(
-                text,
-                image_path=str(path),
-                qr_codes=decode_qr_codes(str(path)),
-            )
-            rows.append(
-                {
-                    "file": path.name,
-                    "expected": expected,
-                    "status": 200,
-                    "level": payload.get("risk_level"),
-                    "score": payload.get("risk_score"),
-                    "text": (payload.get("extracted_text") or "")[:120].replace("\n", " "),
-                    "text_score": payload.get("text_risk_score"),
-                    "url_score": payload.get("phishvn_url_risk_score"),
-                    "image_score": payload.get("image_model_score"),
-                    "visual_score": payload.get("visual_risk_score"),
-                    "vlm_score": (payload.get("vlm_analysis") or {}).get("risk_score"),
-                    "vlm_verdict": (payload.get("vlm_analysis") or {}).get("verdict"),
-                }
-            )
+    with TemporaryDirectory(prefix="eval-samples-") as tmp_dir:
+        tmp_root = Path(tmp_dir)
+        for expected, folder in (("an_toan", "an_toan_safe"), ("nguy_hiem", "lua_dao_scam")):
+            for path in sorted((SAMPLES / folder).glob("*")):
+                if path.name.endswith(".gradcam.jpg") or not path.is_file():
+                    continue
+                work_copy = tmp_root / f"{folder}_{path.name}"
+                shutil.copyfile(path, work_copy)
+                text, _boxes = extract_text_and_boxes(str(work_copy))
+                payload = _analyze_content_payload(
+                    text,
+                    image_path=str(work_copy),
+                    qr_codes=decode_qr_codes(str(work_copy)),
+                )
+                rows.append(
+                    {
+                        "file": path.name,
+                        "expected": expected,
+                        "status": 200,
+                        "level": payload.get("risk_level"),
+                        "score": payload.get("risk_score"),
+                        "text": (payload.get("extracted_text") or "")[:120].replace("\n", " "),
+                        "text_score": payload.get("text_risk_score"),
+                        "url_score": payload.get("phishvn_url_risk_score"),
+                        "image_score": payload.get("image_model_score"),
+                        "visual_score": payload.get("visual_risk_score"),
+                        "vlm_score": (payload.get("vlm_analysis") or {}).get("risk_score"),
+                        "vlm_verdict": (payload.get("vlm_analysis") or {}).get("verdict"),
+                    }
+                )
 
     def is_correct(row: dict) -> bool:
         if row["expected"] == "an_toan":

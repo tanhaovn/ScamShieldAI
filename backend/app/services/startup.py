@@ -1,3 +1,4 @@
+from sqlalchemy import inspect, text
 from sqlalchemy.orm import Session
 
 from backend.app.core.config import ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_SEED_ENABLED
@@ -44,8 +45,20 @@ def seed_default_categories(db: Session) -> None:
     db.commit()
 
 
+def ensure_schema_columns() -> None:
+    inspector = inspect(engine)
+    if "user_profiles" in inspector.get_table_names():
+        columns = {col["name"] for col in inspector.get_columns("user_profiles")}
+        if "account_type" not in columns:
+            with engine.begin() as conn:
+                conn.execute(
+                    text("ALTER TABLE user_profiles ADD COLUMN account_type VARCHAR(20) NOT NULL DEFAULT 'personal'")
+                )
+
+
 def initialize_database() -> None:
     Base.metadata.create_all(bind=engine)
+    ensure_schema_columns()
     db = SessionLocal()
     try:
         seed_default_categories(db)

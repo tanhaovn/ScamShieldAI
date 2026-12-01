@@ -1,0 +1,8 @@
+DỮ LIỆU GIẢ LẬP ĐỂ KIỂM THỬ — giọng tổng hợp, không phải cuộc gọi thực.
+5 file WAV mono 16 kHz, mỗi file đúng 30 giây.
+01–03: tình huống có dấu hiệu lừa đảo.
+04: cảnh báo phòng tránh; cần hiểu ngữ cảnh phủ định và trích dẫn.
+05: hội thoại bình thường với quy trình xác minh.
+Lời thoại và nhãn kỳ vọng nằm trong manifest.json và các file TXT.
+Nhãn kỳ vọng dùng cho nội dung; không dùng bộ này để đánh giá khả năng phát hiện deepfake.
+Thời lượng được chuẩn hóa bằng điều chỉnh tốc độ phát và thêm khoảng lặng.

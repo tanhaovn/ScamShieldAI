@@ -47,7 +47,7 @@ export default function OverviewPage({ history, user, onStartScan, onOpenStatist
           <p className="console-hero-lead">{en ? "Check a suspicious image, message, link or document before you trust, reply or make a payment." : "Kiểm tra hình ảnh, tin nhắn, đường link hoặc tài liệu đáng ngờ trước khi bạn tin tưởng, phản hồi hay chuyển tiền."}</p>
           <div className="console-hero-actions">
             <button onClick={onStartScan}><Icon name="scan" /> {en ? "Start a safety check" : "Bắt đầu kiểm tra"}</button>
-            <span><i /> {en ? "Image · Message · URL · PDF" : "Ảnh · Tin nhắn · URL · PDF"}</span>
+            <span><i /> {en ? "Image · Audio / Video · URL · PDF" : "Ảnh · Âm thanh / Video · URL · PDF"}</span>
           </div>
         </div>
 
@@ -79,9 +79,9 @@ export default function OverviewPage({ history, user, onStartScan, onOpenStatist
           {[
             ["image", en ? "Images & QR" : "Hình ảnh & QR", en ? "Read text, QR codes and visual warning signs." : "Đọc văn bản, mã QR và dấu hiệu bất thường trên ảnh."],
             ["link", en ? "Links & domains" : "Link & tên miền", en ? "Review URL structure and security intelligence." : "Đối chiếu cấu trúc URL và nguồn dữ liệu an toàn."],
-            ["eye", en ? "Messages & email" : "Tin nhắn & email", en ? "Spot impersonation, urgency and payment traps." : "Phát hiện mạo danh, thúc ép và bẫy chuyển tiền."],
+            ["eye", en ? "Audio & video" : "Âm thanh & video", en ? "Spot impersonation, urgency and payment traps." : "Phát hiện mạo danh, thúc ép và bẫy chuyển tiền."],
             ["brain", en ? "PDF documents" : "Tài liệu PDF", en ? "Extract and review notices, invoices and forms." : "Trích xuất và kiểm tra giấy báo, hóa đơn và biểu mẫu."],
-          ].map(([icon, title, copy], index) => <button type="button" onClick={() => onStartScan(["image", "url", "text", "pdf"][index])} key={title}><span><Icon name={icon} /></span><strong>{title}</strong><p>{copy}</p></button>)}
+          ].map(([icon, title, copy], index) => <button type="button" onClick={() => onStartScan(["image", "url", "media", "pdf"][index])} key={title}><span><Icon name={icon} /></span><strong>{title}</strong><p>{copy}</p></button>)}
         </div>
       </section>
 

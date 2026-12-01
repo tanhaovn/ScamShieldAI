@@ -22,6 +22,17 @@ class User(Base):
     training_dataset = relationship("TrainingDataset", back_populates="uploader")
     logs = relationship("SystemActivityLog", back_populates="admin")
     auth_identities = relationship("AuthIdentity", back_populates="user", cascade="all, delete-orphan")
+    profile = relationship("UserProfile", uselist=False, cascade="all, delete-orphan")
+
+
+class UserProfile(Base):
+    """Optional profile media and account type, supported on existing user databases."""
+
+    __tablename__ = "user_profiles"
+
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    avatar_url = Column(Text, nullable=True)
+    account_type = Column(String(20), nullable=False, default="personal")
 
 
 class AuthIdentity(Base):
@@ -174,3 +185,54 @@ class VisitorDevice(Base):
     visit_count = Column(Integer, nullable=False, default=1)
     first_seen_at = Column(TIMESTAMP, server_default=func.now())
     last_seen_at = Column(TIMESTAMP, server_default=func.now(), onupdate=func.now())
+
+
+class Organization(Base):
+    __tablename__ = 'organizations'
+    id = Column(Integer, primary_key=True)
+    name = Column(String(160), nullable=False)
+    created_at = Column(TIMESTAMP, server_default=func.now())
+
+
+class OrganizationMember(Base):
+    __tablename__ = 'organization_members'
+    organization_id = Column(Integer, ForeignKey('organizations.id', ondelete='CASCADE'), primary_key=True)
+    user_id = Column(Integer, ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
+    role = Column(String(20), nullable=False, default='member')
+
+
+class Incident(Base):
+    __tablename__ = 'incidents'
+    id = Column(Integer, primary_key=True)
+    organization_id = Column(Integer, ForeignKey('organizations.id', ondelete='CASCADE'), nullable=False, index=True)
+    created_by = Column(Integer, ForeignKey('users.id'), nullable=False)
+    scan_id = Column(Integer, ForeignKey('scan_history.id', ondelete='SET NULL'))
+    title = Column(String(200), nullable=False)
+    status = Column(String(20), nullable=False, default='open')
+    priority = Column(String(20), nullable=False, default='medium')
+    assignee_id = Column(Integer, ForeignKey('users.id'))
+    risk_score = Column(Integer, nullable=False)
+    evidence = Column(JSON, nullable=False)
+    created_at = Column(TIMESTAMP, server_default=func.now())
+    updated_at = Column(TIMESTAMP, server_default=func.now(), onupdate=func.now())
+
+
+class IncidentEvent(Base):
+    __tablename__ = 'incident_events'
+    id = Column(Integer, primary_key=True)
+    incident_id = Column(Integer, ForeignKey('incidents.id', ondelete='CASCADE'), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey('users.id'), nullable=False)
+    action = Column(String(40), nullable=False)
+    note = Column(Text)
+    created_at = Column(TIMESTAMP, server_default=func.now())
+
+
+class ExplanationRating(Base):
+    __tablename__ = 'explanation_ratings'
+    __table_args__ = (UniqueConstraint('scan_id', 'user_id', name='uq_explanation_rating'),)
+    id = Column(Integer, primary_key=True)
+    scan_id = Column(Integer, ForeignKey('scan_history.id', ondelete='CASCADE'), nullable=False)
+    user_id = Column(Integer, ForeignKey('users.id', ondelete='CASCADE'), nullable=False)
+    usefulness = Column(Integer, nullable=False)
+    note = Column(Text)
+    created_at = Column(TIMESTAMP, server_default=func.now())

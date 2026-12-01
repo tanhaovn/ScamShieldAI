@@ -53,6 +53,13 @@ def decode_token(token: str) -> int:
     return int(payload["sub"])
 
 
+def resolve_account_type(user: User) -> str:
+    if user.role == "admin":
+        return "sme"
+    raw = user.profile.account_type if user.profile else None
+    return raw if raw in {"personal", "sme"} else "personal"
+
+
 def auth_response(user: User) -> dict:
     return {
         "token": create_token(user.id),
@@ -60,6 +67,8 @@ def auth_response(user: User) -> dict:
             "id": user.id,
             "email": user.email,
             "full_name": user.full_name,
+            "avatar_url": user.profile.avatar_url if user.profile else None,
             "role": user.role,
+            "account_type": resolve_account_type(user),
         },
     }

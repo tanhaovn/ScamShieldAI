@@ -40,6 +40,7 @@ def _user(*, active=True):
         full_name="White Box User",
         role="user",
         is_active=active,
+        profile=None,
     )
 
 
@@ -67,6 +68,7 @@ def test_token_and_auth_response_roundtrip():
         "id": 17,
         "email": "whitebox@example.test",
         "full_name": "White Box User",
+        "avatar_url": None,
         "role": "user",
     }
 

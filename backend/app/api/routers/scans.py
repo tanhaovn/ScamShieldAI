@@ -19,6 +19,7 @@ from backend.app.ocr.ocr_service import extract_text_and_boxes, get_image_dimens
 from backend.app.schemas.scan import BatchUrlRequest, ExplanationFollowupRequest, TextCheckRequest, UrlCheckRequest
 from backend.app.services.analysis import analyze_content_payload, local_analysis_response
 from backend.app.services.history import account_analysis_response, save_scan_history
+from backend.app.services.url_analysis import analyze_url_payload
 from backend.app.visual.qr_analysis import decode_qr_codes
 
 
@@ -78,7 +79,7 @@ def check_url(
             status_code=422,
             detail="URL không hợp lệ. Ví dụ đúng: https://example.com/login",
         )
-    analysis = analyze_content_payload(url)
+    analysis = analyze_url_payload(url)
     filename = url[:180]
     if current_user:
         row = save_scan_history(

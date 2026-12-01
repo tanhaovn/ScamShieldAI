@@ -145,6 +145,14 @@ Nếu khởi động lỗi, xem thông báo trong cửa sổ và hai file
 `runtime/online-backend.log`, `runtime/online-cloudflared.log`.
 Nếu báo `lookup api.trycloudflare.com: no such host`, kiểm tra kết nối và DNS.
 
+Nếu Cloudflare trả `429 ... Tunnelstore request failed` lúc cấp link, script sẽ
+giữ backend chạy và in **Link website LOCAL** để dùng trên máy hiện tại.
+Script lưu khoảng nghỉ 5 phút tại `runtime/cloudflare-cooldown.json` để tránh
+xin link liên tục; đây không phải cam kết Cloudflare sẽ hết giới hạn sau 5 phút.
+Giữ cửa sổ mở khi dùng local, nhấn Ctrl+C để dừng. Có thể thử chạy lại chế độ
+online sau khoảng nghỉ. Quick Tunnel là link thử nghiệm; dùng Cloudflare Tunnel
+có tài khoản và tên miền cố định nếu cần vận hành ổn định.
+
 ## Test nhanh
 
 ```bash
@@ -170,6 +178,100 @@ curl -X POST "http://localhost:8000/check-document" \
 - Ảnh được OCR và tự động giải mã QR; nội dung QR không bị mở tự động.
 - PDF tối đa 15 MB và xử lý 10 trang đầu. PDF có lớp chữ được trích trực tiếp;
   PDF scan được chuyển thành ảnh để OCR và quét QR.
+
+### Kiểm tra nội dung bên trong đường link
+
+`POST /check-url` mở trang bằng Chromium riêng, chạy JavaScript để lấy tiêu đề,
+mô tả, văn bản và biểu mẫu đang hiển thị thực tế. Nội dung sau khi render được
+phân tích cùng URL bằng risk engine hiện có, kiểm tra biểu mẫu và trả về
+`webpage` với ảnh chụp, chuỗi chuyển hướng, thời gian kiểm tra và giới hạn thu thập.
+Ảnh và nội dung này cũng xuất hiện khi xem lại kết quả trong Lịch sử.
+API kiểm tra URL hàng loạt vẫn chỉ phân tích URL, không tải từng website.
+
+Cài bộ chụp ảnh cho môi trường có sẵn (script SETUP_PROJECT và Docker đã bao gồm):
+
+```powershell
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m playwright install chromium
+```
+
+Máy chủ thực hiện GET tới website được gửi kiểm tra và tài nguyên CSS/ảnh của nó;
+website có thể ghi nhận IP của máy chủ và URL được yêu cầu. Không gửi URL chứa
+token hoặc liên kết thực hiện thao tác riêng tư. Chỉ cho phép HTTP/HTTPS công khai
+trên cổng 80/443; địa chỉ nội bộ bị chặn ở mỗi lần chuyển hướng và tải tài nguyên.
+Kết nối được ghim vào IP đã kiểm tra để tránh DNS rebinding.
+
+Ảnh chụp và văn bản được lấy từ cùng một trang sau khi tải JavaScript/API GET.
+Trình duyệt không đăng nhập/gửi biểu mẫu; POST, iframe, service worker, worker,
+WebSocket, WebRTC và WebTransport bị chặn. Mọi HTTP GET đi qua transport ghim IP
+(không dùng kết nối mạng trực tiếp của Chromium), bao gồm chuyển hướng do script.
+Ảnh rộng 1280 px, chiều cao tối đa 2400 px; có thể xem bản lớn bằng cách bấm ảnh.
+Giới hạn 70 request và 24 MB mỗi lượt render, tối đa 2 MB mỗi tài nguyên sau giải nén.
+Website cần đăng nhập, CAPTCHA hoặc API POST có thể hiển thị thiếu nội dung.
+Khi không đọc được trang, kết quả báo chưa đủ dữ liệu và yêu cầu kiểm tra thêm;
+không coi lỗi tải trang hoặc thiếu cảnh báo là bằng chứng an toàn.
+
+### Kiểm tra âm thanh và video
+
+Tab **Âm thanh & Video** nhận MP3, WAV, M4A, MP4, MOV, WEBM, OGG, FLAC, MKV,
+tối đa 30 MB và 3 phút. API `POST /check-media` nhận multipart `file`.
+Giao diện dùng `POST /media-jobs` để nhận mã xử lý ngay sau khi tải file, rồi
+thăm dò `GET /media-jobs/{job_id}` bằng header `X-Scan-Token`. Khi đăng nhập,
+cả token phiên xử lý và đúng tài khoản ban đầu đều được yêu cầu để lấy kết quả.
+Luồng này tránh giữ một kết nối HTTP dài khi CPU đang chép lời qua Cloudflare.
+Tiến trình báo giai đoạn xử lý và số đoạn đã nhận dạng; giao diện thử lấy lại
+tiến trình khi mất mạng tạm thời và không tự tải lại file.
+
+Hàng đợi hiện chạy trong bộ nhớ của **một backend process**, tối đa hai file đang
+chạy/chờ; kết quả giữ tối đa 30 phút và 20 lượt đã hoàn tất. Khởi động lại backend
+sẽ làm mất phiên xử lý chưa lấy về. Kết quả tài khoản được ghi lịch sử một lần
+khi công việc hoàn tất; file gốc không được lưu lâu dài. Không dùng nhiều Uvicorn
+workers cho luồng này trước khi chuyển hàng đợi/trạng thái sang kho dữ liệu chung.
+Máy chủ giải mã bằng PyAV, dùng faster-whisper chép lời tiếng Việt trên CPU,
+phân tích nội dung cùng risk engine và các quy tắc thao túng hội thoại.
+Kết quả gồm bản chép lời có mốc thời gian, câu trích dẫn, lý do cảnh báo và
+khuyến nghị tạm dừng để xác minh khi phát hiện yêu cầu nhạy cảm.
+
+Chuẩn bị mô hình trước khi chạy (lần đầu cần mạng để tải model):
+
+```powershell
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe scripts/cache_speech_model.py
+```
+
+Ở chế độ Whisper, `SPEECH_MODEL=small` là mặc định; model được lưu tại `models/speech`.
+Để dùng Qwen3-ASR-0.6B INT8 cho tiếng Việt trên CPU Windows/Linux:
+
+```powershell
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe scripts/cache_speech_model.py --backend qwen3-onnx
+```
+
+Đặt `SPEECH_BACKEND=qwen3-onnx` trong `.env` rồi khởi động lại backend.
+Trọng số ONNX được phân phối trong bản phát hành Sherpa-ONNX chính thức
+`sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25`, chuyển từ Qwen3-ASR gốc;
+không phải bản tối ưu Snapdragon. Không tự đổi sang Whisper khi Qwen thiếu model.
+Mốc nghe lại của Qwen theo đoạn nói đã tách bằng Silero VAD, không phải căn chỉnh
+từng từ tiếng Việt. Hệ thống không tự sửa OTP, số tiền hay số tài khoản bằng LLM.
+Tên model thực tế được trả trong `media_analysis.transcription_model` và hiện trên giao diện.
+Có thể đặt lại `SPEECH_BACKEND=whisper` để so sánh với model cũ.
+
+Thị giác video: ứng viên để đánh giá tiếp là `Qwen/Qwen3-VL-2B-Instruct`
+(đọc chữ, hiểu ảnh/chuỗi khung hình). Đây không phải bộ phát hiện deepfake.
+Không nạp thêm VLM lớn đồng thời với ASR trên máy CPU 8 GB khi chưa đo bộ nhớ;
+nên chạy dịch vụ thị giác riêng hoặc máy có GPU. Video hiện tại được tách âm thanh
+để chép lời, chưa đưa hình ảnh từng khung vào VLM.
+
+Chép lời chạy cục bộ. Không lưu file âm thanh/video gốc trong uploads/database;
+chỉ lưu bản chép lời và bằng chứng theo cơ chế lịch sử khách/tài khoản hiện có.
+Nghe lại từ mốc thời gian chỉ khả dụng khi file còn được chọn trong lượt kiểm tra.
+
+Đây là phân tích **bản ghi tải lên**, chưa tích hợp cuộc gọi Zoom/Meet/Teams trực tiếp.
+Deepfake giọng nói/khuôn mặt trả về `not_assessed`, không suy luận từ nội dung lời nói.
+Quy tắc đổi tài khoản/bỏ phê duyệt chỉ là dấu hiệu cần kiểm tra; chưa xác nhận vi phạm
+chính sách doanh nghiệp khi chưa có chính sách cấu hình. Chép lời có thể sai hoặc
+bỏ sót; phải nghe lại bằng chứng và đo độ chính xác trên dữ liệu độc lập trước khi
+dùng điểm số để tự động quyết định giao dịch.
 
 Kết quả khách do frontend lưu trong `localStorage`. Người dùng hoặc Admin đã đăng
 nhập lấy lịch sử tài khoản bằng JWT:

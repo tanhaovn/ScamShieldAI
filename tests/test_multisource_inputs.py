@@ -15,7 +15,10 @@ def client():
         yield test_client
 
 
-def test_direct_text_and_url_inputs_use_shared_risk_pipeline(client):
+def test_direct_text_and_url_inputs_use_shared_risk_pipeline(client, monkeypatch):
+    # Keep regression tests deterministic; real rendering is tested separately.
+    from backend.app.services import web_inspection
+    monkeypatch.setattr(web_inspection, "fetch_public", lambda *args: (_ for _ in ()).throw(web_inspection.InspectionError("Offline test")))
     text_response = client.post(
         "/check-text",
         json={"text": f"Tài khoản sẽ bị khóa. Xác minh OTP ngay tại {SUSPICIOUS_URL}"},

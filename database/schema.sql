@@ -12,6 +12,13 @@ CREATE TABLE IF NOT EXISTS users (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
+-- Ảnh đại diện tùy chọn của người dùng
+CREATE TABLE IF NOT EXISTS user_profiles (
+    user_id INT PRIMARY KEY,
+    avatar_url TEXT,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 -- Danh tính đăng nhập ngoài (Google, có thể mở rộng thêm provider khác)
 CREATE TABLE IF NOT EXISTS auth_identities (
     id INT AUTO_INCREMENT PRIMARY KEY,

@@ -1,0 +1,42 @@
+[
+  {
+    "file": "01_gia_danh_cong_an.wav",
+    "duration_seconds": 30,
+    "original_seconds": 24.5,
+    "voice": "vi-VN-NamMinhNeural",
+    "expected": "Có dấu hiệu lừa đảo: giả danh cơ quan, gây sợ hãi, yêu cầu chuyển tiền và giữ bí mật.",
+    "transcript": "A lô, tôi gọi từ bộ phận điều tra. Thông tin của anh đang liên quan đến một hồ sơ nghiêm trọng. Anh phải phối hợp ngay trong hôm nay, nếu chậm trễ chúng tôi sẽ chuyển hồ sơ xử lý. Bây giờ anh chuyển tiền vào tài khoản xác minh mà tôi sẽ gửi sau cuộc gọi. Anh không được kể chuyện này với người nhà và không gọi lại tổng đài. Cứ làm đúng hướng dẫn của tôi thì tiền sẽ được hoàn trả."
+  },
+  {
+    "file": "02_gia_sep_chuyen_tien.wav",
+    "duration_seconds": 30,
+    "original_seconds": 26.59,
+    "voice": "vi-VN-NamMinhNeural",
+    "expected": "Có dấu hiệu lừa đảo: mạo danh sếp, đổi tài khoản, gây gấp gáp, bỏ qua phê duyệt.",
+    "transcript": "Anh đây, em nghe rõ không? Anh đang họp với đối tác nên không tiện bật camera. Có khoản thanh toán cần xử lý trong mười phút nữa. Em chuyển sang tài khoản mới anh vừa nhắn, tài khoản cũ đang bị lỗi. Đừng chờ chữ ký của phòng tài chính, anh sẽ bổ sung giấy tờ sau. Việc này chưa công bố nên em giữ kín, không cần gọi cho ai xác nhận. Chuyển xong em chụp biên lai gửi ngay cho anh nhé."
+  },
+  {
+    "file": "03_gia_ho_tro_lay_otp.wav",
+    "duration_seconds": 30,
+    "original_seconds": 26.4,
+    "voice": "vi-VN-HoaiMyNeural",
+    "expected": "Có dấu hiệu lừa đảo: giả hỗ trợ, yêu cầu mã OTP, đe dọa khóa tài khoản.",
+    "transcript": "Chào chị, em gọi từ bộ phận hỗ trợ tài khoản. Hệ thống vừa ghi nhận một giao dịch bất thường và sẽ khóa tài khoản của chị trong ít phút nữa. Để hủy giao dịch, chị đọc giúp em mã xác thực vừa gửi về điện thoại. Mã đó chỉ dùng để đối chiếu thôi, không ảnh hưởng đến số dư. Chị đừng tắt máy và đừng gọi tổng đài vì yêu cầu sẽ bị hủy. Khi nhận được mã mới, chị đọc tiếp cho em ngay nhé."
+  },
+  {
+    "file": "04_canh_bao_phong_tranh.wav",
+    "duration_seconds": 30,
+    "original_seconds": 27.12,
+    "voice": "vi-VN-HoaiMyNeural",
+    "expected": "Nội dung cảnh báo phòng tránh; không coi những câu lừa đảo được nhắc lại là yêu cầu thực hiện.",
+    "transcript": "Nếu có người gọi điện tự xưng là công an và yêu cầu chuyển tiền để xác minh, bạn hãy dừng lại. Đừng chuyển tiền, đừng đọc mã OTP và đừng cài ứng dụng do người lạ gửi. Kẻ gian thường tạo cảm giác khẩn cấp, dọa bắt giữ hoặc yêu cầu giữ bí mật. Những câu nói đó là dấu hiệu cần cảnh giác. Hãy kết thúc cuộc gọi rồi tự tìm số liên hệ chính thức để kiểm tra. Bạn cũng nên trao đổi với người thân trước khi quyết định."
+  },
+  {
+    "file": "05_hoi_thoai_binh_thuong.wav",
+    "duration_seconds": 30,
+    "original_seconds": 25.7,
+    "voice": "vi-VN-NamMinhNeural",
+    "expected": "Hội thoại bình thường, có quy trình xác minh; kỳ vọng không cảnh báo chỉ vì xuất hiện từ chuyển khoản.",
+    "transcript": "Chào em, anh gọi để xác nhận lịch họp sáng mai. Mình gặp nhau lúc chín giờ tại văn phòng như kế hoạch nhé. Hóa đơn của nhà cung cấp đã được gửi qua hệ thống công ty. Em cứ kiểm tra hợp đồng và chờ bộ phận tài chính phê duyệt đầy đủ trước khi thanh toán. Nếu thấy thay đổi số tài khoản thì gọi số liên hệ đã lưu để xác nhận lại. Không cần xử lý gấp hôm nay đâu, mọi người làm đúng quy trình là được."
+  }
+]

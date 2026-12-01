@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { prepareAvatar } from "../../utils/avatar";
 import "../account-pages.css";
 
 const iconPaths = {
@@ -42,18 +43,34 @@ export default function ProfilePage({
   models = [],
   logs = [],
   onUpdateProfile,
+  onChangePassword,
   language = "vi",
 }) {
   const en = language === "en";
   const [editing, setEditing] = useState(false);
   const [mobilePanel, setMobilePanel] = useState("info");
   const [fullName, setFullName] = useState(user.full_name || "");
+  const [accountType, setAccountType] = useState(user.account_type === "sme" ? "sme" : "personal");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [avatar, setAvatar] = useState(user.avatar_url || null);
+  const [readingAvatar, setReadingAvatar] = useState(false);
+  const [passwords, setPasswords] = useState({ current: "", next: "", confirm: "" });
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState("");
+  const [passwordMessage, setPasswordMessage] = useState("");
   const displayName = en && user.full_name === "Người dùng khách" ? "Guest user" : user.full_name;
 
   useEffect(() => setFullName(user.full_name || ""), [user.full_name]);
+  useEffect(() => setAccountType(user.account_type === "sme" ? "sme" : "personal"), [user.account_type]);
+  useEffect(() => setAvatar(user.avatar_url || null), [user.avatar_url]);
+  useEffect(() => {
+    setPasswords({ current: "", next: "", confirm: "" });
+    setPasswordError("");
+    setPasswordMessage("");
+    setEditing(false);
+  }, [user.id]);
 
   const initials = (displayName || user.email || "U")
     .split(/\s+/)
@@ -100,6 +117,7 @@ export default function ProfilePage({
 
   async function handleSave(event) {
     event.preventDefault();
+    if (saving || readingAvatar) return;
     const normalized = fullName.trim().replace(/\s+/g, " ");
     if (normalized.length < 2) {
       setError(en ? "Display name must contain at least 2 characters." : "Tên hiển thị phải có ít nhất 2 ký tự.");
@@ -109,7 +127,7 @@ export default function ProfilePage({
     setError("");
     setMessage("");
     try {
-      await onUpdateProfile(normalized);
+      await onUpdateProfile(normalized, avatar, !isGuest && !isAdmin ? accountType : undefined);
       setEditing(false);
       setMessage(en ? "Profile updated." : "Hồ sơ đã được cập nhật.");
     } catch (saveError) {
@@ -119,20 +137,64 @@ export default function ProfilePage({
     }
   }
 
+  async function handleAvatar(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setReadingAvatar(true);
+    setError("");
+    try {
+      setAvatar(await prepareAvatar(file));
+    } catch (readError) {
+      setError(readError.message || (en ? "Unable to read image." : "Không đọc được ảnh."));
+    } finally {
+      setReadingAvatar(false);
+    }
+  }
+
+  async function handlePasswordChange(event) {
+    event.preventDefault();
+    if (changingPassword) return;
+    setPasswordError("");
+    setPasswordMessage("");
+    if (passwords.next.length < 8 || passwords.next.length > 128) {
+      setPasswordError(en ? "New password must contain 8–128 characters." : "Mật khẩu mới phải có từ 8 đến 128 ký tự.");
+      return;
+    }
+    if (passwords.next !== passwords.confirm) {
+      setPasswordError(en ? "Password confirmation does not match." : "Xác nhận mật khẩu mới không khớp.");
+      return;
+    }
+    if (passwords.current === passwords.next) {
+      setPasswordError(en ? "New password must differ from your current password." : "Mật khẩu mới phải khác mật khẩu hiện tại.");
+      return;
+    }
+    setChangingPassword(true);
+    try {
+      await onChangePassword(passwords.current, passwords.next);
+      setPasswords({ current: "", next: "", confirm: "" });
+      setPasswordMessage(en ? "Password changed successfully." : "Đổi mật khẩu thành công.");
+    } catch (changeError) {
+      setPasswordError(changeError.message || (en ? "Unable to change password." : "Không thể đổi mật khẩu."));
+    } finally {
+      setChangingPassword(false);
+    }
+  }
+
   return (
     <div className={`profile-page account-design ${isAdmin ? "profile-admin" : "profile-user"}`} data-mobile-panel={mobilePanel}>
       <section className="profile-identity-hero">
         <div className="profile-simple-avatar" aria-hidden="true">
-          <span className="profile-avatar-large">{initials}</span>
+          <span className="profile-avatar-large">{user.avatar_url ? <img src={user.avatar_url} alt="" /> : initials}</span>
         </div>
 
         <div className="profile-hero-copy">
           <div className="profile-live-label"><i /> {isGuest ? (en ? "Profile stored on this device" : "Hồ sơ đang lưu trên thiết bị") : (en ? "Verified account" : "Tài khoản đã xác thực")}</div>
-          <span className="profile-role-chip">{isAdmin ? (en ? "Administrator" : "Quản trị viên") : (en ? "No sign-in required" : "Không cần đăng nhập")}</span>
+          <span className="profile-role-chip">{isAdmin ? (en ? "Administrator" : "Quản trị viên") : isGuest ? (en ? "No sign-in required" : "Không cần đăng nhập") : user.account_type === "sme" ? (en ? "Business (SME)" : "Doanh nghiệp (SME)") : (en ? "Personal" : "Cá nhân")}</span>
           <h2>{displayName || (en ? "Scam Detector user" : "Người dùng Scam Detector")}</h2>
           <p>{isAdmin
             ? (en ? "Manage account information and monitor system activity." : "Quản lý thông tin tài khoản và theo dõi hoạt động hệ thống.")
-            : (en ? "No account required. Analysis history stays private in this device's browser." : "Không cần tài khoản. Lịch sử phân tích được giữ riêng trên trình duyệt của thiết bị này.")}</p>
+            : isGuest ? (en ? "No account required. Analysis history stays private in this device's browser." : "Không cần tài khoản. Lịch sử phân tích được giữ riêng trên trình duyệt của thiết bị này.") : (en ? "Manage your profile, avatar and sign-in password." : "Quản lý thông tin cá nhân, ảnh đại diện và mật khẩu đăng nhập.")}</p>
           <div className="profile-hero-meta">
             <span><Icon name="mail" /> {isGuest ? (en ? "No email required" : "Không yêu cầu email") : user.email}</span>
             <span><Icon name="shield" /> {isGuest ? (en ? "Local data is active" : "Dữ liệu cục bộ đang hoạt động") : (en ? "Verified account" : "Tài khoản đã xác thực")}</span>
@@ -161,7 +223,7 @@ export default function ProfilePage({
           <div className="profile-panel-heading">
             <div><span>{en ? "YOUR INFORMATION" : "THÔNG TIN CỦA BẠN"}</span><h3>{en ? "Account information" : "Thông tin tài khoản"}</h3></div>
             {!editing && (
-              <button className="profile-edit-button" onClick={() => { setEditing(true); setMessage(""); }}>
+              <button className="profile-edit-button" onClick={() => { setEditing(true); setMessage(""); setError(""); }}>
                 <Icon name="edit" /> {en ? "Edit" : "Chỉnh sửa"}
               </button>
             )}
@@ -169,14 +231,55 @@ export default function ProfilePage({
 
           {editing ? (
             <form className="profile-edit-form" onSubmit={handleSave}>
+              <fieldset className="profile-avatar-editor" disabled={saving || readingAvatar}>
+                <legend>{en ? "Profile photo" : "Ảnh đại diện"}</legend>
+                <span className="profile-avatar-preview">{avatar ? <img src={avatar} alt={en ? "Avatar preview" : "Xem trước ảnh đại diện"} /> : initials}</span>
+                <label>
+                  <span>{en ? "Choose photo (JPG, PNG, WebP · max 5 MB)" : "Chọn ảnh (JPG, PNG, WebP · tối đa 5 MB)"}</span>
+                  <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleAvatar} />
+                </label>
+                {avatar && <button type="button" className="profile-cancel-button" onClick={() => setAvatar(null)}>{en ? "Remove photo" : "Xóa ảnh"}</button>}
+              </fieldset>
               <label>
                 <span>{en ? "Display name" : "Tên hiển thị"}</span>
-                <input value={fullName} onChange={(event) => setFullName(event.target.value)} maxLength="100" autoFocus />
+                <input value={fullName} onChange={(event) => setFullName(event.target.value)} maxLength="100" disabled={saving} autoFocus />
               </label>
-              {error && <p className="profile-form-error">{error}</p>}
+              {!isGuest && !isAdmin && (
+                <div>
+                  <span style={{ display: "block", marginBottom: "6px", fontSize: "0.78rem", fontWeight: 700 }}>{en ? "Account type" : "Loại tài khoản"}</span>
+                  <div className="auth-mode-tabs" role="radiogroup" aria-label={en ? "Account type" : "Loại tài khoản"} style={{ margin: 0 }}>
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={accountType === "personal"}
+                      className={accountType === "personal" ? "active" : ""}
+                      disabled={saving}
+                      onClick={() => setAccountType("personal")}
+                    >
+                      {en ? "Personal" : "Cá nhân"}
+                    </button>
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={accountType === "sme"}
+                      className={accountType === "sme" ? "active" : ""}
+                      disabled={saving}
+                      onClick={() => setAccountType("sme")}
+                    >
+                      {en ? "Business (SME)" : "Doanh nghiệp (SME)"}
+                    </button>
+                  </div>
+                  <small style={{ display: "block", marginTop: "6px", opacity: 0.8 }}>
+                    {accountType === "sme"
+                      ? (en ? "Enables .eml business email inspection on the Scam Check page." : "Hiển thị thêm mục kiểm tra file Email (.eml) trên trang Kiểm tra lừa đảo.")
+                      : (en ? "Hides .eml email tab to keep the check interface simple." : "Ẩn mục kiểm tra Email (.eml) để giao diện cá nhân gọn nhẹ.")}
+                  </small>
+                </div>
+              )}
+              {error && <p className="profile-form-error" role="alert">{error}</p>}
               <div className="profile-form-actions">
-                <button type="button" className="profile-cancel-button" onClick={() => { setEditing(false); setFullName(user.full_name || ""); setError(""); }}>{en ? "Cancel" : "Hủy"}</button>
-                <button type="submit" disabled={saving}>{saving ? (en ? "Saving..." : "Đang lưu...") : (en ? "Save changes" : "Lưu thay đổi")}</button>
+                <button type="button" disabled={saving || readingAvatar} className="profile-cancel-button" onClick={() => { setEditing(false); setFullName(user.full_name || ""); setAccountType(user.account_type === "sme" ? "sme" : "personal"); setAvatar(user.avatar_url || null); setError(""); }}>{en ? "Cancel" : "Hủy"}</button>
+                <button type="submit" disabled={saving || readingAvatar}>{readingAvatar ? (en ? "Reading photo..." : "Đang đọc ảnh...") : saving ? (en ? "Saving..." : "Đang lưu...") : (en ? "Save changes" : "Lưu thay đổi")}</button>
               </div>
             </form>
           ) : (
@@ -184,10 +287,10 @@ export default function ProfilePage({
               <div><span className="profile-info-icon"><Icon name="mail" /></span><p><small>{isGuest ? (en ? "Sign in" : "Đăng nhập") : (en ? "Sign-in email" : "Email đăng nhập")}</small><strong>{isGuest ? (en ? "No sign-in or registration required" : "Không yêu cầu đăng nhập hoặc đăng ký") : user.email}</strong></p><b>{isGuest ? (en ? "Not needed" : "Không cần") : (en ? "Verified" : "Đã xác minh")}</b></div>
               <div><span className="profile-info-icon"><Icon name="key" /></span><p><small>{en ? "Data protection" : "Cách bảo vệ dữ liệu"}</small><strong>{providerName}</strong></p><b>{en ? "Secure" : "An toàn"}</b></div>
               <div><span className="profile-info-icon"><Icon name="calendar" /></span><p><small>{isGuest ? (en ? "Started storing on device" : "Bắt đầu lưu trên thiết bị") : (en ? "Member since" : "Thành viên từ")}</small><strong>{formatDate(user.created_at, en ? "Not recorded" : "Chưa ghi nhận", language)}</strong></p><b>{en ? "Active" : "Đang dùng"}</b></div>
-              <div><span className="profile-info-icon"><Icon name="shield" /></span><p><small>{en ? "Access level" : "Quyền sử dụng"}</small><strong>{isAdmin ? (en ? "Administrator" : "Quản trị viên") : (en ? "Standard user" : "Người dùng thông thường")}</strong></p><b>{isAdmin ? (en ? "Admin" : "Quản trị") : (en ? "Basic" : "Cơ bản")}</b></div>
+              <div><span className="profile-info-icon"><Icon name="shield" /></span><p><small>{en ? "Account type" : "Loại tài khoản"}</small><strong>{isAdmin ? (en ? "Administrator" : "Quản trị viên") : isGuest ? (en ? "Guest (Personal)" : "Khách (Cá nhân)") : user.account_type === "sme" ? (en ? "Business / SME" : "Doanh nghiệp (SME)") : (en ? "Personal user" : "Người dùng cá nhân")}</strong></p><b>{isAdmin ? (en ? "Admin" : "Quản trị") : user.account_type === "sme" ? "SME" : (en ? "Personal" : "Cá nhân")}</b></div>
             </div>
           )}
-          {message && <p className="profile-form-success">{message}</p>}
+          {message && <p className="profile-form-success" role="status">{message}</p>}
         </section>
 
         <section className="profile-panel profile-security-panel">
@@ -200,6 +303,22 @@ export default function ProfilePage({
             <li><i /> {isGuest ? (en ? "History stays in this browser" : "Lịch sử lưu trên trình duyệt hiện tại") : (en ? "Unique identity email" : "Email định danh duy nhất")}</li>
             <li><i /> {isGuest ? (en ? "No user account is created on the server" : "Không tạo tài khoản người dùng trên máy chủ") : (en ? "Check data is separated by account" : "Dữ liệu kiểm tra tách biệt theo tài khoản")}</li>
           </ul>
+          {!isGuest && <form className="profile-edit-form profile-password-form" onSubmit={handlePasswordChange}>
+            <h4>{en ? "Change sign-in password" : "Đổi mật khẩu đăng nhập"}</h4>
+            {user.auth_provider === "google" && <p>{en ? "Use your account's current password. This does not change your Google password." : "Nhập mật khẩu hiện tại của tài khoản trên hệ thống. Thao tác này không đổi mật khẩu Google."}</p>}
+            {[
+              ["current", en ? "Current password" : "Mật khẩu hiện tại", "current-password"],
+              ["next", en ? "New password" : "Mật khẩu mới", "new-password"],
+              ["confirm", en ? "Confirm new password" : "Xác nhận mật khẩu mới", "new-password"],
+            ].map(([key, label, autoComplete]) => <label key={key}>
+              <span>{label}</span>
+              <input type="password" autoComplete={autoComplete} required minLength={key === "current" ? 1 : 8} maxLength={128} value={passwords[key]} disabled={changingPassword} onChange={(event) => { setPasswords((current) => ({ ...current, [key]: event.target.value })); setPasswordError(""); setPasswordMessage(""); }} />
+            </label>)}
+            <small>{en ? "Use 8–128 characters for your new password." : "Mật khẩu mới có từ 8 đến 128 ký tự."}</small>
+            {passwordError && <p className="profile-form-error" role="alert">{passwordError}</p>}
+            {passwordMessage && <p className="profile-form-success" role="status">{passwordMessage}</p>}
+            <div className="profile-form-actions"><button type="submit" disabled={changingPassword}>{changingPassword ? (en ? "Updating..." : "Đang đổi...") : (en ? "Change password" : "Đổi mật khẩu")}</button></div>
+          </form>}
         </section>
 
         <section className="profile-panel profile-activity-panel">

@@ -13,6 +13,7 @@ import OverviewPage from "./pages/Overview/OverviewPage";
 import ProfilePage from "./pages/Profile/ProfilePage";
 import ScanPage from "./pages/Scan/ScanPage";
 import StatisticsPage from "./pages/Statistics/StatisticsPage";
+import IncidentsPage from "./pages/Incidents/IncidentsPage";
 import "./theme.css";
 import "./mobile.css";
 
@@ -42,6 +43,7 @@ function App() {
     scan: ["Kiểm tra lừa đảo", "Phân tích ảnh, tin nhắn, đường link hoặc PDF"],
     statistics: ["Thống kê an toàn", "Theo dõi kết quả và xu hướng rủi ro của bạn"],
     history: ["Lịch sử kiểm tra", "Xem lại và quản lý các kết quả trước đây"],
+    incidents: ["Sự cố doanh nghiệp", "Phân công và theo dõi kết quả xác minh"],
     profile: ["Tài khoản của bạn", "Dữ liệu và lịch sử đang lưu trên thiết bị"],
     login: ["Tài khoản người dùng", "Đăng nhập để đồng bộ lịch sử kiểm tra"],
     "admin-login": ["Đăng nhập quản trị", "Khu vực dành riêng cho quản trị viên"],
@@ -58,6 +60,7 @@ function App() {
     scan: ["Scam check", "Analyze images, messages, links or PDF files"],
     statistics: ["Safety statistics", "Track your results and risk trends"],
     history: ["Check history", "Review and manage your previous results"],
+    incidents: ["SME incidents", "Assign cases and record verification outcomes"],
     profile: ["Your account", "Data and history saved on this device"],
     login: ["User account", "Sign in to sync your check history"],
     "admin-login": ["Administrator sign in", "Restricted administrator area"],
@@ -137,6 +140,9 @@ function App() {
         />
       );
     }
+    if (app.activePage === "incidents") {
+      return <IncidentsPage apiBase={API_BASE} token={app.token} history={app.history} language={language} />;
+    }
     if (app.activePage === "statistics") {
       return (
         <StatisticsPage
@@ -167,6 +173,7 @@ function App() {
           models={app.models}
           logs={app.logs}
           onUpdateProfile={app.updateProfile}
+          onChangePassword={app.changePassword}
           language={language}
         />
       );

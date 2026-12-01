@@ -36,6 +36,10 @@ echo [2/4] Dang cai thu vien Python...
 ".venv\Scripts\python.exe" -m pip install -r requirements.txt
 if errorlevel 1 goto :setup_error
 
+echo Dang cai Chromium de chup anh trang web...
+".venv\Scripts\python.exe" -m playwright install chromium
+if errorlevel 1 goto :setup_error
+
 echo [3/4] Dang cai thu vien React...
 pushd frontend-react
 call npm.cmd install

@@ -2,11 +2,13 @@ import { browserStorage } from "../utils/browserStorage";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { readJsonResponse } from "../utils/apiResponse";
 import { createScanRequestGate } from "../utils/scanRequestGate";
+import { runMediaJob } from "../utils/mediaJobs";
 
-export const API_BASE = import.meta.env.VITE_API_BASE || (typeof window !== "undefined" && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1" ? "" : "http://localhost:8000");
+export const API_BASE = import.meta.env.VITE_API_BASE || (import.meta.env.DEV && typeof window !== "undefined" && ["localhost", "127.0.0.1"].includes(window.location.hostname) ? "http://localhost:8000" : "");
 
 const GUEST_HISTORY_KEY = "scam_detector_guest_history";
 const GUEST_NAME_KEY = "scam_detector_guest_name";
+const GUEST_AVATAR_KEY = "scam_detector_guest_avatar";
 const GUEST_SINCE_KEY = "scam_detector_guest_since";
 const DEVICE_ID_KEY = "scam_detector_device_id";
 
@@ -36,7 +38,9 @@ function createGuestUser() {
     id: "guest-device",
     email: "Không yêu cầu email",
     full_name: browserStorage.getItem(GUEST_NAME_KEY) || "Người dùng khách",
+    avatar_url: browserStorage.getItem(GUEST_AVATAR_KEY) || null,
     role: "guest",
+    account_type: "guest",
     is_active: true,
     created_at: createdAt,
     auth_provider: "local_device",
@@ -114,7 +118,7 @@ export default function useAppController() {
   const tokenRef = useRef(token);
   tokenRef.current = token;
   const [me, setMe] = useState(() => createGuestUser());
-  const [form, setForm] = useState({ email: "", password: "", full_name: "" });
+  const [form, setForm] = useState({ email: "", password: "", full_name: "", account_type: "personal" });
   const [authMode, setAuthMode] = useState("login");
   const [scanMode, setScanModeState] = useState("image");
   const [file, setFile] = useState(null);
@@ -124,6 +128,8 @@ export default function useAppController() {
   const [textInput, setTextInput] = useState("");
   const [urlInput, setUrlInput] = useState("");
   const [documentFile, setDocumentFile] = useState(null);
+  const [mediaFile, setMediaFile] = useState(null);
+  const [mediaStatus, setMediaStatus] = useState(null);
   const [isCameraOpen, setIsCameraOpen] = useState(false);
   const [cameraStream, setCameraStream] = useState(null);
   const [cameraError, setCameraError] = useState("");
@@ -245,6 +251,7 @@ export default function useAppController() {
   }, []);
 
   function invalidatePendingScan() {
+    setMediaStatus(null);
     scanRequests.current.invalidate();
     setLoading(false);
   }
@@ -390,7 +397,10 @@ export default function useAppController() {
     browserStorage.setItem("token", data.token);
     setToken(data.token);
     setMe(data.user);
-    setForm({ email: "", password: "", full_name: "" });
+    if (data.user?.role !== "admin" && data.user?.account_type !== "sme") {
+      setScanMode((prev) => (prev === "email" ? "image" : prev));
+    }
+    setForm({ email: "", password: "", full_name: "", account_type: "personal" });
     setAuthError("");
     navigate("overview");
   }
@@ -403,7 +413,10 @@ export default function useAppController() {
       const adminMode = activePage === "admin-login";
       const endpoint = adminMode ? "/admin/login" : authMode === "register" ? "/register" : "/login";
       const payload = { email: form.email, password: form.password };
-      if (authMode === "register" && !adminMode) payload.full_name = form.full_name;
+      if (authMode === "register" && !adminMode) {
+        payload.full_name = form.full_name;
+        payload.account_type = form.account_type === "sme" ? "sme" : "personal";
+      }
       const res = await fetch(`${API_BASE}${endpoint}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -422,25 +435,47 @@ export default function useAppController() {
     }
   }
 
-  async function updateProfile(fullName) {
+  async function updateProfile(fullName, avatarUrl, accountType) {
     if (!token || me?.role === "guest") {
       const normalized = fullName.trim().replace(/\s+/g, " ");
       browserStorage.setItem(GUEST_NAME_KEY, normalized);
-      const guest = { ...createGuestUser(), full_name: normalized };
+      if (avatarUrl) {
+        if (!browserStorage.setItem(GUEST_AVATAR_KEY, avatarUrl)) throw new Error("Không lưu được ảnh đại diện trên trình duyệt.");
+      } else {
+        browserStorage.removeItem(GUEST_AVATAR_KEY);
+      }
+      const guest = { ...createGuestUser(), full_name: normalized, avatar_url: avatarUrl || null };
       setMe(guest);
       return guest;
+    }
+    const updateBody = { full_name: fullName, avatar_url: avatarUrl };
+    if (accountType === "personal" || accountType === "sme") {
+      updateBody.account_type = accountType;
     }
     const res = await fetch(`${API_BASE}/me`, {
       method: "PATCH",
       headers: authHeaders,
-      body: JSON.stringify({ full_name: fullName }),
+      body: JSON.stringify(updateBody),
     });
     const data = await readJsonResponse(res);
     if (!res.ok) {
       throw new Error(data.detail || "Không thể cập nhật hồ sơ");
     }
     setMe(data);
+    if (data?.role !== "admin" && data?.account_type !== "sme") {
+      setScanMode((prev) => (prev === "email" ? "image" : prev));
+    }
     return data;
+  }
+
+  async function changePassword(currentPassword, newPassword) {
+    const res = await fetchWithTimeout(`${API_BASE}/me/password`, {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+    }, 15000);
+    const data = await readJsonResponse(res);
+    if (!res.ok) throw new Error(data.detail || "Không thể đổi mật khẩu");
   }
 
   async function handleScan(event) {
@@ -527,12 +562,19 @@ export default function useAppController() {
       fallbackName = urlInput.trim();
       options.headers = { "Content-Type": "application/json" };
       options.body = JSON.stringify({ url: urlInput.trim() });
-    } else if (scanMode === "pdf") {
+    } else if (scanMode === "media") {
+      if (!mediaFile) { alert("Vui lòng chọn âm thanh hoặc video cần kiểm tra"); return; }
+      endpoint = "/check-media";
+      fallbackName = mediaFile.name;
+      const body = new FormData();
+      body.append("file", mediaFile);
+      options.body = body;
+    } else if (scanMode === "pdf" || scanMode === "email") {
       if (!documentFile) {
-        alert("Vui lòng chọn file PDF cần kiểm tra");
+        alert("Vui lòng chọn tài liệu cần kiểm tra");
         return;
       }
-      endpoint = "/check-document";
+      endpoint = scanMode === "email" ? "/check-email" : "/check-document";
       fallbackName = documentFile.name;
       const body = new FormData();
       body.append("file", documentFile);
@@ -551,10 +593,27 @@ export default function useAppController() {
     const request = scanRequests.current.begin();
     setLoading(true);
     try {
-      const res = await fetchWithTimeout(`${API_BASE}${endpoint}`, options, 90000);
+      if (scanMode === "media") {
+        setMediaStatus({ stage: "Đang gửi file tới máy chủ…", progress: 0 });
+        const data = await runMediaJob({
+          apiBase: API_BASE, options, request: fetchWithTimeout,
+          isCurrent: () => scanRequests.current.isCurrent(request),
+          onProgress: (status) => { if (scanRequests.current.isCurrent(request)) setMediaStatus(status); },
+        });
+        if (data && scanRequests.current.isCurrent(request)) {
+          setBackendStatus((current) => ({ ...current, state: "online", checkedAt: new Date().toISOString() }));
+          finalizeAnalysis(data, fallbackName);
+        }
+        return;
+      }
+      const res = await fetchWithTimeout(`${API_BASE}${endpoint}`, options, scanMode === "media" ? 300000 : 90000);
       const data = await readJsonResponse(res);
       if (!scanRequests.current.isCurrent(request)) return;
       if (!res.ok) {
+        if (res.status === 404 && endpoint === "/check-media") {
+          alert("Máy chủ đang chạy phiên bản cũ, chưa có kiểm tra âm thanh/video. Hãy khởi động lại chế độ online rồi mở link mới.");
+          return;
+        }
         alert(data.detail || "Không thể phân tích nội dung");
         return;
       }
@@ -562,7 +621,7 @@ export default function useAppController() {
       finalizeAnalysis(data, fallbackName);
     } catch (error) {
       if (!scanRequests.current.isCurrent(request)) return;
-      alert(error.name === "AbortError" ? "Yêu cầu mất quá nhiều thời gian. Vui lòng thử lại với ít nội dung hơn." : "Không kết nối được máy chủ phân tích");
+      alert(error.name === "AbortError" ? "Yêu cầu tải file hoặc lấy tiến trình bị quá thời gian. Kiểm tra đường truyền và tránh gửi lại cùng file liên tục." : error.message || "Không kết nối được máy chủ phân tích");
     } finally {
       if (scanRequests.current.isCurrent(request)) setLoading(false);
     }
@@ -579,8 +638,9 @@ export default function useAppController() {
   function handleDocumentSelect(event) {
     invalidatePendingScan();
     const selectedFile = event.target.files[0];
-    if (selectedFile && selectedFile.size > 15 * 1024 * 1024) {
-      alert("PDF tối đa 15 MB");
+    const email = scanMode === "email";
+    if (selectedFile && (selectedFile.size > (email ? 5 : 15) * 1024 * 1024 || !(email ? /\.eml$/i : /\.pdf$/i).test(selectedFile.name))) {
+      alert(email ? "Chọn email .eml tối đa 5 MB" : "Chọn PDF tối đa 15 MB");
       event.target.value = "";
       setDocumentFile(null);
       setResult(null);
@@ -588,6 +648,19 @@ export default function useAppController() {
     }
     setDocumentFile(selectedFile || null);
     setResult(null);
+  }
+
+  function handleMediaSelect(event) {
+    invalidatePendingScan();
+    const selected = event.target.files[0];
+    setResult(null);
+    if (selected && (selected.size > 30 * 1024 * 1024 || !/\.(mp3|wav|m4a|mp4|mov|webm|ogg|flac|mkv)$/i.test(selected.name))) {
+      alert("Chọn âm thanh/video được hỗ trợ, tối đa 30 MB và 3 phút.");
+      event.target.value = "";
+      setMediaFile(null);
+      return;
+    }
+    setMediaFile(selected || null);
   }
 
   async function openCamera() {
@@ -789,6 +862,7 @@ export default function useAppController() {
     browserStorage.removeItem("token");
     setToken("");
     setMe(createGuestUser());
+    setScanMode((prev) => (prev === "email" ? "image" : prev));
     setResult(null);
     setImagePreview("");
     setHistory(loadGuestHistory());
@@ -817,6 +891,7 @@ export default function useAppController() {
     setAuthMode,
     handleAuth,
     updateProfile,
+    changePassword,
     activePage,
     navigate,
     logout,
@@ -836,6 +911,9 @@ export default function useAppController() {
     urlInput,
     setUrlInput: updateUrlInput,
     documentFile,
+    mediaFile,
+    mediaStatus,
+    handleMediaSelect,
     handleDocumentSelect,
     isCameraOpen,
     cameraStream,

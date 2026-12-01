@@ -30,12 +30,19 @@ function reportHtml(result, language) {
     noText: "Không ghi nhận được nội dung có thể đọc.", footer: "Báo cáo hỗ trợ quyết định an toàn, không phải kết luận pháp lý.",
   };
   const locale = en ? "en-US" : "vi-VN";
-  const levels = en ? { an_toan: "Safe", nghi_ngo: "Suspicious", nguy_hiem: "Dangerous" } : { an_toan: "An toàn", nghi_ngo: "Nghi ngờ", nguy_hiem: "Nguy hiểm" };
-  const sources = en ? { image: "Image / QR", text: "Message", url: "URL", pdf: "PDF document" } : { image: "Ảnh / QR", text: "Tin nhắn", url: "Đường link", pdf: "Tài liệu PDF" };
+  const levels = en ? { an_toan: "Few signals found", nghi_ngo: "Needs verification", nguy_hiem: "High risk" } : { an_toan: "Chưa thấy dấu hiệu mạnh", nghi_ngo: "Cần xác minh", nguy_hiem: "Nguy cơ cao" };
+  const sources = en ? { image: "Image / QR", email: "Email", text: "Message", media: "Audio / Video", url: "URL", pdf: "PDF document" } : { image: "Ảnh / QR", email: "Email", text: "Tin nhắn", media: "Âm thanh / Video", url: "Đường link", pdf: "Tài liệu PDF" };
   const score = Math.min(100, Math.max(0, Number(result.risk_score) || 0));
   const components = result.analysis_breakdown?.components || [];
   const evidence = [...(result.highlighted_terms || []).map((x) => `${en ? "Notable phrase" : "Cụm từ đáng chú ý"}: ${x}`), ...(result.visual_flags || [])];
+  for (const item of result.media_analysis?.conversation?.evidence || []) {
+    evidence.push(`${item.start}–${item.end}s · ${item.source === "video_frame" ? "Video" : (en ? "Speech" : "Lời nói")} · ${item.title}: “${item.quote}” — ${item.reason}`);
+  }
+  evidence.push(...(result.email_analysis?.findings || []));
   const urls = (result.phishvn_urls || []).map((x) => `${x.url || x.normalized_url || ""} — ${Math.round(Number(x.risk_score ?? x.probability * 100) || 0)}/100`);
+  const qrLines = (result.qr_details?.length
+    ? result.qr_details.map((q) => `${q.label_vi}: ${q.summary}`)
+    : (result.qr_codes || []));
   const refs = [];
   if (result.google_safe_browsing?.matches?.length) refs.push(en ? "Google Safe Browsing confirmed a known threat-list match." : "Google Safe Browsing xác nhận URL khớp danh sách mối đe dọa đã biết.");
   else if (result.google_safe_browsing?.configured && result.google_safe_browsing?.available) refs.push(en ? "Google Safe Browsing lookup completed with no known match." : "Đã đối chiếu Google Safe Browsing và chưa có kết quả khớp đã biết.");
@@ -48,7 +55,7 @@ function reportHtml(result, language) {
   <div class="grid"><section class="card"><span class="label">${esc(t.why)}</span><p>${esc(result.explanation || t.none)}</p></section><section class="card"><span class="label">${esc(t.action)}</span><p>${esc(result.suggested_action || t.none)}</p></section></div>
   <div class="grid"><section class="card"><h2>${esc(t.evidence)}</h2>${renderList(evidence, t.none)}</section><section class="card"><h2>${esc(t.refs)}</h2>${renderList(refs, t.none)}</section></div>
   ${components.length ? `<section class="card"><h2>${esc(t.layers)}</h2><table>${components.map((x) => `<tr><td><b>${esc(x.title)}</b><br><span class="muted">${esc(x.summary || "")}</span></td><td>${Math.round(Number(x.score) || 0)}/100</td></tr>`).join("")}</table></section>` : ""}
-  <div class="grid">${urls.length ? `<section class="card"><h2>${esc(t.links)}</h2>${renderList(urls, t.none)}</section>` : ""}${result.qr_codes?.length ? `<section class="card"><h2>${esc(t.qr)}</h2>${renderList(result.qr_codes, t.none)}</section>` : ""}</div>
+  <div class="grid">${urls.length ? `<section class="card"><h2>${esc(t.links)}</h2>${renderList(urls, t.none)}</section>` : ""}${qrLines.length ? `<section class="card"><h2>${esc(t.qr)}</h2>${renderList(qrLines, t.none)}</section>` : ""}</div>
   <section class="card"><h2>${esc(t.content)}</h2><p class="content">${esc(result.extracted_text || t.noText)}</p></section>
   ${result.analysis_breakdown?.limitations?.length ? `<section class="card" style="margin-top:12px"><h2>${esc(t.limits)}</h2>${renderList(result.analysis_breakdown.limitations, t.none)}</section>` : ""}<footer>${esc(t.footer)} · ${reportId(result)}</footer></body></html>`;
 }

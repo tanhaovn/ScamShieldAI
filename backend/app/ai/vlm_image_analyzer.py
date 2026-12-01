@@ -131,24 +131,27 @@ def _has_causal_explanation(response: str) -> bool:
 def _gemini_structured_prompt(base_prompt: str) -> str:
     return base_prompt + """
 
-Return only valid JSON, without Markdown, using this schema:
+Return ONLY valid JSON (no Markdown fences) matching this exact schema:
 {
   "verdict": "safe|suspicious|high_risk|insufficient_evidence",
   "confidence": 0.0,
-  "summary": "one direct Vietnamese conclusion",
+  "summary": "1 câu kết luận tiếng Việt thật gọn (tối đa 28 từ), nêu đích danh kịch bản + tên tổ chức/người gửi/tên miền/số tiền cụ thể trong ảnh; cấm viết chung chung",
   "evidence": [
     {
-      "observation": "specific visible detail in Vietnamese",
-      "location": "location in the image",
-      "why_risky": "specific scam mechanism and possible harm"
+      "observation": "chi tiết/cụm chữ/tên miền/số tiền cụ thể nhìn thấy (tối đa 16 từ, có trích dẫn ngắn chính xác)",
+      "location": "vị trí ngắn gọn trên ảnh (2-5 từ, VD: Đầu ảnh, Tin nhắn giữa, Khung nhập liệu, Mã QR)",
+      "why_risky": "1 câu ngắn (tối đa 24 từ) chỉ rõ cơ chế lừa đảo và thiệt hại cụ thể (dùng từ nối nguyên nhân như vì/nhằm/khiến/dụ/chiếm)"
     }
   ],
-  "observed_text": ["important visible phrase"],
-  "uncertainty": "what the image alone cannot verify",
-  "recommended_action": "one short safe action in Vietnamese"
+  "observed_text": ["cụm chữ quan trọng trích nguyên văn ngắn gọn"],
+  "uncertainty": "1 cụm ngắn (tối đa 16 từ) nêu điều ảnh chụp chưa tự xác thực được, hoặc chuỗi rỗng",
+  "recommended_action": "1 câu hành động cụ thể, dứt khoát (tối đa 24 từ), sát đúng tình huống trong ảnh"
 }
-Use at most 3 evidence items. Confidence is confidence in the explanation, not
-the ResNet probability."""
+Rules for conciseness & specificity:
+- Maximum 3 evidence items; never repeat the same idea across summary and evidence.
+- Quote exact visible names, domains, phone/Zalo IDs, amounts, or form fields instead of vague phrases like 'dấu hiệu đáng ngờ' or 'thông tin nhạy cảm'.
+- If the image is a normal chat/photo/document with no scam signs, state clearly what normal content is shown in 1 short sentence.
+- Confidence reflects certainty in your visual analysis, not the ResNet probability."""
 
 
 def _load_model() -> tuple[Any, Any]:
@@ -312,18 +315,16 @@ def _prompt(
     safe_ocr = ocr_text.strip()[:2200] or "(OCR chưa đọc được chữ)"
     safe_qr = "; ".join(qr_codes[:5]) or "(không có QR)"
     safe_focus = "; ".join(gradcam_focus_regions[:3]) or "(chưa xác định)"
-    return f"""Look at the original image and its optional Grad-CAM heatmap. Explain in
-Vietnamese why this exact image may be an online scam. Do not transcribe the
-message and do not list isolated keywords. Connect the claimed sender, the
-threat or bait, the action requested from the victim, and the possible harm.
-For each reason say what is visible, where it is, and why it is risky. If this
-is an ordinary real-life photo, say there is not enough scam evidence. Write
-2 or 3 short, specific Vietnamese bullet points followed by one conclusion.
+    return f"""Inspect the image (and optional Grad-CAM) and explain in concise, specific Vietnamese whether it is a scam or safe content.
+Be concrete and brief — NO filler, NO long introductions, NO full OCR transcription:
+1. Cite exact visible details: sender/brand name, exact quoted threat or bait phrase, exact URL/domain, QR payload, phone/Zalo ID, amount, or input fields (OTP/password/card).
+2. Connect each detail directly to the scam trick and concrete harm (e.g. mất mã OTP, bị trừ tiền qua VietQR, lộ mật khẩu, chuyển tiền cho nick giả).
+3. If it is an everyday chat, photo, news screenshot, or code snippet without scam cues, say concisely what it is and conclude insufficient scam evidence / safe.
 
-The classifier label is {image_model_label}; strongest Grad-CAM areas are
-{safe_focus}. These are hints, not proof. OCR is only an imperfect reading aid:
-{safe_ocr}
-Decoded QR: {safe_qr}"""
+Auxiliary signals (hints only, verify against the actual image):
+- Layout classifier: {image_model_label}; Grad-CAM focus: {safe_focus}
+- Imperfect OCR aid: {safe_ocr}
+- Decoded QR: {safe_qr}"""
 
 
 def analyze_image_context(

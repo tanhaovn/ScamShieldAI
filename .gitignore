@@ -1,4 +1,6 @@
 .venv/
+models/speech/
+runtime/cloudflare-cooldown.json
 venv/
 __pycache__/
 *.pyc

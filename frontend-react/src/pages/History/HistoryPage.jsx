@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { exportScanReport } from "../../utils/reportExport";
+import WebpageReport from "../../components/WebpageReport";
+import MediaReport from "../../components/MediaReport";
 import "../account-pages.css";
 
 const riskMeta = {
-  an_toan: { label: "An toàn", short: "An toàn", className: "safe" },
+  an_toan: { label: "Chưa thấy dấu hiệu mạnh", short: "Nguy cơ thấp", className: "safe" },
   nghi_ngo: { label: "Nghi ngờ", short: "Cần kiểm tra", className: "warning" },
   nguy_hiem: { label: "Nguy hiểm", short: "Cảnh báo", className: "danger" },
 };
@@ -16,7 +18,7 @@ function getRiskMeta(level, language = "vi") {
   };
   if (language !== "en") return meta;
   const english = {
-    an_toan: { label: "Safe", short: "Safe" },
+    an_toan: { label: "Few signals found", short: "Low risk" },
     nghi_ngo: { label: "Suspicious", short: "Review" },
     nguy_hiem: { label: "Dangerous", short: "Warning" },
   }[level] || { label: level || "Unknown", short: "Unknown" };
@@ -60,25 +62,32 @@ function DetectionPreview({ item, apiBase, modal = false, language = "vi" }) {
 
 function HistoryExplanation({ item, language }) {
   const en = language === "en";
+  const breakdown = item.analysis_breakdown || item.highlighted_regions?.analysis_breakdown || {};
   const vlm = item.vlm_analysis || item.highlighted_regions?.vlm_analysis || {};
   const geminiItems = Array.isArray(vlm.explanation_items) ? vlm.explanation_items : [];
-  const aiSummary = String(vlm.summary || vlm.reasoning || "").trim();
+  const highlights = Array.isArray(breakdown.highlights) ? breakdown.highlights : [];
+  const aiSummary = String(breakdown.verdict?.reason || vlm.summary || vlm.reasoning || "").trim();
   const aiIndicators = Array.isArray(vlm.risk_indicators) ? vlm.risk_indicators : [];
-  const components = item.analysis_breakdown?.components || item.highlighted_regions?.analysis_breakdown?.components || [];
+  const components = Array.isArray(breakdown.components) ? breakdown.components : [];
+  const activeComponents = Number(item.risk_score) >= 25
+    ? components.filter((c) => Number(c.score) >= 20)
+    : components.slice(0, 2);
   const fallbackLines = String(item.explanation || "")
     .split(/\r?\n+/)
     .map((line) => line.replace(/^[-•]\s*/, "").trim())
     .filter(Boolean)
-    .slice(0, 8);
-  const evidence = geminiItems.length
-    ? geminiItems.map((entry) => ({
-        title: entry.observation || (en ? "Detail identified by AI" : "Chi tiết AI nhận diện"),
-        detail: entry.why_risky || entry.explanation || "",
-      }))
-    : aiIndicators.length
-      ? aiIndicators.slice(0, 6).map((indicator) => ({ title: indicator, detail: "" }))
-      : components.flatMap((component) => (component.findings || []).map((finding) => ({ title: component.title, detail: finding }))).slice(0, 6);
-  const sourceIsGemini = vlm.provider === "gemini" || String(vlm.model || "").toLowerCase().includes("gemini");
+    .slice(0, 5);
+  const evidence = highlights.length
+    ? highlights.map((h) => ({ title: h.title, detail: h.detail }))
+    : geminiItems.length
+      ? geminiItems.map((entry) => ({
+          title: entry.observation || (en ? "Detail identified by AI" : "Chi tiết AI nhận diện"),
+          detail: entry.why_risky || entry.explanation || "",
+        }))
+      : aiIndicators.length
+        ? aiIndicators.slice(0, 5).map((indicator) => ({ title: indicator, detail: "" }))
+        : activeComponents.flatMap((component) => (component.findings || []).slice(0, 2).map((finding) => ({ title: component.title, detail: finding }))).slice(0, 5);
+  const sourceIsGemini = vlm.provider === "gemini" || String(vlm.model_name || vlm.model || "").toLowerCase().includes("gemini");
 
   return (
     <div className="history-explanation">
@@ -282,6 +291,8 @@ export default function HistoryPage({
               </div>
 
               <div className="history-modal-analysis">
+                <WebpageReport result={selectedHistory} apiBase={apiBase} language={language} />
+                <MediaReport result={selectedHistory} language={language} />
                 <section className="history-analysis-section">
                   <header><span>01</span><div><strong>{en ? "Scam Detector explanation" : "Scam Detector giải thích kết quả"}</strong><small>{en ? "Evidence behind this result" : "Các bằng chứng dẫn đến kết quả"}</small></div></header>
                   <HistoryExplanation item={selectedHistory} language={language} />

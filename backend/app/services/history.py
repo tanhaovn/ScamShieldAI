@@ -34,7 +34,7 @@ def save_scan_history(
                 "phishvn_raw_score", "phishvn_calibrated_score",
                 "google_safe_browsing", "domain_intelligence",
                 "image_model_available", "image_model_label", "image_model_score",
-                "detector",
+                "detector", "webpage", "media_analysis", "text_model", "text_normalization", "email_analysis", "qr_details",
             )
             if key in analysis
         },

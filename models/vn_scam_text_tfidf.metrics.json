@@ -1,0 +1,30 @@
+{
+  "model_name": "vn_scam_text_tfidf_v1",
+  "evaluation_scope": "synthetic_fixture_only",
+  "limitations": [
+    "Small baseline; these metrics do not establish real-world Vietnamese scam accuracy.",
+    "Validation and test are held out; calibration uses training folds only."
+  ],
+  "counts": {
+    "train": 37,
+    "validation": 12,
+    "test": 14
+  },
+  "test_metrics": {
+    "macro_f1": 1.0,
+    "scam_recall": 1.0,
+    "scam_precision": 1.0,
+    "balanced_accuracy": 1.0,
+    "false_alarm_rate": 0.0,
+    "confusion_matrix": [
+      [
+        7,
+        0
+      ],
+      [
+        0,
+        7
+      ]
+    ]
+  }
+}
