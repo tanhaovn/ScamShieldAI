@@ -100,9 +100,8 @@ brew install tesseract tesseract-lang
 ### 3. Cài Python packages
 
 ```bash
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
+python3.12 -m venv venv
+venv/bin/python -m pip install -r requirements.txt
 ```
 
 ### 4. Cấu hình kết nối DB
@@ -147,21 +146,27 @@ Nếu báo `lookup api.trycloudflare.com: no such host`, kiểm tra kết nối 
 
 ### Chạy online trên macOS
 
-Cài `cloudflared` một lần bằng `brew install cloudflared`. Sau khi đã cài Python
-packages và frontend dependencies, mở Terminal tại thư mục gốc rồi chạy:
+Cài `cloudflared` một lần bằng `brew install cloudflared`. Dự án dùng Python 3.12;
+trên macOS nên tạo môi trường bằng `python3.12 -m venv venv` và cài gói bằng
+`venv/bin/python -m pip install -r requirements.txt` (tránh dùng `python3` nếu máy
+đang mặc định Python 3.14). Sau khi đã cài Python packages và frontend dependencies,
+mở Terminal tại thư mục gốc rồi chạy:
 
 ```bash
 ./START_ONLINE.command
 ```
 
 Script build frontend, khởi động backend nếu cổng 8000 chưa có backend của dự án,
-rồi tạo link HTTPS tạm thời và tự ghi link mới vào `debugAPIBaseURL` trong
+rồi tạo link HTTPS tạm thời. Script chờ `/health` truy cập được qua link mới
+(tối đa 3 phút) trước khi mở trình duyệt và ghi link vào `debugAPIBaseURL` trong
 `Swift/ScamShieldAI/ScamShieldAI/Utils/Constants.swift`. Giữ Terminal mở để link hoạt động;
 nhấn Ctrl+C để dừng. Sau khi link đổi, build và cài lại app iPhone để dùng link mới.
 Nếu chưa cài frontend dependencies, chạy `cd frontend-react && npm ci` trước.
 Quick Tunnel tạo URL mới mỗi lần chạy; URL cũ có thể không còn dùng được. Nếu
 Build Setting `SCAMSHIELD_API_BASE_URL` hoặc biến `SCAMSHIELD_DEBUG_API_BASE_URL` đã được đặt,
 giá trị đó sẽ ưu tiên hơn link tự cập nhật trong `Constants.swift`.
+Quick Tunnel không bảo đảm thời gian hoạt động; để có hostname cố định, cần
+[Cloudflare Tunnel có tên và domain riêng](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/).
 
 ## Test nhanh
 
@@ -261,6 +266,9 @@ Grad-CAM chỉ định vị pixel tác động đến lớp ResNet18; nó không
 chứa con chó, biểu mẫu đăng nhập hay yêu cầu chuyển tiền. Để có lời giải thích
 "tại sao", backend có thể gửi **ảnh gốc + ảnh Grad-CAM** cho một VLM và yêu cầu
 trả về bằng chứng có cấu trúc: chi tiết quan sát được, vị trí và cơ chế rủi ro.
+Trường `vlm_analysis.gradcam_used` chỉ là `true` khi AI thị giác thật đã dùng cả
+hai ảnh. App Swift cũng gửi điểm ResNet18 và vị trí Grad-CAM khi người dùng hỏi
+thêm, nhưng bản đồ nhiệt không được coi là bằng chứng lừa đảo độc lập.
 
 ```env
 USE_VLM_ANALYZER=true
@@ -270,8 +278,11 @@ GEMINI_VISION_MODEL=gemini-3.5-flash-lite
 VLM_DEVICE=auto
 ```
 
-Lần chạy đầu sẽ tải model từ Hugging Face. Có thể thay bằng một model VLM mạnh
-hơn nếu máy có đủ RAM/GPU. Khi VLM chưa bật hoặc nạp thất bại, API vẫn dùng luật
+Với `VLM_LOCAL_FILES_ONLY=true` và `HF_HUB_OFFLINE=1`, model phải được tải trước;
+backend không tự tải khi khởi động. SmolVLM 500M có thể chỉ chép chữ trong ảnh
+và không tạo được giải thích nguyên nhân. Để dùng AI giải thích ảnh và nút
+`AI Hỏi`, đặt `GEMINI_API_KEY` trong `.env` rồi khởi động lại backend. Khi VLM
+chưa bật hoặc nạp thất bại, API vẫn dùng luật
 để tính điểm dự phòng nhưng giao diện **không trình bày câu luật đó như lời giải
 thích của AI**; nó báo rõ rằng chỉ có bản đồ Grad-CAM, chưa có giải thích ngữ nghĩa.
 

@@ -226,6 +226,10 @@ private extension HeroSafetyEyeView {
 
     static func makeTag(title: String) -> UIView {
         let container = UIView()
+        // The tag is sized and positioned manually in layoutSubviews. Without
+        // this, fitting its content briefly adds a required 0×0 autoresizing
+        // constraint and conflicts with the label and dot insets.
+        container.translatesAutoresizingMaskIntoConstraints = false
         container.backgroundColor = UIColor(red: 0.02, green: 0.15, blue: 0.16, alpha: 0.85)
         container.layer.cornerRadius = 6
         container.layer.borderWidth = 1

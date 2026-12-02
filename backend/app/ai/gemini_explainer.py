@@ -2,18 +2,11 @@
 from __future__ import annotations
 
 import json
-import os
 import re
 import unicodedata
-import urllib.error
-import urllib.request
 from typing import Any
 
-
-GEMINI_EXPLANATION_MODEL = os.getenv(
-    "GEMINI_EXPLANATION_MODEL",
-    os.getenv("GEMINI_VISION_MODEL", "gemini-1.5-flash"),
-).strip()
+from backend.app.ai.gemini_client import GeminiError, candidate_models, generate_content, get_api_key
 
 
 _SCOPE_RESPONSES = {
@@ -27,10 +20,12 @@ _SCAN_TERMS = {
     "canh bao", "bam", "nhap", "mo link", "ket qua", "giai thich", "bang chung",
     "an toan", "kiem tra", "mat khau", "otp", "so dien thoai", "nguoi gui",
     "cai nay", "doan nay", "vi sao", "tai sao", "co sao", "xu ly", "lam gi",
+    "grad cam", "gradcam", "resnet", "ban do nhiet", "model anh",
     "image", "content", "message", "email", "link", "url", "website", "qr", "pdf",
     "account", "transfer", "scam", "risk", "warning", "click", "open", "result",
     "explain", "evidence", "safe", "scan", "password", "phone", "sender", "this",
     "why", "what should i do",
+    "heatmap", "image model",
 }
 
 _CLEARLY_OTHER_TOPICS = {
@@ -69,9 +64,8 @@ def explain_scan_result(*, question: str, context: dict[str, Any], language: str
     if not _is_question_in_scope(question, context):
         return _SCOPE_RESPONSES.get(language, _SCOPE_RESPONSES["vi"]), "scope-filter"
 
-    api_key = (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or "").strip()
-    if not api_key:
-        raise RuntimeError("GEMINI_API_KEY chưa được cấu hình.")
+    if not get_api_key():
+        raise GeminiError("GEMINI_API_KEY chưa được cấu hình.")
 
     response_language = "English" if language == "en" else "Vietnamese"
     safe_context = json.dumps(context, ensure_ascii=False)[:16000]
@@ -92,6 +86,10 @@ Reply in no more than 80 words. Use plain {response_language} for a non-technica
 Give one direct answer, at most 2 short reasons, and one short safe action.
 Avoid long introductions, repeated evidence, technical terms, Markdown headings, and disclaimers.
 State uncertainty in one brief sentence only when the evidence is insufficient.
+If SCAN_CONTEXT includes image_model, its ResNet18 score is a classifier estimate.
+Grad-CAM focus regions show where that classifier was sensitive, not proof of
+fraud or independent visual evidence. You have not seen the heatmap itself;
+do not claim to identify objects or text from it. Use only listed observations.
 
 USER_QUESTION:
 {question[:600]}
@@ -99,30 +97,12 @@ USER_QUESTION:
 SCAN_CONTEXT:
 {safe_context}
 """
-    payload = {
-        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 180},
-    }
-    request = urllib.request.Request(
-        f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_EXPLANATION_MODEL}:generateContent",
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
-        method="POST",
+    # GeminiError subclasses RuntimeError, so the router still maps it to HTTP 503.
+    return generate_content(
+        [{"text": prompt}],
+        models=candidate_models("GEMINI_EXPLANATION_MODEL", "GEMINI_VISION_MODEL"),
+        temperature=0.2,
+        max_output_tokens=180,
+        timeout=45,
+        attempts=2,
     )
-    try:
-        with urllib.request.urlopen(request, timeout=45) as response:
-            body = json.loads(response.read().decode("utf-8"))
-    except urllib.error.HTTPError as error:
-        detail = error.read().decode("utf-8", errors="ignore")[:500]
-        raise RuntimeError(f"Gemini trả về lỗi {error.code}: {detail}") from error
-    except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
-        raise RuntimeError("Không kết nối được Gemini. Vui lòng thử lại.") from error
-
-    candidates = body.get("candidates") or []
-    if not candidates:
-        raise RuntimeError("Gemini chưa tạo được câu trả lời phù hợp.")
-    parts = candidates[0].get("content", {}).get("parts", [])
-    answer = "\n".join(str(part.get("text", "")).strip() for part in parts if part.get("text")).strip()
-    if not answer:
-        raise RuntimeError("Gemini trả về câu trả lời rỗng.")
-    return answer, GEMINI_EXPLANATION_MODEL

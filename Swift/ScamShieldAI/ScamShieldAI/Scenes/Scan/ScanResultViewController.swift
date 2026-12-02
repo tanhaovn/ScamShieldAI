@@ -245,6 +245,17 @@ private extension ScanResultViewController {
         card.addSubview(stack)
 
         if hasAIAnalysis {
+            if vision?.gradcam_used == true {
+                let source = UILabel()
+                source.text = L10n.choose(
+                    "AI thị giác đã nhận ảnh gốc và bản đồ Grad-CAM của ResNet18.",
+                    "Vision AI received the original image and the ResNet18 Grad-CAM map."
+                )
+                source.font = AppTheme.font(size: 12, weight: .medium)
+                source.textColor = AppTheme.primaryDarkColor
+                source.numberOfLines = 0
+                stack.addArrangedSubview(source)
+            }
             for (index, item) in aiItems.enumerated() {
                 let row = UIView()
                 row.backgroundColor = AppTheme.fieldBackgroundColor
@@ -281,6 +292,14 @@ private extension ScanResultViewController {
                 let copy = UIStackView(arrangedSubviews: [obsLabel, whyLabel])
                 copy.axis = .vertical
                 copy.spacing = 4
+                if let location = item.location?.trimmingCharacters(in: .whitespacesAndNewlines), !location.isEmpty {
+                    let locationLabel = UILabel()
+                    locationLabel.text = L10n.choose("Vị trí: \(location)", "Location: \(location)")
+                    locationLabel.font = AppTheme.font(size: 11, weight: .medium)
+                    locationLabel.textColor = AppTheme.primaryDarkColor
+                    locationLabel.numberOfLines = 0
+                    copy.insertArrangedSubview(locationLabel, at: 1)
+                }
                 let rowStack = UIStackView(arrangedSubviews: [numBadge, copy])
                 rowStack.alignment = .top
                 rowStack.spacing = 10
@@ -296,10 +315,20 @@ private extension ScanResultViewController {
             }
         } else {
             let prompt = UILabel()
-            prompt.text = L10n.choose(
-                "Bấm AI Hỏi để Scam Detector giải thích kết quả theo cách dễ hiểu hơn.",
-                "Tap AI Ask for Scam Detector to explain the result in simpler language."
-            )
+            prompt.text = vision?.explanation_source == "rule_fallback"
+                ? (result.imageModelAvailable
+                    ? L10n.choose(
+                        "AI thị giác chưa sẵn sàng. Kết quả hiện dựa trên ResNet18, OCR và các tín hiệu kiểm tra khác.",
+                        "Vision AI is unavailable. This result uses ResNet18, OCR, and other checks."
+                    )
+                    : L10n.choose(
+                        "AI thị giác chưa sẵn sàng. Kết quả hiện dựa trên OCR và các tín hiệu kiểm tra khác.",
+                        "Vision AI is unavailable. This result uses OCR and other checks."
+                    ))
+                : L10n.choose(
+                    "Bấm AI Hỏi để Scam Detector giải thích kết quả theo cách dễ hiểu hơn.",
+                    "Tap AI Ask for Scam Detector to explain the result in simpler language."
+                )
             prompt.font = AppTheme.font(size: 13)
             prompt.textColor = AppTheme.secondaryTextColor
             prompt.numberOfLines = 0

@@ -100,6 +100,21 @@ final class GradCAMComparisonView: CardView {
         stack.addArrangedSubview(label(L10n.choose("Ít tác động (màu lạnh)  →  Tác động mạnh (màu nóng)",
                                                   "Lower contribution (cool)  →  Higher contribution (warm)"),
                                       style: .caption1))
+        if let regions = gradCAM.focus_regions, !regions.isEmpty {
+            stack.addArrangedSubview(label(
+                L10n.choose("Vùng model chú ý nhiều: \(regions.joined(separator: "; "))",
+                            "Strongest model attention: \(regions.joined(separator: "; "))"),
+                style: .footnote
+            ))
+        }
+        stack.addArrangedSubview(label(
+            result.visionAnalysis?.gradcam_used == true
+                ? L10n.choose("Ảnh gốc và bản đồ nhiệt đã được gửi vào AI thị giác. Vùng sáng không tự chứng minh lừa đảo.",
+                              "Both images were sent to vision AI. Bright regions alone do not prove fraud.")
+                : L10n.choose("Bản đồ nhiệt giải thích dự đoán của ResNet18; AI thị giác chưa sử dụng bản đồ này.",
+                              "This heatmap explains the ResNet18 prediction; vision AI has not used it."),
+            style: .footnote
+        ))
     }
 
     required init?(coder: NSCoder) { fatalError("Use init(result:originalImage:)") }

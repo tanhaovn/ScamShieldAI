@@ -13,22 +13,19 @@ import json
 import mimetypes
 import os
 import re
-import time
-import urllib.error
-import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from PIL import Image
 
+from backend.app.ai.gemini_client import candidate_models, generate_content, get_api_key
 from backend.app.ai.reasoning_engine import execute_multimodal_reasoning
 
 MODEL_ID = os.getenv("VLM_MODEL_ID", "HuggingFaceTB/SmolVLM-500M-Instruct")
 MODEL_DEVICE = os.getenv("VLM_DEVICE", "auto").strip().lower()
 LOCAL_FILES_ONLY = os.getenv("VLM_LOCAL_FILES_ONLY", "true").strip().lower() in {"1", "true", "yes"}
 MAX_NEW_TOKENS = max(80, int(os.getenv("VLM_MAX_NEW_TOKENS", "140")))
-GEMINI_VISION_MODEL = os.getenv("GEMINI_VISION_MODEL", "gemini-1.5-flash").strip()
 
 _model_cache: Any = None
 _processor_cache: Any = None
@@ -50,6 +47,7 @@ class VlmImageResult:
     chain_of_thought: list[str] = field(default_factory=list)
     explanation_source: str = "unavailable"
     explanation_items: list[dict[str, str]] = field(default_factory=list)
+    gradcam_used: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -66,57 +64,54 @@ class VlmImageResult:
             "chain_of_thought": self.chain_of_thought,
             "explanation_source": self.explanation_source,
             "explanation_items": self.explanation_items,
+            "gradcam_used": self.gradcam_used,
         }
 
 
 def _enabled() -> bool:
-    return os.getenv("USE_VLM_ANALYZER", "false").strip().lower() in {"1", "true", "yes"}
+    configured = os.getenv("USE_VLM_ANALYZER")
+    if configured is None:
+        return bool(get_api_key())
+    return configured.strip().lower() in {"1", "true", "yes"}
 
 
-def _call_gemini_vision(image_paths: list[str], prompt: str, api_key: str) -> str:
+def _call_gemini_vision(image_paths: list[str], prompt: str) -> tuple[str, str]:
     parts: list[dict[str, Any]] = [{"text": prompt}]
     for image_path in image_paths:
         mime_type = mimetypes.guess_type(image_path)[0] or "image/jpeg"
         encoded = base64.b64encode(Path(image_path).read_bytes()).decode("ascii")
         parts.append({"inline_data": {"mime_type": mime_type, "data": encoded}})
-
-    payload = {
-        "contents": [{"role": "user", "parts": parts}],
-        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 500},
-    }
-    request = urllib.request.Request(
-        f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_VISION_MODEL}:generateContent",
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
-        method="POST",
+    return generate_content(
+        parts,
+        models=candidate_models("GEMINI_VISION_MODEL"),
+        temperature=0.2,
+        max_output_tokens=500,
+        timeout=60,
+        attempts=3,
     )
-    body: dict[str, Any] | None = None
-    last_error: Exception | None = None
-    for attempt in range(3):
-        try:
-            with urllib.request.urlopen(request, timeout=60) as response:
-                body = json.loads(response.read().decode("utf-8"))
-            break
-        except urllib.error.HTTPError as error:
-            last_error = error
-            if error.code not in {429, 500, 502, 503, 504} or attempt == 2:
-                raise
-        except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
-            last_error = error
-            if attempt == 2:
-                raise
-        time.sleep(2 ** attempt)
-    if body is None:
-        raise RuntimeError(f"Gemini không phản hồi sau 3 lần thử: {last_error}")
-    candidates = body.get("candidates") or []
-    if not candidates:
-        raise RuntimeError("Gemini không trả về candidate.")
-    response_parts = candidates[0].get("content", {}).get("parts", [])
-    text_parts = [str(part.get("text", "")).strip() for part in response_parts if part.get("text")]
-    result = "\n".join(part for part in text_parts if part).strip()
-    if not result:
-        raise RuntimeError("Gemini không trả về phần văn bản.")
-    return result
+
+
+def _call_local_vision(image_paths: list[str], prompt: str) -> tuple[str, str]:
+    import torch
+
+    model, processor = _load_model()
+    images = [Image.open(path).convert("RGB") for path in image_paths]
+    content: list[dict[str, Any]] = [{"type": "image"} for _ in images]
+    content.append({"type": "text", "text": prompt})
+    messages = [{"role": "user", "content": content}]
+    rendered_prompt = processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+    inputs = processor(text=[rendered_prompt], images=images, padding=True, return_tensors="pt")
+    inputs = inputs.to(model.device)
+    with torch.inference_mode():
+        generated = model.generate(**inputs, max_new_tokens=MAX_NEW_TOKENS, do_sample=False)
+    new_tokens = generated[:, inputs.input_ids.shape[1]:]
+    response = processor.batch_decode(new_tokens, skip_special_tokens=True)[0].strip()
+    if not _has_causal_explanation(response):
+        raise ValueError(
+            "Mô hình cục bộ chỉ chép lại nội dung ảnh, chưa tạo được giải thích nguyên nhân. "
+            "Hãy cấu hình GEMINI_API_KEY để dùng mô hình thị giác mạnh hơn."
+        )
+    return response, MODEL_ID
 
 
 def _has_causal_explanation(response: str) -> bool:
@@ -317,8 +312,14 @@ Vietnamese why this exact image may be an online scam. Do not transcribe the
 message and do not list isolated keywords. Connect the claimed sender, the
 threat or bait, the action requested from the victim, and the possible harm.
 For each reason say what is visible, where it is, and why it is risky. If this
-is an ordinary real-life photo, say there is not enough scam evidence. Write
-2 or 3 short, specific Vietnamese bullet points followed by one conclusion.
+is an ordinary real-life photo, say there is not enough scam evidence. Reply
+with short lines in this exact format, without copying these instructions:
+VERDICT: safe OR suspicious OR high_risk OR insufficient_evidence
+CONFIDENCE: a decimal from 0 to 1
+SUMMARY: one Vietnamese sentence explaining why this image is or is not risky
+EVIDENCE1: visible detail || location || why it matters and possible harm
+ACTION: one short safe action in Vietnamese
+Only include EVIDENCE1 when a concrete detail is visible. Do not make up text.
 
 The classifier label is {image_model_label}; strongest Grad-CAM areas are
 {safe_focus}. These are hints, not proof. OCR is only an imperfect reading aid:
@@ -356,32 +357,13 @@ def analyze_image_context(
                 gradcam_focus_regions or [],
             )
 
-            gemini_key = (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or "").strip()
-            if gemini_key:
-                raw_response = _call_gemini_vision(
+            if get_api_key():
+                raw_response, active_model_name = _call_gemini_vision(
                     image_paths,
                     _gemini_structured_prompt(analysis_prompt),
-                    gemini_key,
                 )
-                active_model_name = GEMINI_VISION_MODEL
             else:
-                model, processor = _load_model()
-                images = [Image.open(path).convert("RGB") for path in image_paths]
-                content: list[dict[str, Any]] = [{"type": "image"} for _ in images]
-                content.append({"type": "text", "text": analysis_prompt})
-                messages = [{"role": "user", "content": content}]
-                rendered_prompt = processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
-                inputs = processor(text=[rendered_prompt], images=images, padding=True, return_tensors="pt")
-                inputs = inputs.to(model.device)
-                generated = model.generate(**inputs, max_new_tokens=MAX_NEW_TOKENS, do_sample=False)
-                new_tokens = generated[:, inputs.input_ids.shape[1]:]
-                raw_response = processor.batch_decode(new_tokens, skip_special_tokens=True)[0].strip()
-                active_model_name = MODEL_ID
-                if not _has_causal_explanation(raw_response):
-                    raise ValueError(
-                        "Mô hình cục bộ chỉ chép lại nội dung ảnh, chưa tạo được giải thích nguyên nhân. "
-                        "Hãy cấu hình GEMINI_API_KEY để dùng mô hình thị giác mạnh hơn."
-                    )
+                raw_response, active_model_name = _call_local_vision(image_paths, analysis_prompt)
             data = _parse_response(raw_response)
 
             verdict = str(data.get("verdict", "insufficient_evidence")).strip().lower()
@@ -415,6 +397,7 @@ def analyze_image_context(
                 ),
                 explanation_source="vision_language_model",
                 explanation_items=explanation_items,
+                gradcam_used=len(image_paths) > 1,
             )
         except Exception as error:
             vlm_error = f"{type(error).__name__}: {error}"

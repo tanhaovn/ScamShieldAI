@@ -4,7 +4,7 @@ import UIKit
 
 extension UIImage {
 
-    func preparingForUpload(maxDimension: CGFloat = 1_800) -> UIImage {
+    nonisolated func preparingForUpload(maxDimension: CGFloat = 1_800) -> UIImage {
         let longestSide = max(size.width, size.height)
         guard longestSide > 0, maxDimension > 0 else { return self }
 

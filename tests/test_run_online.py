@@ -28,6 +28,25 @@ def test_tunnel_url_is_extracted():
     assert run_online.wait_for_tunnel(Mock(), lines) == "https://example-test.trycloudflare.com"
 
 
+def test_public_url_waits_for_dns_and_https_health():
+    tunnel = Mock()
+    tunnel.poll.return_value = None
+    with patch.object(run_online, "public_health_ready", side_effect=[False, False, True]) as health, \
+         patch.object(run_online.time, "sleep") as sleep:
+        run_online.wait_for_public_url(tunnel, None, "https://example-test.trycloudflare.com", timeout=5)
+    assert health.call_count == 3
+    assert sleep.call_count == 2
+
+
+def test_public_url_fails_if_tunnel_stops_before_becoming_ready():
+    tunnel = Mock()
+    tunnel.poll.return_value = 1
+    with patch.object(run_online, "public_health_ready") as health:
+        with pytest.raises(RuntimeError, match="Cloudflare da dung"):
+            run_online.wait_for_public_url(tunnel, None, "https://example-test.trycloudflare.com")
+    health.assert_not_called()
+
+
 def test_new_tunnel_url_updates_only_ios_debug_setting(tmp_path):
     constants = tmp_path / "Constants.swift"
     constants.write_text(

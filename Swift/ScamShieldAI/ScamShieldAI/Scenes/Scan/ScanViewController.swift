@@ -34,9 +34,11 @@ final class ScanViewController: UIViewController {
     private let backendStatus = UILabel()
     private var categoryTask: Task<Void, Never>?
     private var scanTask: Task<Void, Never>?
+    private var documentLoadTask: Task<Void, Never>?
     private var hasAnimatedEntrance = false
     private var isAnalyzing = false
     private var imageLoadID = UUID()
+    private var shouldClearImageOnReturn = false
     private let sourcePicker = UIStackView()
     private var sourcePickerButtons: [UIButton] = []
     private let privacyLabel = UILabel()
@@ -103,6 +105,7 @@ final class ScanViewController: UIViewController {
         categoryTask?.cancel()
         healthTask?.cancel()
         scanTask?.cancel()
+        documentLoadTask?.cancel()
         NotificationCenter.default.removeObserver(self)
     }
 
@@ -118,6 +121,10 @@ final class ScanViewController: UIViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         navigationController?.setNavigationBarHidden(true, animated: animated)
+        if shouldClearImageOnReturn {
+            shouldClearImageOnReturn = false
+            clearSelectedImage()
+        }
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -638,11 +645,6 @@ private extension ScanViewController {
         guard isInputReady else { return }
         let kind = inputKind
         let image = selectedImage
-        let imageData = kind == .image ? image?.preparingForUpload().jpegData(compressionQuality: 0.84) : nil
-        if kind == .image && imageData == nil {
-            showErrorAlert(message: L10n.text("Không thể đọc ảnh đã chọn. Vui lòng chọn lại."))
-            return
-        }
         let input = contentEditor.text.trimmingCharacters(in: .whitespacesAndNewlines)
         if kind == .url {
             let candidate = input.contains("://") ? input : "https://" + input
@@ -682,9 +684,24 @@ private extension ScanViewController {
 
             do {
                 let result: ScanResult
+                var imageData: Data?
                 switch kind {
                 case .image:
-                    result = try await scanService.analyze(imageData: imageData!, categoryID: selectedCategory?.id)
+                    guard let image else {
+                        setLoading(false)
+                        showErrorAlert(message: L10n.text("Không thể đọc ảnh đã chọn. Vui lòng chọn lại."))
+                        return
+                    }
+                    imageData = await Task.detached(priority: .userInitiated) {
+                        image.preparingForUpload().jpegData(compressionQuality: 0.84)
+                    }.value
+                    guard !Task.isCancelled else { return }
+                    guard let imageData else {
+                        setLoading(false)
+                        showErrorAlert(message: L10n.text("Không thể đọc ảnh đã chọn. Vui lòng chọn lại."))
+                        return
+                    }
+                    result = try await scanService.analyze(imageData: imageData, categoryID: selectedCategory?.id)
                 case .text, .url:
                     result = try await scanService.analyze(text: input, kind: kind)
                 case .batch:
@@ -699,19 +716,22 @@ private extension ScanViewController {
                 }
                 guard !Task.isCancelled else { return }
 
-                setLoading(false)
                 var saveError: Error?
                 do {
-                    try HistoryService().save(result: result, imageData: imageData,
-                                              ownerUserID: AccountSession.shared.historyOwnerID)
+                    let ownerUserID = AccountSession.shared.historyOwnerID
+                    try await HistoryService().saveAsync(result: result, imageData: imageData,
+                                                         ownerUserID: ownerUserID)
                     NotificationCenter.default.post(name: .scanDidComplete, object: nil)
                 } catch {
                     saveError = error
                 }
+                guard !Task.isCancelled else { return }
+                setLoading(false)
                 let resultViewController = ScanResultViewController(
                     result: result,
                     image: kind == .image ? image : nil
                 )
+                shouldClearImageOnReturn = kind == .image
                 navigationController?.pushViewController(resultViewController, animated: true)
                 if saveError != nil {
                     // Kết quả phân tích vẫn hiển thị kể cả khi bộ nhớ thiết bị không ghi được.
@@ -748,6 +768,24 @@ private extension ScanViewController {
         previewImageView.layer.borderWidth = 1.5
         updateReadyState()
         UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+    }
+
+    func clearSelectedImage() {
+        imageLoadID = UUID()
+        selectedImage = nil
+        previewImageView.image = nil
+        previewRatio?.isActive = false
+        previewRatio = nil
+        previewMaximumHeight?.isActive = false
+        NSLayoutConstraint.activate(placeholderConstraints)
+        previewImageView.backgroundColor = AppTheme.fieldBackgroundColor
+        previewImageView.layer.borderColor = AppTheme.primaryColor.withAlphaComponent(0.35).cgColor
+        previewImageView.layer.borderWidth = 1.2
+        previewPlaceholder.isHidden = false
+        scanFrame.alpha = 0.55
+        statusLabel.isHidden = true
+        updateReadyState()
+        scrollView.setContentOffset(CGPoint(x: 0, y: -scrollView.adjustedContentInset.top), animated: false)
     }
 
     func loadImage(from provider: NSItemProvider) {
@@ -1085,21 +1123,38 @@ extension ScanViewController: UITextViewDelegate, UIDocumentPickerDelegate {
 
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
         guard !isAnalyzing, let url = urls.first else { return }
-        let accessed = url.startAccessingSecurityScopedResource()
-        defer { if accessed { url.stopAccessingSecurityScopedResource() } }
-        do {
-            let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
-            guard size > 0, size <= 15 * 1024 * 1024 else {
-                showErrorAlert(message: L10n.text("Hãy chọn PDF có nội dung, tối đa 15 MB.")); return
+        documentLoadTask?.cancel()
+        documentData = nil
+        documentName = nil
+        documentLabel.text = L10n.choose("Đang đọc PDF…", "Reading PDF…")
+        updateReadyState()
+        documentLoadTask = Task { [weak self] in
+            do {
+                let data = try await Task.detached(priority: .userInitiated) { () throws -> Data in
+                    let accessed = url.startAccessingSecurityScopedResource()
+                    defer { if accessed { url.stopAccessingSecurityScopedResource() } }
+                    let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+                    guard size > 0, size <= 15 * 1024 * 1024 else { throw DocumentLoadError.invalidSize }
+                    let data = try Data(contentsOf: url)
+                    guard data.count <= 15 * 1024 * 1024 else { throw DocumentLoadError.invalidSize }
+                    return data
+                }.value
+                guard !Task.isCancelled, let self else { return }
+                documentData = data
+                documentName = url.lastPathComponent
+                documentLabel.text = "\(url.lastPathComponent)\n\(ByteCountFormatter.string(fromByteCount: Int64(data.count), countStyle: .file))"
+                updateReadyState()
+            } catch {
+                guard !Task.isCancelled, let self else { return }
+                documentLabel.text = L10n.choose("Chưa chọn PDF", "No PDF selected")
+                showErrorAlert(message: error is DocumentLoadError
+                    ? L10n.text("Hãy chọn PDF có nội dung, tối đa 15 MB.")
+                    : L10n.text("Không mở được PDF. Hãy tải tài liệu về thiết bị rồi thử lại."))
             }
-            let data = try Data(contentsOf: url)
-            guard data.count <= 15 * 1024 * 1024 else {
-                showErrorAlert(message: L10n.text("PDF vượt quá 15 MB.")); return
-            }
-            documentData = data
-            documentName = url.lastPathComponent
-            documentLabel.text = "\(url.lastPathComponent)\n\(ByteCountFormatter.string(fromByteCount: Int64(data.count), countStyle: .file))"
-            updateReadyState()
-        } catch { showErrorAlert(message: L10n.text("Không mở được PDF. Hãy tải tài liệu về thiết bị rồi thử lại.")) }
+        }
     }
+}
+
+private enum DocumentLoadError: Error {
+    case invalidSize
 }

@@ -34,6 +34,7 @@ def explain_result(payload: ExplanationFollowupRequest):
         "existing_explanation": payload.explanation,
         "evidence": [item.model_dump() for item in payload.evidence],
         "analyzed_text_excerpt": payload.extracted_text,
+        "image_model": payload.image_model.model_dump() if payload.image_model else None,
     }
     try:
         answer, model = explain_scan_result(

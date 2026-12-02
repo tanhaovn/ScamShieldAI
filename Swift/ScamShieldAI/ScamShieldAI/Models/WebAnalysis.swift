@@ -70,17 +70,20 @@ struct ImageGradCAM: Codable {
     var target_class: String?
     var target_score: Double?
     var note: String?
+    var focus_regions: [String]?
 }
 struct VisionAnalysis: Codable {
     var available: Bool?
     var risk_score: Int?
     var provider: String?
     var model: String?
+    var model_name: String?
     var summary: String?
     var risk_indicators: [String]?
     var reasoning: String?
     var explanation_source: String?
     var explanation_items: [ExplanationItem]?
+    var gradcam_used: Bool?
     var note: String?
     struct ExplanationItem: Codable {
         var observation: String?

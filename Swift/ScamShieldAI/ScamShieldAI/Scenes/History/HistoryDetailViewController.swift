@@ -92,7 +92,12 @@ private extension HistoryDetailViewController {
             body: RecognizedTextView(text: item.extractedText ?? item.result?.extractedText),
             expanded: true
         )
-        [makeSummaryCard(), explanationCard, actionCard, recognizedText].forEach(contentStack.addArrangedSubview)
+        [makeSummaryCard(), explanationCard].forEach(contentStack.addArrangedSubview)
+        let report = item.reportResult
+        if report.sourceType == "image", report.imageGradCAM?.available == true {
+            contentStack.addArrangedSubview(GradCAMComparisonView(result: report, originalImage: nil))
+        }
+        [actionCard, recognizedText].forEach(contentStack.addArrangedSubview)
 
         installAppBackground()
         view.addSubview(scrollView)
@@ -133,13 +138,30 @@ private extension HistoryDetailViewController {
         }
         let result = item.reportResult
         let vision = result.visionAnalysis
-        let isGemini = vision?.provider == "gemini" || vision?.model?.localizedCaseInsensitiveContains("gemini") == true
-        let title = L10n.choose("Giải thích từ AI", "AI explanation") + (isGemini ? " · Gemini AI" : "")
+        let hasAIExplanation = vision?.explanation_source == "vision_language_model"
+        let model = firstText(vision?.model_name, vision?.model)
+        let isGemini = vision?.provider == "gemini" || model.localizedCaseInsensitiveContains("gemini")
+        let title = hasAIExplanation
+            ? L10n.choose("Giải thích từ AI", "AI explanation") + (isGemini ? " · Gemini AI" : "")
+            : L10n.choose("Giải thích kết quả", "Result explanation")
         let card = InformationCardView(title: title, systemImageName: "sparkles")
         var sections: [String] = []
+        if vision?.explanation_source == "rule_fallback" {
+            sections.append(L10n.choose(
+                "AI thị giác chưa sẵn sàng; phần này tổng hợp từ các lớp kiểm tra khác.",
+                "Vision AI was unavailable; this summary comes from the other checks."
+            ))
+        } else if hasAIExplanation && vision?.gradcam_used == true {
+            sections.append(L10n.choose(
+                "AI thị giác đã nhận ảnh gốc và bản đồ Grad-CAM.",
+                "Vision AI received the original image and Grad-CAM map."
+            ))
+        }
         let summary = firstText(vision?.summary, vision?.reasoning)
         if !summary.isEmpty {
-            sections.append(L10n.choose("KẾT LUẬN CỦA AI", "AI CONCLUSION") + "\n" + summary)
+            sections.append((hasAIExplanation
+                ? L10n.choose("KẾT LUẬN CỦA AI", "AI CONCLUSION")
+                : L10n.choose("KẾT LUẬN", "CONCLUSION")) + "\n" + summary)
         }
         let entries = vision?.explanation_items ?? []
         let evidence: [String]

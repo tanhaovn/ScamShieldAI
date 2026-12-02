@@ -7,7 +7,7 @@ struct Constants {
     static let analysisConsentServerKey = "scamShield.analysisConsentServer"
 
     // Temporary HTTPS backend for Debug builds on both Simulator and iPhone.
-    static let debugAPIBaseURL = "https://sitemap-edgar-gentleman-sandy.trycloudflare.com"
+    static let debugAPIBaseURL = "https://october-widespread-theta-amended.trycloudflare.com"
     
     static var defaultAPIBaseURL: String {
         let configured = Bundle.main.object(forInfoDictionaryKey: "SCAMSHIELD_API_BASE_URL") as? String ?? ""

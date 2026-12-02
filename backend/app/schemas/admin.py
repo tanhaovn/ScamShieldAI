@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel, Field, ConfigDict
 
 
@@ -14,6 +16,21 @@ class AiModelRequest(BaseModel):
     version_name: str = Field(min_length=1, max_length=100)
     description: str | None = Field(default=None, max_length=10000)
     is_active: bool = False
+
+
+class AiModelUpdateRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    description: str | None = Field(default=None, max_length=10000)
+    is_active: bool | None = None
+
+
+class AdminUserUpdateRequest(BaseModel):
+    is_active: bool | None = None
+    role: Literal["user", "admin"] | None = None
+
+
+class FeedbackReviewUpdateRequest(BaseModel):
+    review_status: Literal["pending", "verified", "dismissed"]
 
 
 class SystemLogRequest(BaseModel):

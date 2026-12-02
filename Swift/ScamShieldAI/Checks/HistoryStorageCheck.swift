@@ -11,7 +11,7 @@ struct HistoryCheck {
         let empty = try await store.fetchHistory()
         precondition(empty.isEmpty)
         try store.save(result: result, imageData: Data([1,2,3]))
-        try store.save(result: result, imageData: Data([4,5,6]))
+        try await store.saveAsync(result: result, imageData: Data([4,5,6]))
         let restored = try await HistoryService(directory: directory).fetchHistory()
         precondition(restored.count == 2 && restored[0].id != restored[1].id)
         precondition(restored[0].highlightedRegions?.analysisBreakdown?.components?.first?.score == 72)

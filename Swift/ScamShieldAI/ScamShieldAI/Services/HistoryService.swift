@@ -25,7 +25,7 @@ final class HistoryService {
 
     func fetchHistory() async throws -> [ScanHistoryItem] {
         let ownerID = await MainActor.run { AccountSession.shared.historyOwnerID }
-        return Self.visibleRecords(try readRecords(), ownerUserID: ownerID)
+        return Self.visibleRecords(try await readRecordsAsync(), ownerUserID: ownerID)
     }
 
     static func visibleRecords(_ records: [ScanHistoryItem], ownerUserID: Int?) -> [ScanHistoryItem] {
@@ -87,14 +87,44 @@ final class HistoryService {
     }
 
     func save(result: ScanResult, imageData: Data? = nil, ownerUserID: Int? = nil) throws {
-        var records = try readRecords()
+        let (records, imageURL) = try prepareSave(result: result, hasImage: imageData != nil,
+                                                  ownerUserID: ownerUserID)
         try FileManager.default.createDirectory(at: storageDirectory, withIntermediateDirectories: true)
+        try imageData?.write(to: imageURL, options: [.atomic, .completeFileProtectionUnlessOpen])
+        do {
+            try writeRecords(records)
+        } catch {
+            try? FileManager.default.removeItem(at: imageURL)
+            throw error
+        }
+    }
+
+    /// Encodes the small history index on the calling actor, then writes files off the UI thread.
+    func saveAsync(result: ScanResult, imageData: Data? = nil, ownerUserID: Int? = nil) async throws {
+        let (records, imageURL) = try prepareSave(result: result, hasImage: imageData != nil,
+                                                  ownerUserID: ownerUserID)
+        let encodedRecords = try JSONEncoder().encode(records)
+        let directory = storageDirectory
+        let recordsURL = self.recordsURL
+        try await Task.detached(priority: .utility) {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            try imageData?.write(to: imageURL, options: [.atomic, .completeFileProtectionUnlessOpen])
+            do {
+                try encodedRecords.write(to: recordsURL, options: [.atomic, .completeFileProtectionUnlessOpen])
+            } catch {
+                try? FileManager.default.removeItem(at: imageURL)
+                throw error
+            }
+        }.value
+    }
+
+    private func prepareSave(result: ScanResult, hasImage: Bool, ownerUserID: Int?) throws -> ([ScanHistoryItem], URL) {
+        var records = try readRecords()
         let filename = "\(UUID().uuidString).jpg"
         let imageURL = storageDirectory.appendingPathComponent(filename)
-        try imageData?.write(to: imageURL, options: [.atomic, .completeFileProtectionUnlessOpen])
         var record = ScanHistoryItem(
             id: max(Int(Date().timeIntervalSince1970 * 1_000_000), (records.first?.id ?? 0) + 1),
-            imageURL: imageData == nil ? nil : "local-history/\(filename)",
+            imageURL: hasImage ? "local-history/\(filename)" : nil,
             originalFilename: result.originalFilename ?? L10n.text("Ảnh kiểm tra"),
             riskScore: result.riskScore,
             riskLevel: result.riskLevel,
@@ -118,12 +148,7 @@ final class HistoryService {
         )
         record.ownerUserID = ownerUserID
         records.insert(record, at: 0)
-        do {
-            try writeRecords(records)
-        } catch {
-            try? FileManager.default.removeItem(at: imageURL)
-            throw error
-        }
+        return (records, imageURL)
     }
 
     func deleteHistoryItem(id: Int) async throws {
@@ -150,6 +175,16 @@ final class HistoryService {
     private func readRecords() throws -> [ScanHistoryItem] {
         guard FileManager.default.fileExists(atPath: recordsURL.path) else { return [] }
         return try JSONDecoder().decode([ScanHistoryItem].self, from: Data(contentsOf: recordsURL))
+    }
+
+    private func readRecordsAsync() async throws -> [ScanHistoryItem] {
+        let url = recordsURL
+        let data = try await Task.detached(priority: .utility) { () throws -> Data? in
+            guard FileManager.default.fileExists(atPath: url.path) else { return nil }
+            return try Data(contentsOf: url)
+        }.value
+        guard let data else { return [] }
+        return try JSONDecoder().decode([ScanHistoryItem].self, from: data)
     }
 
     private func writeRecords(_ records: [ScanHistoryItem]) throws {

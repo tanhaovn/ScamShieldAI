@@ -62,7 +62,15 @@ final class ScanService {
             source_type: result.sourceType ?? "unknown",
             explanation: String(result.explanation.prefix(8000)),
             extracted_text: String(result.extractedText.prefix(6000)),
-            evidence: evidence
+            evidence: evidence,
+            image_model: result.imageModelAvailable ? ExplanationFollowupRequest.ImageModel(
+                label: result.imageModelLabel ?? "",
+                score: max(0, min(100, result.imageModelScore)),
+                gradcam_target_class: result.imageGradCAM?.available == true ? (result.imageGradCAM?.target_class ?? "") : "",
+                gradcam_focus_regions: result.imageGradCAM?.available == true
+                    ? Array((result.imageGradCAM?.focus_regions ?? []).prefix(3)).map { String($0.prefix(120)) }
+                    : []
+            ) : nil
         )
         return try await apiClient.request(endpoint: .explainResult, body: request)
     }
@@ -74,6 +82,12 @@ struct ExplanationFollowupRequest: Encodable {
         let observation: String
         let why_risky: String
     }
+    struct ImageModel: Encodable {
+        let label: String
+        let score: Int
+        let gradcam_target_class: String
+        let gradcam_focus_regions: [String]
+    }
     let question: String
     let language: String
     let risk_score: Int
@@ -82,6 +96,7 @@ struct ExplanationFollowupRequest: Encodable {
     let explanation: String
     let extracted_text: String
     let evidence: [Evidence]
+    let image_model: ImageModel?
 }
 
 struct ExplanationFollowupResponse: Decodable {

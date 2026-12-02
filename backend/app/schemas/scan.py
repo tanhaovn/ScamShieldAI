@@ -29,6 +29,13 @@ class ExplanationEvidence(BaseModel):
     why_risky: str = Field(default="", max_length=2000)
 
 
+class ExplanationImageModel(BaseModel):
+    label: str = Field(default="", max_length=30)
+    score: int = Field(default=0, ge=0, le=100)
+    gradcam_target_class: str = Field(default="", max_length=30)
+    gradcam_focus_regions: list[str] = Field(default_factory=list, max_length=3)
+
+
 class ExplanationFollowupRequest(BaseModel):
     question: str = Field(min_length=2, max_length=600)
     language: str = Field(default="vi", pattern="^(vi|en)$")
@@ -38,6 +45,7 @@ class ExplanationFollowupRequest(BaseModel):
     explanation: str = Field(default="", max_length=8000)
     extracted_text: str = Field(default="", max_length=6000)
     evidence: list[ExplanationEvidence] = Field(default_factory=list, max_length=8)
+    image_model: ExplanationImageModel | None = None
 
 
 class ScanFeedbackRequest(BaseModel):

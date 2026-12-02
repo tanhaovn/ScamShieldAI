@@ -133,6 +133,37 @@ def wait_for_tunnel(process, lines, timeout=60):
     raise RuntimeError("Khong nhan duoc link Cloudflare trong 60 giay. Xem runtime/online-cloudflared.log.")
 
 
+def public_health_ready(url):
+    """A printed Quick Tunnel URL is not necessarily resolvable yet."""
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    try:
+        with opener.open(f"{url}/health", timeout=5) as response:
+            data = json.load(response)
+        return isinstance(data, dict) and data.get("status") == "ok" and "app_version" in data
+    except (OSError, ValueError):
+        return False
+
+
+def wait_for_public_url(tunnel, backend, url, timeout=180):
+    deadline = time.monotonic() + timeout
+    next_notice = time.monotonic() + 15
+    while time.monotonic() < deadline:
+        if tunnel.poll() is not None:
+            raise RuntimeError("Cloudflare da dung truoc khi link truy cap duoc. Xem runtime/online-cloudflared.log.")
+        if backend is not None and backend.poll() is not None:
+            raise RuntimeError("Backend da dung khi dang cho link Cloudflare. Xem runtime/online-backend.log.")
+        if public_health_ready(url):
+            return
+        if time.monotonic() >= next_notice:
+            print("Dang cho DNS va HTTPS cua link Cloudflare san sang...", flush=True)
+            next_notice = time.monotonic() + 15
+        time.sleep(2)
+    raise RuntimeError(
+        f"Link Cloudflare chua truy cap duoc sau {int(timeout)} giay. "
+        "Kiem tra DNS/Internet va runtime/online-cloudflared.log roi chay lai."
+    )
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--no-browser", action="store_true", help="Do not open a browser")
@@ -182,6 +213,8 @@ def main(argv=None):
                 reader = threading.Thread(target=pump_output, args=(tunnel, lines, tunnel_log), daemon=True)
                 reader.start()
                 url = wait_for_tunnel(tunnel, lines)
+                print("4. Cho link Cloudflare truy cap duoc qua HTTPS...", flush=True)
+                wait_for_public_url(tunnel, backend, url)
                 try:
                     updated_file = update_ios_debug_url(url)
                     print(f"[iOS] Da cap nhat link moi vao {updated_file.relative_to(ROOT)}", flush=True)
@@ -189,7 +222,7 @@ def main(argv=None):
                 except (OSError, RuntimeError, ValueError) as error:
                     print(f"[iOS] Khong cap nhat Constants.swift: {error}", flush=True)
                 print(f"\nLink website: {url}\nGiu cua so nay mo. Nhan Ctrl+C de dung.", flush=True)
-                print("Cloudflare co the can them vai giay de ket noi. Log: runtime/online-cloudflared.log", flush=True)
+                print("Da kiem tra /health qua HTTPS. Log: runtime/online-cloudflared.log", flush=True)
                 if not args.no_browser:
                     try:
                         webbrowser.open(url)

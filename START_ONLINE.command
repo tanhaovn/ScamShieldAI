@@ -8,7 +8,12 @@ if [[ -x .venv/bin/python ]]; then
 elif [[ -x venv/bin/python ]]; then
     python_executable=venv/bin/python
 else
-    print -u2 '[LỖI] Chưa có môi trường Python. Chạy: python3 -m venv venv && venv/bin/pip install -r requirements.txt'
+    print -u2 '[LỖI] Chưa có môi trường Python. Chạy: python3.12 -m venv venv && venv/bin/python -m pip install -r requirements.txt'
+    exit 1
+fi
+
+if ! "$python_executable" -c 'import sys; sys.exit(sys.version_info[:2] != (3, 12))'; then
+    print -u2 "[LỖI] Môi trường $python_executable không dùng Python 3.12. Hãy tạo lại bằng python3.12 rồi cài requirements.txt."
     exit 1
 fi
 
