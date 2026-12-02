@@ -4,6 +4,8 @@ import "leaflet/dist/leaflet.css";
 import "./AdminPage.css";
 import "./Registry.css";
 import "./AdminWorkspace.css";
+import AccountsPage from "./AccountsPage";
+import ResearchEvaluationPanel from "./ResearchEvaluationPanel";
 
 function AdminRecords({ columns, items, language }) {
   const [search, setSearch] = useState("");
@@ -162,7 +164,7 @@ function ModelsPage({ form, setForm, onSubmit, items, language }) {
   );
 }
 
-function EvaluationsPage({ form, setForm, onSubmit, items, language, runResult, running, onRun }) {
+function EvaluationsPage({ form, setForm, onSubmit, items, language, runResult, running, onRun, token }) {
   const en = language === "en";
   const fields = [
     "ai_model_id",
@@ -182,7 +184,6 @@ function EvaluationsPage({ form, setForm, onSubmit, items, language, runResult, 
   const metrics = latest ? [
     ["Macro F1", latest.macro_f1, "f1"],
     ["Recall", latest.recall, "recall"],
-    [en ? "Explanation" : "Giải thích", latest.explanation_usefulness, "explain"],
     [en ? "False alarm" : "Cảnh báo sai", latest.false_alarm_rate, "false"],
   ] : [];
   const labels = runResult?.labels || [];
@@ -193,6 +194,7 @@ function EvaluationsPage({ form, setForm, onSubmit, items, language, runResult, 
   };
   return (
     <section className="panel admin-evaluation-dashboard">
+      <ResearchEvaluationPanel token={token} language={language} refreshKey={runResult?.generated_at} />
       <div className="admin-evaluation-heading"><div><span className="eyebrow">MODEL QUALITY</span><h3>{en ? "Automated detector evaluation" : "Đánh giá bộ phát hiện tự động"}</h3><p>{en ? "Run versioned cases through the same production analysis pipeline." : "Chạy bộ ca kiểm thử có phiên bản bằng đúng pipeline phân tích đang dùng."}</p></div><button type="button" className="evaluation-run-button" onClick={onRun} disabled={running}>{running ? (en ? "Evaluating..." : "Đang đánh giá...") : (en ? "Run evaluation" : "Chạy đánh giá tự động")}</button></div>
       {runResult && <section className="evaluation-run-results">
         <div className="evaluation-runtime-line"><span><i /> {runResult.suite}</span><code>v{runResult.runtime?.app_version} · {runResult.runtime?.git_commit}</code><small>{new Date(runResult.generated_at).toLocaleString(en ? "en-US" : "vi-VN")}</small></div>
@@ -208,10 +210,9 @@ function EvaluationsPage({ form, setForm, onSubmit, items, language, runResult, 
         </div>
       </section>}
       {!runResult && <div className="evaluation-empty-state"><span>◎</span><div><strong>{en ? "No automated run in this session" : "Chưa chạy đánh giá trong phiên này"}</strong><small>{en ? "Press Run evaluation to measure the live backend." : "Nhấn Chạy đánh giá để đo trực tiếp backend hiện tại."}</small></div></div>}
-      <div className="evaluation-history-heading"><div><h4>{en ? "Saved evaluation history" : "Lịch sử đánh giá đã lưu"}</h4><p>{en ? "Automatic runs are saved when an active model exists." : "Lượt chạy tự động được lưu khi có model đang hoạt động."}</p></div>{latest && <div className="admin-evaluation-badge"><i /> #{latest.id}</div>}</div>
+      <div className="evaluation-history-heading"><div><h4>{en ? "Legacy / reference evaluation history" : "Lịch sử đánh giá cũ / tham chiếu"}</h4><p>{en ? "These records lack dataset provenance and can include demo or manual values. Do not use them as verified research results." : "Các bản ghi này chưa có nguồn gốc tập dữ liệu, có thể gồm số liệu demo hoặc nhập tay. Không dùng làm kết quả nghiên cứu đã kiểm chứng."}</p></div>{latest && <div className="admin-evaluation-badge"><i /> #{latest.id}</div>}</div>
       {latest && <>
-        <div className="admin-metric-grid">{metrics.map(([label, value, type]) => { const percent = Math.round((Number(value) || 0) * 100); const display = type === "false" ? percent : percent; return <article className={type} key={label}><span>{label}</span><strong>{display}%</strong><div><i style={{ width: `${Math.min(100, percent)}%` }} /></div><small>{type === "false" ? (en ? "Lower is better" : "Càng thấp càng tốt") : (en ? "Higher is better" : "Càng cao càng tốt")}</small></article>; })}</div>
-        <div className="admin-quality-summary"><div className="admin-quality-ring" style={{ "--quality": `${Math.round((Number(latest.macro_f1) || 0) * 360)}deg` }}><span><strong>{Math.round((Number(latest.macro_f1) || 0) * 100)}</strong><small>F1</small></span></div><div><small>{en ? "CURRENT QUALITY" : "CHẤT LƯỢNG HIỆN TẠI"}</small><h4>{Number(latest.macro_f1) >= .8 ? (en ? "Ready for controlled validation" : "Sẵn sàng kiểm định có kiểm soát") : (en ? "More validation data required" : "Cần thêm dữ liệu kiểm định")}</h4><p>{en ? "A model should only be promoted after reviewing recall, false alarms and dataset provenance together." : "Chỉ nên đưa model vào sử dụng sau khi xem đồng thời recall, cảnh báo sai và nguồn gốc tập dữ liệu."}</p></div></div>
+        <div className="admin-metric-grid">{metrics.map(([label, value, type]) => <article className={type} key={label}><span>{label}</span><strong>{value == null ? "—" : `${Math.round(Number(value) * 100)}%`}</strong><small>{en ? "Unverified reference value" : "Số liệu tham chiếu chưa xác minh"}</small></article>)}</div>
       </>}
       <form onSubmit={onSubmit} className="admin-form">
         <span className="admin-form-caption">{en ? "Manual reference entry (optional)" : "Nhập số liệu tham chiếu thủ công (không bắt buộc)"}</span>
@@ -237,8 +238,8 @@ function EvaluationsPage({ form, setForm, onSubmit, items, language, runResult, 
         {items.map((item) => (
           <li key={item.id}>
             <span>Model #{item.ai_model_id}<small>{new Date(item.evaluated_at).toLocaleDateString(en ? "en-US" : "vi-VN")}</small></span>
-            <strong>F1 {Math.round((Number(item.macro_f1) || 0) * 100)}%</strong>
-            <small>Recall {Math.round((Number(item.recall) || 0) * 100)}% · FAR {Math.round((Number(item.false_alarm_rate) || 0) * 100)}%</small>
+            <strong>F1 {item.macro_f1 == null ? "—" : `${Math.round(Number(item.macro_f1) * 100)}%`}</strong>
+            <small>Recall {item.recall == null ? "—" : `${Math.round(Number(item.recall) * 100)}%`} · FAR {item.false_alarm_rate == null ? "—" : `${Math.round(Number(item.false_alarm_rate) * 100)}%`}</small>
           </li>
         ))}
       </ul>
@@ -382,6 +383,8 @@ function DevicesPage({ items, language, onRefresh }) {
 
 export default function AdminPage({
   activePage,
+  token,
+  me,
   categories,
   datasetForm,
   setDatasetForm,
@@ -414,6 +417,7 @@ export default function AdminPage({
 }) {
   useEffect(() => { window.scrollTo({ top: 0, behavior: "instant" }); }, [activePage]);
   const pages = {
+    "admin-accounts": <AccountsPage token={token} currentUser={me} language={language} />,
     "admin-dataset": (
       <DatasetPage
         categories={categories}
@@ -441,6 +445,7 @@ export default function AdminPage({
         items={evaluations}
         language={language}
         runResult={evaluationRun}
+        token={token}
         running={evaluationRunning}
         onRun={handleRunEvaluation}
       />

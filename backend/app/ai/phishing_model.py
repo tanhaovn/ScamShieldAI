@@ -1,5 +1,6 @@
 """Inference for the locally fine-tuned phishing image classifier."""
 from dataclasses import dataclass
+import math
 from pathlib import Path
 from threading import Lock
 
@@ -8,6 +9,7 @@ from PIL import Image, ImageStat
 MODEL_PATH = Path(__file__).resolve().parents[3] / "models" / "phishing_resnet18.pt"
 
 _classifier = None
+_classifier_signature = None
 _classifier_load_error = ""
 _inference_lock = Lock()
 _load_lock = Lock()
@@ -32,8 +34,12 @@ def _load_classifier():
 
 
 def _load_classifier_once():
-    global _classifier, _classifier_load_error
-    if _classifier is not None:
+    global _classifier, _classifier_load_error, _classifier_signature
+    signature = None
+    if MODEL_PATH.exists():
+        stat = MODEL_PATH.stat()
+        signature = (str(MODEL_PATH.resolve()), stat.st_mtime_ns, stat.st_size)
+    if _classifier is not None and _classifier_signature == signature:
         return _classifier
     if not MODEL_PATH.exists():
         _classifier_load_error = f"Không tìm thấy checkpoint {MODEL_PATH}."
@@ -41,14 +47,24 @@ def _load_classifier_once():
 
     try:
         import torch
-        from torchvision.models import ResNet18_Weights, resnet18
+        from torchvision.models import resnet18
+        from backend.app.ai.image_preprocessing import image_transform
 
         checkpoint = torch.load(MODEL_PATH, map_location="cpu", weights_only=False)
         model = resnet18(weights=None)
-        model.fc = torch.nn.Linear(model.fc.in_features, len(checkpoint["class_to_idx"]))
+        if checkpoint.get('head_type') == 'rbf':
+            from backend.app.ai.image_rbf_head import head_from_state
+            model.fc = head_from_state(checkpoint['model_state'])
+        else:
+            model.fc = torch.nn.Linear(model.fc.in_features, len(checkpoint["class_to_idx"]))
         model.load_state_dict(checkpoint["model_state"])
         model.eval()
-        _classifier = (model, checkpoint["class_to_idx"], ResNet18_Weights.DEFAULT.transforms())
+        temperature = float(checkpoint.get("temperature", 1.8))
+        if not math.isfinite(temperature) or temperature <= 0:
+            raise ValueError("Invalid checkpoint temperature")
+        model.inference_temperature = temperature
+        _classifier = (model, checkpoint["class_to_idx"], image_transform(checkpoint.get("preprocessing", "center_crop")))
+        _classifier_signature = signature
         _classifier_load_error = ""
         return _classifier
     except Exception as error:
@@ -171,8 +187,9 @@ def analyze_phishing_image(image_path: str) -> PhishingImageResult:
         with _inference_lock:
             with torch.inference_mode():
                 logits = model(input_tensor)
-                # Temperature scaling (T=1.8) reduces extreme confidence values.
-                probabilities = torch.softmax(logits / 1.8, dim=1)[0]
+                # New checkpoints carry validation-selected calibration; older
+                # checkpoints retain the original temperature of 1.8.
+                probabilities = torch.softmax(logits / model.inference_temperature, dim=1)[0]
             probability = float(probabilities[phishing_index])
             label = "phishing" if probability >= 0.5 else "legitimate"
             target_index = class_to_idx.get(label)

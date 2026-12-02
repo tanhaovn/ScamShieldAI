@@ -33,8 +33,7 @@ def test_no_speech_is_not_sent_to_qwen_or_returned_as_safe(monkeypatch):
 
 
 def test_short_speech_keeps_initial_audio_instead_of_vad_clipping(monkeypatch):
-    from faster_whisper import vad
-    monkeypatch.setattr(vad, 'get_speech_timestamps', lambda *a, **k: [{'start': 10000, 'end': 30000}])
+    monkeypatch.setattr(qwen, 'detect_speech_regions', lambda *a: [{'start': 10000, 'end': 30000}])
     assert qwen.speech_chunks(np.zeros(42000, dtype=np.float32)) == [{'start': 0, 'end': 42000}]
 
 
@@ -71,5 +70,7 @@ def test_unreliable_transcript_requires_review_instead_of_low_risk(monkeypatch):
     })
     result = media.analyze_media(b'data', 'call.wav')
     assert result['risk_level'] == 'nghi_ngo'
+    assert result['risk_score'] == 0
+    assert result['media_analysis']['assessment_status'] == 'insufficient_evidence'
     assert result['media_analysis']['transcription_status'] == 'needs_review'
     assert any(item['key'] == 'transcription_quality' for item in result['analysis_breakdown']['components'])

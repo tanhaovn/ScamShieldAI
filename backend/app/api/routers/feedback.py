@@ -6,6 +6,7 @@ from backend.app.api.dependencies import get_current_user
 from backend.app.db.database import get_db
 from backend.app.db.models import ScanFeedback, ScanHistory, User, ExplanationRating
 from backend.app.schemas.scan import ScanFeedbackRequest
+from backend.app.evaluation.research import explanation_summary
 
 
 router = APIRouter(tags=["Feedback"])
@@ -34,10 +35,7 @@ def rate_explanation(payload: ExplanationRatingInput, user: User = Depends(get_c
 def explanation_rating_summary(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     if user.role != 'admin':
         raise HTTPException(403, 'Chỉ quản trị viên được xem tổng hợp đánh giá.')
-    rows = db.query(ExplanationRating).all()
-    return {'count': len(rows), 'mean_usefulness_1_to_5': round(sum(row.usefulness for row in rows) / len(rows), 3) if rows else None,
-            'distribution': {str(value): sum(row.usefulness == value for row in rows) for value in range(1, 6)},
-            'scope': 'Voluntary ratings across scans/versions; not a controlled human study.'}
+    return explanation_summary(db)
 
 
 @router.post("/scan-feedback", status_code=201)

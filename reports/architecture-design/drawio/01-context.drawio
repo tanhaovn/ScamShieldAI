@@ -1,0 +1,166 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device" version="26.0.0" compressed="false">
+  <diagram id="01-context" name="01 SYSTEM CONTEXT">
+    <mxGraphModel dx="1200" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="1000" math="0" shadow="0" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="text-0" value="SFDS — SYSTEM CONTEXT" parent="1" style="shape=text;html=0;whiteSpace=wrap;overflow=visible;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=28;fontStyle=1;fontColor=#18232b;" vertex="1">
+          <mxGeometry as="geometry" x="20" y="10.8" width="416.0" height="39.56" />
+        </mxCell>
+        <mxCell id="text-1" value="SFDS / Scam Shield AI — System Context / Input–Output View" parent="1" style="shape=text;html=0;whiteSpace=wrap;overflow=visible;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#46515c;" vertex="1">
+          <mxGeometry as="geometry" x="22" y="49.6" width="535.0" height="24.32" />
+        </mxCell>
+        <mxCell id="node-user" value="User&#10;Guest / Registered" parent="1" style="rounded=0;arcSize=16;html=0;whiteSpace=wrap;fillColor=white;strokeColor=#303b42;strokeWidth=1.8;dashed=0;fontFamily=Arial;fontSize=24;fontColor=#18232b;align=center;verticalAlign=middle;spacing=4;" vertex="1">
+          <mxGeometry as="geometry" x="45" y="105" width="280" height="90" />
+        </mxCell>
+        <mxCell id="node-admin" value="Administrator" parent="1" style="rounded=0;arcSize=16;html=0;whiteSpace=wrap;fillColor=white;strokeColor=#303b42;strokeWidth=1.8;dashed=0;fontFamily=Arial;fontSize=24;fontColor=#18232b;align=center;verticalAlign=middle;spacing=4;" vertex="1">
+          <mxGeometry as="geometry" x="865" y="105" width="280" height="90" />
+        </mxCell>
+        <mxCell id="node-system" value="SFDS&#10;Scam Shield AI&#10;Detection + Explanation" parent="1" style="shape=ellipse;html=0;whiteSpace=wrap;fillColor=white;strokeColor=#263b47;strokeWidth=2.2;fontFamily=Arial;fontSize=25;" vertex="1">
+          <mxGeometry as="geometry" x="445" y="310" width="310" height="310" />
+        </mxCell>
+        <mxCell id="node-ext" value="External Services&#10;Gemini / Safe Browsing&#10;Google Identity /&#10;Websites" parent="1" style="rounded=0;arcSize=16;html=0;whiteSpace=wrap;fillColor=white;strokeColor=#303b42;strokeWidth=1.8;dashed=0;fontFamily=Arial;fontSize=21;fontColor=#18232b;align=center;verticalAlign=middle;spacing=4;" vertex="1">
+          <mxGeometry as="geometry" x="865" y="750" width="280" height="120" />
+        </mxCell>
+        <mxCell id="edge-6" value="Scan input / question" parent="1" edge="1" source="node-user" target="node-system" style="html=0;rounded=0;edgeStyle=none;endArrow=classic;endFill=1;endSize=8;strokeColor=#263b47;strokeWidth=2.2;dashed=0;dashPattern=8 6;fontFamily=Arial;fontSize=19;fontColor=#263b47;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=1.0;exitY=0.2222222222222222;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.11697777844051103;entryY=0.1786061951567303;entryDx=0;entryDy=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="325" y="125" />
+            <mxPoint as="targetPoint" x="481.2631113165584" y="365.3679204985864" />
+            <Array as="points">
+              <mxPoint x="390" y="125" />
+              <mxPoint x="390" y="270" />
+            </Array>
+            <mxPoint as="offset" x="-145.0" y="32.350008054161044" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-7" value="Login / profile request" parent="1" edge="1" source="node-user" target="node-system" style="html=0;rounded=0;edgeStyle=none;endArrow=classic;endFill=1;endSize=8;strokeColor=#263b47;strokeWidth=2.2;dashed=0;dashPattern=8 6;fontFamily=Arial;fontSize=19;fontColor=#263b47;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=1.0;exitY=0.4888888888888889;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.046846106481674976;entryY=0.2886908691296502;entryDx=0;entryDy=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="325" y="149" />
+            <mxPoint as="targetPoint" x="459.52229300931924" y="399.49416943019156" />
+            <Array as="points">
+              <mxPoint x="408" y="149" />
+              <mxPoint x="408" y="315" />
+            </Array>
+            <mxPoint as="offset" x="-163.0" y="68.36815649999468" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-8" value="History / feedback request" parent="1" edge="1" source="node-user" target="node-system" style="html=0;rounded=0;edgeStyle=none;endArrow=classic;endFill=1;endSize=8;strokeColor=#263b47;strokeWidth=2.2;dashed=0;dashPattern=8 6;fontFamily=Arial;fontSize=19;fontColor=#263b47;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=1.0;exitY=0.7555555555555555;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.007596123493895983;entryY=0.4131759111665349;entryDx=0;entryDy=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="325" y="173" />
+            <mxPoint as="targetPoint" x="447.35479828310775" y="438.0845324616258" />
+            <Array as="points">
+              <mxPoint x="426" y="173" />
+              <mxPoint x="426" y="360" />
+            </Array>
+            <mxPoint as="offset" x="-181.0" y="96.87401446702344" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-9" value="Risk + evidence + guidance" parent="1" edge="1" source="node-system" target="node-user" style="html=0;rounded=0;edgeStyle=none;endArrow=classic;endFill=1;endSize=8;strokeColor=#263b47;strokeWidth=2.2;dashed=0;dashPattern=8 6;fontFamily=Arial;fontSize=19;fontColor=#263b47;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0.017037086855466;exitY=0.6294095225512605;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.10714285714285714;entryY=1.0;entryDx=0;entryDy=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="450.28149692519446" y="505.11695199089075" />
+            <mxPoint as="targetPoint" x="75" y="195" />
+            <Array as="points">
+              <mxPoint x="360" y="505.11695199089075" />
+              <mxPoint x="360" y="565" />
+              <mxPoint x="75" y="565" />
+            </Array>
+            <mxPoint as="offset" x="132.41772753284812" y="-16.65" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-10" value="Token / account response" parent="1" edge="1" source="node-system" target="node-user" style="html=0;rounded=0;edgeStyle=none;endArrow=classic;endFill=1;endSize=8;strokeColor=#263b47;strokeWidth=2.2;dashed=0;dashPattern=8 6;fontFamily=Arial;fontSize=19;fontColor=#263b47;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0.0669872981077806;exitY=0.75;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.19642857142857142;entryY=1.0;entryDx=0;entryDy=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="465.766062413412" y="542.5" />
+            <mxPoint as="targetPoint" x="100" y="195" />
+            <Array as="points">
+              <mxPoint x="342" y="542.5" />
+              <mxPoint x="342" y="615" />
+              <mxPoint x="100" y="615" />
+            </Array>
+            <mxPoint as="offset" x="130.866968793294" y="-16.65" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-11" value="Private scan history" parent="1" edge="1" source="node-system" target="node-user" style="html=0;rounded=0;edgeStyle=none;endArrow=classic;endFill=1;endSize=8;strokeColor=#263b47;strokeWidth=2.2;dashed=0;dashPattern=8 6;fontFamily=Arial;fontSize=19;fontColor=#263b47;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0.14644660940672632;exitY=0.8535533905932737;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.2857142857142857;entryY=1.0;entryDx=0;entryDy=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="490.39844891608516" y="574.6015510839148" />
+            <mxPoint as="targetPoint" x="125" y="195" />
+            <Array as="points">
+              <mxPoint x="324" y="574.6015510839148" />
+              <mxPoint x="324" y="665" />
+              <mxPoint x="125" y="665" />
+            </Array>
+            <mxPoint as="offset" x="115.0" y="-9.548448916085157" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-12" value="Manage users / datasets" parent="1" edge="1" source="node-admin" target="node-system" style="html=0;rounded=0;edgeStyle=none;endArrow=classic;endFill=1;endSize=8;strokeColor=#263b47;strokeWidth=2.2;dashed=0;dashPattern=8 6;fontFamily=Arial;fontSize=18;fontColor=#263b47;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0.0;exitY=0.2222222222222222;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.8830222215594892;entryY=0.1786061951567303;entryDx=0;entryDy=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="865" y="125" />
+            <mxPoint as="targetPoint" x="718.7368886834416" y="365.3679204985864" />
+            <Array as="points">
+              <mxPoint x="825" y="125" />
+              <mxPoint x="825" y="265" />
+            </Array>
+            <mxPoint as="offset" x="145.0" y="10.61517207401074" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-13" value="Review models / evaluations" parent="1" edge="1" source="node-admin" target="node-system" style="html=0;rounded=0;edgeStyle=none;endArrow=classic;endFill=1;endSize=8;strokeColor=#263b47;strokeWidth=2.2;dashed=0;dashPattern=8 6;fontFamily=Arial;fontSize=18;fontColor=#263b47;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0.0;exitY=0.4777777777777778;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.953153893518325;entryY=0.28869086912965036;entryDx=0;entryDy=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="865" y="148" />
+            <mxPoint as="targetPoint" x="740.4777069906808" y="399.4941694301916" />
+            <Array as="points">
+              <mxPoint x="807" y="148" />
+              <mxPoint x="807" y="310" />
+            </Array>
+            <mxPoint as="offset" x="163.0" y="47.94513064041497" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-14" value="Inspect feedback / devices / logs" parent="1" edge="1" source="node-admin" target="node-system" style="html=0;rounded=0;edgeStyle=none;endArrow=classic;endFill=1;endSize=8;strokeColor=#263b47;strokeWidth=2.2;dashed=0;dashPattern=8 6;fontFamily=Arial;fontSize=18;fontColor=#263b47;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0.0;exitY=0.7333333333333333;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.9924038765061038;entryY=0.4131759111665349;entryDx=0;entryDy=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="865" y="171" />
+            <mxPoint as="targetPoint" x="752.6452017168922" y="438.0845324616258" />
+            <Array as="points">
+              <mxPoint x="789" y="171" />
+              <mxPoint x="789" y="355" />
+            </Array>
+            <mxPoint as="offset" x="181.0" y="78.35490408938246" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-15" value="CRUD / evaluation result" parent="1" edge="1" target="node-admin" style="html=0;rounded=0;edgeStyle=none;endArrow=classic;endFill=1;endSize=8;strokeColor=#263b47;strokeWidth=2.2;dashed=0;dashPattern=8 6;fontFamily=Arial;fontSize=19;fontColor=#263b47;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;entryX=0.875;entryY=1.0;entryDx=0;entryDy=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="745" y="510" />
+            <mxPoint as="targetPoint" x="1110" y="195" />
+            <Array as="points">
+              <mxPoint x="820" y="510" />
+              <mxPoint x="820" y="575" />
+              <mxPoint x="1110" y="575" />
+            </Array>
+            <mxPoint as="offset" x="-115.0" y="-18.65" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-16" value="Configured requests" parent="1" edge="1" target="node-ext" style="html=0;rounded=0;edgeStyle=none;endArrow=classic;endFill=1;endSize=8;strokeColor=#263b47;strokeWidth=2.2;dashed=0;dashPattern=8 6;fontFamily=Arial;fontSize=19;fontColor=#263b47;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;entryX=0.0;entryY=0.2916666666666667;entryDx=0;entryDy=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="690" y="595" />
+            <mxPoint as="targetPoint" x="865" y="785" />
+            <Array as="points">
+              <mxPoint x="690" y="785" />
+            </Array>
+            <mxPoint as="offset" x="-5.0" y="-69.15" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-17" value="Model explanation / threat result" parent="1" edge="1" source="node-ext" target="node-system" style="html=0;rounded=0;edgeStyle=none;endArrow=classic;endFill=1;endSize=8;strokeColor=#263b47;strokeWidth=2.2;dashed=0;dashPattern=8 6;fontFamily=Arial;fontSize=19;fontColor=#263b47;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0.0;exitY=0.7083333333333334;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.532258064516129;entryY=1.0;entryDx=0;entryDy=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="865" y="835" />
+            <mxPoint as="targetPoint" x="610" y="620" />
+            <Array as="points">
+              <mxPoint x="610" y="835" />
+            </Array>
+            <mxPoint as="offset" x="25.0" y="40.35" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="text-18" value="Actor = external participant; circle = system; arrows show named input/output data." parent="1" style="shape=text;html=0;whiteSpace=wrap;overflow=visible;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#18232b;" vertex="1">
+          <mxGeometry as="geometry" x="24" y="941.8" width="793.0" height="26.86" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

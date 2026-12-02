@@ -1,6 +1,5 @@
 """Seed comprehensive, realistic data for admin dashboard tabs."""
 import sys
-from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -74,22 +73,12 @@ def seed_admin_dashboard_data():
                 macro_f1=benchmark_result["macro_f1"],
                 recall=benchmark_result["binary"]["recall"],
                 false_alarm_rate=benchmark_result["binary"]["false_alarm_rate"],
-                explanation_usefulness=0.92,
+                explanation_usefulness=None,
             )
             db.add(ev)
             db.flush()
 
-            # Thêm 1 đánh giá lịch sử phiên bản trước để thấy biểu đồ tiến triển
-            prev_model = created_models[1]
-            prev_ev = ModelEvaluation(
-                ai_model_id=prev_model.id,
-                macro_f1=0.7850,
-                recall=0.8120,
-                false_alarm_rate=0.0840,
-                explanation_usefulness=0.8500,
-                evaluated_at=datetime.utcnow() - timedelta(days=14),
-            )
-            db.add(prev_ev)
+            # Never invent historical quality scores or human usefulness ratings.
 
         # 3. Training Datasets
         categories = {c.code: c.id for c in db.query(ScamCategory).all()}

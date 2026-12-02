@@ -1,5 +1,6 @@
 """Bounded video frame sampling with OCR/QR evidence. No face authenticity claims."""
 import base64
+import hashlib
 import io
 import time
 from pathlib import Path
@@ -115,22 +116,37 @@ def inspect_video(data, suffix, progress=None):
     score, duration = 0, None
     all_qr_details: list[dict] = []
     seen_qr_raws: set[str] = set()
+    # Per-scan caches only: repeated slides need no duplicate OCR/inference.
+    # Exact pixels (including size/mode), never perceptual similarity, key OCR
+    # reuse so a small change to an OTP, account number or QR is still read.
+    frame_reads = {}
+    content_analyses = {}
     with TemporaryDirectory(prefix='scam-video-') as tmp:
         for index, (timestamp, image) in enumerate(sample_video_frames(data, suffix)):
             duration = image.info.get('video_duration') or duration
             if progress:
                 progress(f'Đang đọc chữ và mã QR trên khung hình {index + 1}…')
             path = Path(tmp) / f'frame-{index}.jpg'
-            image.save(path, quality=90)
-            text, boxes = extract_text_and_boxes(str(path), timeout=5)
-            qr_codes = decode_qr_codes(str(path))
+            frame_key = (image.mode, image.size, hashlib.sha256(image.tobytes()).digest())
+            if frame_key not in frame_reads:
+                image.save(path, quality=90)
+                text, boxes = extract_text_and_boxes(str(path), timeout=5)
+                qr_codes = decode_qr_codes(str(path))
+                frame_reads[frame_key] = (text, boxes, qr_codes)
+            else:
+                text, boxes, qr_codes = frame_reads[frame_key]
             qr_details = describe_qr_payloads(qr_codes)
             for qr_item in qr_details:
                 if qr_item['raw'] not in seen_qr_raws:
                     seen_qr_raws.add(qr_item['raw'])
                     all_qr_details.append(qr_item)
             has_content = bool(text.strip() or qr_codes)
-            analysis = analyze_content_payload(text, qr_codes=qr_codes) if has_content else None
+            analysis = None
+            if has_content:
+                content_key = (text, tuple(qr_codes))
+                if content_key not in content_analyses:
+                    content_analyses[content_key] = analyze_content_payload(text, qr_codes=qr_codes)
+                analysis = content_analyses[content_key]
             non_payment_qrs = [item['raw'] for item in qr_details if item.get('kind') != 'payment_qr']
             display_content = '\n'.join(part for part in [text.strip(), *(item['summary'] for item in qr_details if item.get('kind') == 'payment_qr'), *non_payment_qrs] if part).strip()
             context = inspect_conversation([{'text': '\n'.join([text, *non_payment_qrs]).strip(), 'start': timestamp, 'end': timestamp, 'source': 'video_frame'}])

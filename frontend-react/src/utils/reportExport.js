@@ -1,3 +1,5 @@
+import { hasInsufficientUrlEvidence } from "./urlAssessment";
+
 const esc = (value) => String(value ?? "")
   .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
   .replaceAll('"', "&quot;").replaceAll("'", "&#039;");
@@ -32,7 +34,9 @@ function reportHtml(result, language) {
   const locale = en ? "en-US" : "vi-VN";
   const levels = en ? { an_toan: "Few signals found", nghi_ngo: "Needs verification", nguy_hiem: "High risk" } : { an_toan: "Chưa thấy dấu hiệu mạnh", nghi_ngo: "Cần xác minh", nguy_hiem: "Nguy cơ cao" };
   const sources = en ? { image: "Image / QR", email: "Email", text: "Message", media: "Audio / Video", url: "URL", pdf: "PDF document" } : { image: "Ảnh / QR", email: "Email", text: "Tin nhắn", media: "Âm thanh / Video", url: "Đường link", pdf: "Tài liệu PDF" };
-  const score = Math.min(100, Math.max(0, Number(result.risk_score) || 0));
+  const insufficient = hasInsufficientUrlEvidence(result);
+  const score = insufficient ? "—" : Math.min(100, Math.max(0, Number(result.risk_score) || 0));
+  if (insufficient) levels[result.risk_level] = en ? "Not enough data" : "Chưa đủ dữ liệu";
   const components = result.analysis_breakdown?.components || [];
   const evidence = [...(result.highlighted_terms || []).map((x) => `${en ? "Notable phrase" : "Cụm từ đáng chú ý"}: ${x}`), ...(result.visual_flags || [])];
   for (const item of result.media_analysis?.conversation?.evidence || []) {

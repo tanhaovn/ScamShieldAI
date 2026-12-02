@@ -779,12 +779,10 @@ export default function useAppController() {
       headers: authHeaders,
       body: JSON.stringify({
         ai_model_id: Number(evaluationForm.ai_model_id),
-        macro_f1: Number(evaluationForm.macro_f1 || 0),
-        recall: Number(evaluationForm.recall || 0),
-        false_alarm_rate: Number(evaluationForm.false_alarm_rate || 0),
-        explanation_usefulness: Number(
-          evaluationForm.explanation_usefulness || 0,
-        ),
+        macro_f1: evaluationForm.macro_f1 === "" ? null : Number(evaluationForm.macro_f1),
+        recall: evaluationForm.recall === "" ? null : Number(evaluationForm.recall),
+        false_alarm_rate: evaluationForm.false_alarm_rate === "" ? null : Number(evaluationForm.false_alarm_rate),
+        explanation_usefulness: evaluationForm.explanation_usefulness === "" ? null : Number(evaluationForm.explanation_usefulness),
       }),
     });
     const data = await readJsonResponse(res);

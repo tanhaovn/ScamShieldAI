@@ -1,0 +1,153 @@
+{
+  "date": "2026-12-02",
+  "scope": "Local tests and existing labeled fixtures. Not a claim of field accuracy or probability calibration. Remote vision and threat-reputation APIs were disabled during fixture evaluations.",
+  "backend_tests": {
+    "tests": 219,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "frontend_tests": {
+    "tests": 14,
+    "passed": 14
+  },
+  "text": {
+    "dataset": "D:\\scam-detector\\datasets\\vietnamese_sms\\test.csv",
+    "samples": 14,
+    "positive_threshold": 25,
+    "data_origins": [
+      "synthetic_fixture"
+    ],
+    "scope": "Results apply only to the supplied dataset; synthetic fixtures do not establish field accuracy.",
+    "variants": {
+      "original": {
+        "macro_f1": 1.0,
+        "scam_recall": 1.0,
+        "false_alarm_rate": 0.0,
+        "confusion_matrix": [
+          [
+            7,
+            0
+          ],
+          [
+            0,
+            7
+          ]
+        ],
+        "macro_f1_delta_from_original": 0.0
+      },
+      "no_diacritics": {
+        "macro_f1": 1.0,
+        "scam_recall": 1.0,
+        "false_alarm_rate": 0.0,
+        "confusion_matrix": [
+          [
+            7,
+            0
+          ],
+          [
+            0,
+            7
+          ]
+        ],
+        "macro_f1_delta_from_original": 0.0
+      },
+      "zero_width": {
+        "macro_f1": 1.0,
+        "scam_recall": 1.0,
+        "false_alarm_rate": 0.0,
+        "confusion_matrix": [
+          [
+            7,
+            0
+          ],
+          [
+            0,
+            7
+          ]
+        ],
+        "macro_f1_delta_from_original": 0.0
+      },
+      "letter_separation": {
+        "macro_f1": 1.0,
+        "scam_recall": 1.0,
+        "false_alarm_rate": 0.0,
+        "confusion_matrix": [
+          [
+            7,
+            0
+          ],
+          [
+            0,
+            7
+          ]
+        ],
+        "macro_f1_delta_from_original": 0.0
+      }
+    }
+  },
+  "image_regression": {
+    "samples": 8,
+    "correct_binary_alerts": 8,
+    "positive_threshold": 25,
+    "scope": "Three safe and five scam checked-in regression images; not an independent large sample."
+  },
+  "image_classifier_holdout": {
+    "scope": "ResNet18 classifier only; existing manifest test split; not complete product accuracy.",
+    "samples": 174,
+    "threshold": 0.5,
+    "accuracy": 0.7586206896551724,
+    "balanced_accuracy": 0.7502840909090909,
+    "macro_f1": 0.745152740968057,
+    "scam_recall": 0.71875,
+    "false_alarm_rate": 0.21818181818181817,
+    "confusion_matrix": [
+      [
+        86,
+        24
+      ],
+      [
+        18,
+        46
+      ]
+    ]
+  },
+  "speech": {
+    "scope": "Synthetic regression fixtures used for debugging; not independent field accuracy.",
+    "mode": "real_local_asr",
+    "speech_backend": "qwen3-onnx",
+    "total": 5,
+    "passed": 5,
+    "errors": 0,
+    "word_error_rate_without_diacritics": 0.017977528089887642
+  },
+  "reference_transcripts": {
+    "before_correct": 3,
+    "after_correct": 5,
+    "total": 5,
+    "scope": "Fixtures used to identify and fix two errors; now regression cases, not untouched evaluation data."
+  },
+  "video": {
+    "scope": "Existing local video smoke test; no independently verified ground-truth label.",
+    "file": "04_scam_video_call_simulation.mp4",
+    "score": 25,
+    "level": "nghi_ngo",
+    "seconds": 4.5,
+    "frame_count": 3,
+    "assessment_status": "partial",
+    "speech_error": "File không có luồng âm thanh để phân tích.",
+    "video_warnings": []
+  },
+  "fixes": [
+    "Detect investigation impersonation and requests to transfer money into a verification account.",
+    "Avoid treating advice to verify changed accounts through known contacts, or negated urgency, as malicious demands.",
+    "Align auth response regression expectation with existing personal account_type field."
+  ],
+  "limitations": [
+    "Image classifier-only accuracy is 75.86%; full pipeline field accuracy is not established.",
+    "Text samples and speech clips are synthetic; no independently verified, representative Vietnamese field test set is available.",
+    "URL, QR, email and video logic are covered by automated tests, many with mocked external components; separate real-world accuracy is not measured.",
+    "Video fixture has no audio stream; it correctly returns partial assessment with review score 25.",
+    "No model was retrained and no thresholds were selected against held-out test data."
+  ]
+}

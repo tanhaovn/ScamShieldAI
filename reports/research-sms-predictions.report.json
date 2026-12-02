@@ -1,0 +1,234 @@
+{
+  "dataset_name": "test",
+  "source": "Vietnamese SMS synthetic test split",
+  "detector_version": "1.2.0@cb73d48e5e32; analysis.py sha256:9703e72ccbe96f3f",
+  "provenance": "synthetic_fixture",
+  "independence_verified": false,
+  "scope": "Metrics apply only to submitted predictions. Declared holdout provenance is not independently verified; not a field-accuracy claim.",
+  "generated_at": "2026-12-02T17:42:41.112069+00:00",
+  "dataset_sha256": "f0e9c9a22397f52b0ee8b4d7d0575a3a4384b33d227849ab35ce32212923e783",
+  "prediction_sha256": "1e5daf8211f90a5a2e67e60505cd8295991de9cd0bcb93d491383435028aa9fc",
+  "sample_fingerprint": "7f6013beff959a4777be902e968e25b48d20968dac01c8d9aed8c7d805170bdd",
+  "sources": {
+    "daily_chat_vn_test": 2,
+    "bank_safety_test": 1,
+    "sme_office_test": 2,
+    "service_info_test": 1,
+    "community_event_test": 1,
+    "scam_otp_test": 1,
+    "scam_police_test": 1,
+    "scam_job_test": 1,
+    "scam_invoice_test": 1,
+    "scam_bec_ceo_test": 1,
+    "scam_evasion_test_01": 1,
+    "scam_evasion_test_02": 1
+  },
+  "metrics": {
+    "samples": 14,
+    "labels": [
+      "an_toan",
+      "alert"
+    ],
+    "label_scheme": "binary",
+    "confusion_matrix": {
+      "an_toan": {
+        "an_toan": 7,
+        "alert": 0
+      },
+      "alert": {
+        "an_toan": 0,
+        "alert": 7
+      }
+    },
+    "per_class": {
+      "an_toan": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 7
+      },
+      "alert": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 7
+      }
+    },
+    "macro_f1": 1.0,
+    "macro_f1_scope": "All declared classes require ground-truth support; otherwise Macro-F1 is undefined.",
+    "accuracy": 1.0,
+    "binary": {
+      "true_positive": 7,
+      "true_negative": 7,
+      "false_positive": 0,
+      "false_negative": 0,
+      "recall": 1.0,
+      "false_alarm_rate": 0.0
+    }
+  },
+  "by_kind": {
+    "text": {
+      "samples": 14,
+      "labels": [
+        "an_toan",
+        "alert"
+      ],
+      "label_scheme": "binary",
+      "confusion_matrix": {
+        "an_toan": {
+          "an_toan": 7,
+          "alert": 0
+        },
+        "alert": {
+          "an_toan": 0,
+          "alert": 7
+        }
+      },
+      "per_class": {
+        "an_toan": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 7
+        },
+        "alert": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 7
+        }
+      },
+      "macro_f1": 1.0,
+      "macro_f1_scope": "All declared classes require ground-truth support; otherwise Macro-F1 is undefined.",
+      "accuracy": 1.0,
+      "binary": {
+        "true_positive": 7,
+        "true_negative": 7,
+        "false_positive": 0,
+        "false_negative": 0,
+        "recall": 1.0,
+        "false_alarm_rate": 0.0
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "VNSCAM-0050",
+      "kind": "text",
+      "expected": "an_toan",
+      "predicted": "an_toan",
+      "source": "daily_chat_vn_test",
+      "sample_sha256": "fd3914ecae9ca08e3befd4f4704b7704f1b0e3e3fee998420c8db9cf6bb4ac8c"
+    },
+    {
+      "id": "VNSCAM-0051",
+      "kind": "text",
+      "expected": "an_toan",
+      "predicted": "an_toan",
+      "source": "daily_chat_vn_test",
+      "sample_sha256": "bdd461917a8a5777696e048bc5a67a444fd83c93a697b3bd6f35ccc9a77d5680"
+    },
+    {
+      "id": "VNSCAM-0052",
+      "kind": "text",
+      "expected": "an_toan",
+      "predicted": "an_toan",
+      "source": "bank_safety_test",
+      "sample_sha256": "55a57cbf6953265e6a5dfadda5622ef51008e4761ad6ce7be6b3d333385fd448"
+    },
+    {
+      "id": "VNSCAM-0053",
+      "kind": "text",
+      "expected": "an_toan",
+      "predicted": "an_toan",
+      "source": "sme_office_test",
+      "sample_sha256": "d1a9df070a08d7f95dfe53bf77c2a0d15dae6c54a49f9d70333313151dae55aa"
+    },
+    {
+      "id": "VNSCAM-0054",
+      "kind": "text",
+      "expected": "an_toan",
+      "predicted": "an_toan",
+      "source": "sme_office_test",
+      "sample_sha256": "0bc9eccf622d98ee58059b580b63481ac73fab8e73f6d36fe90550c78f301776"
+    },
+    {
+      "id": "VNSCAM-0055",
+      "kind": "text",
+      "expected": "an_toan",
+      "predicted": "an_toan",
+      "source": "service_info_test",
+      "sample_sha256": "f1617af45ec6e12869ff634a78bda04ebd854c39f87c1843c7f65e9ed0b2cb04"
+    },
+    {
+      "id": "VNSCAM-0056",
+      "kind": "text",
+      "expected": "an_toan",
+      "predicted": "an_toan",
+      "source": "community_event_test",
+      "sample_sha256": "bdc8b65db280a533a49ff3df3d4393278c849706535ecd58e329129f84597724"
+    },
+    {
+      "id": "VNSCAM-0057",
+      "kind": "text",
+      "expected": "nguy_hiem",
+      "predicted": "nguy_hiem",
+      "source": "scam_otp_test",
+      "sample_sha256": "1dcbecead15544c008965a5c3df6f28d2875be5ddd5222d61be94bec2ae4e78e"
+    },
+    {
+      "id": "VNSCAM-0058",
+      "kind": "text",
+      "expected": "nguy_hiem",
+      "predicted": "nguy_hiem",
+      "source": "scam_police_test",
+      "sample_sha256": "116a017dd6d1fee9d2b7d91420c6d20c28963de819d219f1bd2595689f9752de"
+    },
+    {
+      "id": "VNSCAM-0059",
+      "kind": "text",
+      "expected": "nguy_hiem",
+      "predicted": "nguy_hiem",
+      "source": "scam_job_test",
+      "sample_sha256": "7caaefe6f1a04e35c6d4d467c9690a35da340db1f22c3ad3a7a7275857e387cf"
+    },
+    {
+      "id": "VNSCAM-0060",
+      "kind": "text",
+      "expected": "nguy_hiem",
+      "predicted": "nguy_hiem",
+      "source": "scam_invoice_test",
+      "sample_sha256": "5fa375fc4d6891241d12cb7c0dd4d7799da80059de51f4b16b1102f20f0febe7"
+    },
+    {
+      "id": "VNSCAM-0061",
+      "kind": "text",
+      "expected": "nguy_hiem",
+      "predicted": "nguy_hiem",
+      "source": "scam_bec_ceo_test",
+      "sample_sha256": "0f90e53ecf76c774bb3347eaf0d6b03206c674fec7fa44dfbf22519ef02fba74"
+    },
+    {
+      "id": "VNSCAM-0062",
+      "kind": "text",
+      "expected": "nguy_hiem",
+      "predicted": "nguy_hiem",
+      "source": "scam_evasion_test_01",
+      "sample_sha256": "acf91901e03274a4316d656dd0f8e560a71062c754e0269f131713b601e718a7"
+    },
+    {
+      "id": "VNSCAM-0063",
+      "kind": "text",
+      "expected": "nguy_hiem",
+      "predicted": "nguy_hiem",
+      "source": "scam_evasion_test_02",
+      "sample_sha256": "1866648f5b127d040e52112c50e74747137de3621ed6b6eb9561aa11a0514d04"
+    }
+  ],
+  "input_file_sha256": "eb83d586568881bc626d7ad3d5ca3d15518cc34c0f29e796f205d1549ca2d45c",
+  "training_overlap_check": {
+    "files_supplied": 1,
+    "exact_normalized_overlap": 0,
+    "scope": "Exact normalized text overlap only; does not rule out near duplicates or source leakage."
+  }
+}

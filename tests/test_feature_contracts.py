@@ -1,7 +1,13 @@
 import pytest
 from pydantic import ValidationError
 
-from backend.app.main import BatchUrlRequest, ScanFeedbackRequest, ScamKeywordRequest
+from backend.app.main import (
+    BatchUrlRequest,
+    ProfileUpdateRequest,
+    RegisterRequest,
+    ScanFeedbackRequest,
+    ScamKeywordRequest,
+)
 
 
 def test_feedback_contract_accepts_three_supported_verdicts():
@@ -35,3 +41,14 @@ def test_dynamic_keyword_contract_limits_weight():
     assert ScamKeywordRequest(keyword="xác minh gấp", category="phishing", weight=20).weight == 20
     with pytest.raises(ValidationError):
         ScamKeywordRequest(keyword="xác minh gấp", category="phishing", weight=99)
+
+
+def test_account_type_contract_supports_personal_and_sme():
+    default_reg = RegisterRequest(email="a@example.com", password="password123", full_name="Nguyen Van A")
+    assert default_reg.account_type == "personal"
+    sme_reg = RegisterRequest(email="b@example.com", password="password123", full_name="Cong ty B", account_type="sme")
+    assert sme_reg.account_type == "sme"
+    with pytest.raises(ValidationError):
+        RegisterRequest(email="c@example.com", password="password123", full_name="Test", account_type="enterprise")
+    prof = ProfileUpdateRequest(full_name="Cong ty B", account_type="sme")
+    assert prof.account_type == "sme"

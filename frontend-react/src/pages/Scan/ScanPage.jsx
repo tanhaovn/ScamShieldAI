@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { exportScanReport } from "../../utils/reportExport";
 import { isValidUrlOrDomain } from "../../utils/inputValidation";
+import { hasInsufficientUrlEvidence } from "../../utils/urlAssessment";
 import WebpageReport from "../../components/WebpageReport";
 import MediaReport from "../../components/MediaReport";
 import ExplanationRating from "../../components/ExplanationRating";
@@ -283,12 +284,13 @@ function ResultFeedback({ result, apiBase, language }) {
 
 function ResultConsole({ result, apiBase, language, mediaFile, imageSource }) {
   const en = language === "en";
+  const insufficient = hasInsufficientUrlEvidence(result);
   const score = Math.min(100, Math.max(0, Number(result.risk_score) || 0));
   const levelLabels = en
     ? { an_toan: "Low risk", nghi_ngo: "Needs verification", nguy_hiem: "High scam risk" }
     : { an_toan: "Nguy cơ thấp", nghi_ngo: "Đáng nghi — cần xác minh", nguy_hiem: "Nguy cơ lừa đảo cao" };
-  const level = levelLabels[result.risk_level] || result.risk_level;
-  const levelCopy = (en ? {
+  const level = insufficient ? (en ? "Not enough data" : "Chưa đủ dữ liệu") : levelLabels[result.risk_level] || result.risk_level;
+  const levelCopy = insufficient ? { title: level, icon: "?" } : (en ? {
     an_toan: { title: "No strong scam sign detected", icon: "✓" },
     nghi_ngo: { title: "Suspicious — verify before acting", icon: "!" },
     nguy_hiem: { title: "High scam risk — stop & verify", icon: "!" },
@@ -347,8 +349,8 @@ function ResultConsole({ result, apiBase, language, mediaFile, imageSource }) {
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 17v3h14v-3" /></svg>
             <span>{en ? "Export PDF" : "Xuất báo cáo PDF"}</span>
           </button>
-          <div className={`scan-result-score level-${result.risk_level || "an_toan"}`} style={{ "--scan-score": `${score * 3.6}deg` }} aria-label={en ? `Risk score ${score} out of 100` : `Điểm rủi ro ${score} trên 100`}>
-            <div><small>{en ? "RISK" : "RỦI RO"}</small><span><strong>{score}</strong><small>/100</small></span></div>
+          <div className={`scan-result-score level-${result.risk_level || "an_toan"}`} style={{ "--scan-score": `${insufficient ? 0 : score * 3.6}deg` }} aria-label={insufficient ? level : en ? `Risk score ${score} out of 100` : `Điểm rủi ro ${score} trên 100`}>
+            <div><small>{en ? "RISK" : "RỦI RO"}</small><span><strong>{insufficient ? "—" : score}</strong>{!insufficient && <small>/100</small>}</span></div>
           </div>
         </div>
       </header>

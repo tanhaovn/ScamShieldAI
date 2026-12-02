@@ -7,6 +7,7 @@ from threading import Lock
 import numpy as np
 
 from backend.app.core.config import PROJECT_ROOT
+from backend.app.services.speech_vad import detect_speech_regions
 
 MODEL_NAME = 'Qwen3-ASR-0.6B INT8'
 MODEL_DIR = PROJECT_ROOT / 'models' / 'speech' / 'sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25'
@@ -36,11 +37,7 @@ def load_recognizer():
 
 
 def speech_chunks(samples):
-    from faster_whisper.vad import get_speech_timestamps, VadOptions
-    regions = get_speech_timestamps(samples, vad_options=VadOptions(
-        threshold=0.4, min_speech_duration_ms=200, min_silence_duration_ms=600,
-        max_speech_duration_s=15, speech_pad_ms=400,
-    ))
+    regions = detect_speech_regions(samples)
     # Very short Vietnamese syllables can begin before the VAD trigger. Keep
     # the full short recording after verifying speech exists, rather than
     # clipping the initial consonants and asking ASR to guess the words.

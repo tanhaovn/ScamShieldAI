@@ -1,0 +1,26 @@
+.research-evaluation-panel { margin-bottom: 32px; padding-bottom: 28px; border-bottom: 2px solid var(--border); }
+.research-evaluation-panel p, .research-evaluation-panel small { line-height: 1.7; color: var(--muted); }
+.research-evaluation-panel h4 { margin: 20px 0 12px; }
+.research-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.research-evaluation-panel button { padding: 10px 14px; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 4px; cursor: pointer; }
+.research-evaluation-panel button:disabled { opacity: .5; cursor: default; }
+.research-human-ratings { margin: 20px 0; padding: 18px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 4px; }
+.research-rating-summary { display: grid; gap: 8px; }
+.research-rating-summary strong { font-size: 24px; }
+.research-rating-bars { display: grid; gap: 8px; max-width: 520px; margin: 18px 0; }
+.research-rating-bars > div { display: grid; grid-template-columns: 40px minmax(0, 1fr) 45px; gap: 10px; align-items: center; }
+.research-rating-bars progress { width: 100%; accent-color: #1baa69; }
+.research-upload { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; margin: 18px 0; }
+.research-upload label, .research-report-select { display: grid; gap: 10px; }
+.research-upload input { max-width: 100%; }
+.research-report-select select { max-width: 100%; padding: 10px; background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+.research-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 18px 0; border: 1px solid var(--border); }
+.research-kpis article { display: grid; gap: 10px; padding: 16px; }
+.research-kpis strong { font-size: 26px; }
+.research-fingerprint { display: block; overflow-wrap: anywhere; font-size: 11px; }
+.research-table-scroll { max-width: 100%; overflow-x: auto; margin: 18px 0; }
+.research-table-scroll table { width: 100%; border-collapse: collapse; }
+.research-table-scroll th, .research-table-scroll td { padding: 10px; border: 1px solid var(--border); text-align: left; }
+.research-table-scroll caption { text-align: left; padding: 10px 0; font-weight: 700; }
+.research-error { padding: 12px; border-left: 3px solid #ae2929; }
+@media (max-width: 700px) { .research-heading { align-items: stretch; flex-direction: column; } .research-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

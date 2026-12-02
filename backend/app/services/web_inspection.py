@@ -56,14 +56,18 @@ def public_target(value: str) -> tuple[str, str, int, str]:
     return normalized, host, port, addresses[0]
 
 
-def fetch_public(value: str, deadline: float, *, follow_redirects: bool = True, headers: dict | None = None) -> dict:
+def fetch_public(value: str, deadline: float, *, follow_redirects: bool = True, headers: dict | None = None,
+                 browser_cookies: bool = False) -> dict:
     redirects = []
+    cookie_origin = None
     for _ in range(6):
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             raise InspectionError("Trang tải quá thời gian cho phép.")
         url, host, port, address = public_target(value)
         parsed = urlsplit(url)
+        if cookie_origin is None:
+            cookie_origin = (parsed.scheme, host, port)
         timeout = max(0.1, min(5, deadline - time.monotonic()))
         connection = (http.client.HTTPSConnection(host, port, timeout=timeout, context=ssl.create_default_context())
                       if parsed.scheme == "https" else http.client.HTTPConnection(host, port, timeout=timeout))
@@ -80,8 +84,14 @@ def fetch_public(value: str, deadline: float, *, follow_redirects: bool = True, 
             # HTTP header names are case-insensitive. Playwright supplies lower
             # case names; merging them with title-case defaults would send two
             # User-Agent headers, which IIS rejects with HTTP 400 for assets.
+            allowed_headers = {"accept", "accept-language", "origin", "referer", "user-agent"}
+            # Only the isolated, newly-created Chromium context may forward
+            # its own anonymous cookies (including document.cookie). Never
+            # forward cookies supplied to our API or from the user's browser.
+            if browser_cookies and cookie_origin == (parsed.scheme, host, port):
+                allowed_headers.add("cookie")
             request_headers.update({key.lower(): value for key, value in (headers or {}).items()
-                                    if key.lower() in {"accept", "accept-language", "origin", "referer", "user-agent"}})
+                                    if key.lower() in allowed_headers})
             connection.request("GET", urlunsplit(("", "", parsed.path, parsed.query, "")), headers=request_headers)
             response = connection.getresponse()
             if response.status in {301, 302, 303, 307, 308}:
@@ -184,18 +194,29 @@ def inspect_webpage(value: str) -> dict:
     result = {"status": "unavailable", "requested_url": value, "final_url": "", "title": "",
               "text": "", "description": "", "redirects": [], "findings": [], "risk_score": 0,
               "screenshot_url": "", "screenshot_note": "", "checked_at": datetime.now(timezone.utc).isoformat(),
-              "note": "", "http_status": None, "password_fields": 0, "sensitive_fields": 0, "form_count": 0, "render_mode": "html", "render_status": "unavailable", "summary": ""}
+              "note": "", "http_status": None, "password_fields": 0, "sensitive_fields": 0, "form_count": 0, "render_mode": "html", "render_status": "unavailable", "summary": "",
+              "content_type": "", "content_kind": "unknown", "access_status": "unavailable"}
     if not _slots.acquire(blocking=False):
         result["note"] = "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau."
         return result
     try:
         deadline = time.monotonic() + 40
         document = fetch_public(value, deadline)
-        result.update(final_url=document["url"], redirects=document["redirects"], http_status=document["status"])
-        if document["status"] >= 400:
-            raise InspectionError(f"Trang trả về mã lỗi HTTP {document['status']}; chưa đọc được nội dung bên trong.")
+        result.update(final_url=document["url"], redirects=document["redirects"], http_status=document["status"],
+                      content_type=document["content_type"])
         if not any(kind in document["content_type"].lower() for kind in ("text/html", "application/xhtml+xml")):
-            raise InspectionError("Đường link dẫn tới tệp tải xuống (không phải trang web HTML) nên hệ thống chặn mở trực tiếp để đảm bảo an toàn.")
+            content_type = document["content_type"].lower().split(";")[0].strip()
+            result["content_kind"] = ("pdf" if content_type == "application/pdf" else "image" if content_type.startswith("image/")
+                                      else "api" if content_type in {"application/json", "application/xml", "text/xml"}
+                                      else "text" if content_type.startswith("text/") else "file")
+            result.update(access_status="non_html", render_status="not_applicable")
+            raise InspectionError(f"Đích là {content_type or 'tệp dữ liệu'}, không phải trang HTML nên không có ảnh giao diện website. Chưa phân tích nội dung tệp này.")
+        result["content_kind"] = "html"
+        # Keep client-side routes (/#/login) in the browser. HTTP transport
+        # correctly omits fragments, but the application router needs them.
+        fragment = urlsplit(value).fragment
+        if fragment:
+            document = {**document, "browser_url": document["url"] + "#" + fragment}
         encoding = re.search(r"charset=[\"']?([\w-]+)", document["content_type"], re.I)
         try:
             html = document["body"].decode(encoding.group(1) if encoding else "utf-8", errors="replace")
@@ -209,10 +230,15 @@ def inspect_webpage(value: str) -> dict:
         rendered = render_webpage(document, deadline)
         result.update({key: rendered[key] for key in (
             "title", "text", "description", "password_fields", "sensitive_fields", "form_count", "final_url", "redirects",
-            "http_status", "screenshot_url", "screenshot_note", "render_mode", "render_status", "summary"
+            "http_status", "screenshot_url", "screenshot_note", "render_mode", "render_status", "summary", "access_status", "resource_failures", "preview_mode"
         ) if key in rendered})
         if result["render_status"] != "ok":
             result["status"] = "partial"
+        result["access_status"] = rendered.get("access_status", "readable" if result["status"] == "ok" else "partial")
+        if (result.get("http_status") or 0) >= 400:
+            result.update(status="unavailable", access_status="http_error")
+            result["note"] = f"Trang trả về HTTP {result['http_status']}; ảnh xem trước (nếu có) là màn hình lỗi/chặn truy cập, chưa phải nội dung đích."
+            return result
 
         initial_domain = inspect_url(value)
         final_domain = inspect_url(result["final_url"]) if result["final_url"] else None

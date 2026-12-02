@@ -81,6 +81,26 @@ def health_ready(base_url=None):
         return False
 
 
+def spawn_backend(backend_port, env, backend_log):
+    return subprocess.Popen(
+        [
+            sys.executable,
+            "-u",
+            "-m",
+            "uvicorn",
+            "backend.app.main:app",
+            "--host",
+            "127.0.0.1",
+            "--port",
+            str(backend_port),
+        ],
+        cwd=ROOT,
+        env=env,
+        stdout=backend_log,
+        stderr=subprocess.STDOUT,
+    )
+
+
 def wait_for_backend(process, timeout=90, base_url=None):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
@@ -128,7 +148,7 @@ def wait_for_tunnel(process, lines, timeout=60):
             raise RuntimeError("Cloudflare da dung. Xem runtime/online-cloudflared.log.")
         print(line.rstrip(), flush=True)
         if re.search(r"(?:status|HTTP)\s*[:=]?\s*429\b|\b429\s+Too Many Requests", line, re.IGNORECASE):
-            raise TunnelRateLimited("Cloudflare tra ve HTTP 429 khi cap link (gioi han yeu cau). Backend van hoat dong.")
+            raise TunnelRateLimited("Cloudflare tra ve HTTP 429 khi cap link (gioi han yeu cau).")
         match = URL_PATTERN.search(line)
         if match:
             return match.group(0)
@@ -151,7 +171,9 @@ def main(argv=None):
         build_frontend()
         runtime = ROOT / "runtime"
         runtime.mkdir(exist_ok=True)
-        with (runtime / "online-backend.log").open("w", encoding="utf-8") as backend_log, (runtime / "online-cloudflared.log").open("w", encoding="utf-8") as tunnel_log:
+        with (runtime / "online-backend.log").open("a", encoding="utf-8") as backend_log, (runtime / "online-cloudflared.log").open("w", encoding="utf-8") as tunnel_log:
+            backend_log.write(f"\n=== KHOI DONG PHIEN MOI ({time.strftime('%Y-%m-%d %H:%M:%S')}) ===\n")
+            backend_log.flush()
             try:
                 # Always own a freshly imported backend. Reusing a healthy process
                 # can serve a new frontend against old routes (e.g. /check-media 404).
@@ -160,6 +182,12 @@ def main(argv=None):
                 print("2. Khoi dong backend, cho /health san sang...", flush=True)
                 env = os.environ.copy()
                 defaults = {
+                    "PYTHONUNBUFFERED": "1",
+                    "PYTHONFAULTHANDLER": "1",
+                    "KMP_DUPLICATE_LIB_OK": "TRUE",
+                    "OMP_NUM_THREADS": "2",
+                    "MKL_NUM_THREADS": "2",
+                    "OPENBLAS_NUM_THREADS": "2",
                     "USE_VLM_ANALYZER": "true",
                     "VLM_MODEL_ID": "HuggingFaceTB/SmolVLM-500M-Instruct",
                     "VLM_DEVICE": "auto",
@@ -170,17 +198,16 @@ def main(argv=None):
                 }
                 for key, value in defaults.items():
                     env.setdefault(key, value)
-                backend = subprocess.Popen(
-                    [sys.executable, "-m", "uvicorn", "backend.app.main:app", "--host", "127.0.0.1", "--port", str(backend_port)],
-                    cwd=ROOT, env=env, stdout=backend_log, stderr=subprocess.STDOUT,
-                )
+                backend = spawn_backend(backend_port, env, backend_log)
                 wait_for_backend(backend, base_url=local_url)
                 print("3. Tao link Cloudflare HTTPS...", flush=True)
-                public = True
-                try:
+                while True:
                     remaining = cooldown_remaining()
                     if remaining:
-                        raise TunnelRateLimited(f"Tam ngung xin link Cloudflare sau loi 429; con {remaining} giay truoc lan thu tiep theo.")
+                        print(f"[CHO CLOUDFLARE] Thu lai sau {remaining} giay. Khong chuyen sang local. Nhan Ctrl+C de dung.", flush=True)
+                        deadline = time.monotonic() + remaining
+                        while time.monotonic() < deadline:
+                            time.sleep(min(0.5, max(0, deadline - time.monotonic())))
                     tunnel = subprocess.Popen(
                         [cloudflared, "tunnel", "--url", local_url, "--protocol", "http2"],
                         cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -189,33 +216,47 @@ def main(argv=None):
                     lines = queue.Queue()
                     reader = threading.Thread(target=pump_output, args=(tunnel, lines, tunnel_log), daemon=True)
                     reader.start()
-                    url = wait_for_tunnel(tunnel, lines)
-                except TunnelRateLimited as error:
-                    if tunnel is not None:
+                    try:
+                        url = wait_for_tunnel(tunnel, lines)
+                        break
+                    except TunnelRateLimited as error:
                         record_rate_limit()
                         stop_process(tunnel)
-                        if reader is not None:
-                            reader.join(timeout=5)
-                    public = False
-                    url = local_url
-                    print(f"\n[THONG BAO] {error}", flush=True)
-                    print("Chuyen sang LOCAL, khong tat backend. Link duoi day chi dung tren may nay.", flush=True)
-                    print("Script tam ngung xin link trong 5 phut; Cloudflare co the can lau hon de go gioi han.", flush=True)
-                    print("Sau do co the chay lai START_ONLINE.bat. Khong can bam mo lai lien tuc.", flush=True)
-                label = "Link website online" if public else "Link website LOCAL"
-                print(f"\n{label}: {url}\nGiu cua so nay mo. Nhan Ctrl+C de dung.", flush=True)
-                if public:
-                    print("Cloudflare co the can them vai giay de ket noi. Log: runtime/online-cloudflared.log", flush=True)
+                        reader.join(timeout=5)
+                        tunnel = reader = None
+                        print(f"\n[THONG BAO] {error} Se tu dong thu lai, khong mo localhost.", flush=True)
+                print(f"\nLink website online: {url}\nGiu cua so nay mo. Nhan Ctrl+C de dung.", flush=True)
+                print("Cloudflare co the can them vai giay de ket noi. Log: runtime/online-cloudflared.log", flush=True)
                 if not args.no_browser:
                     try:
                         webbrowser.open(url)
                     except Exception:
                         pass
-                while backend.poll() is None:
-                    if public and tunnel.poll() is not None:
+                crash_timestamps: list[float] = []
+                while True:
+                    if backend.poll() is not None:
+                        exit_code = backend.returncode
+                        now = time.monotonic()
+                        crash_timestamps = [t for t in crash_timestamps if now - t < 180]
+                        crash_timestamps.append(now)
+                        backend_log.write(
+                            f"\n[AUTO-RESTART] Backend dung dot ngot (exit_code={exit_code}) luc {time.strftime('%H:%M:%S')}.\n"
+                        )
+                        backend_log.flush()
+                        if len(crash_timestamps) > 3:
+                            raise RuntimeError(
+                                f"Backend dung lien tuc {len(crash_timestamps)} lan (exit_code={exit_code}). Xem runtime/online-backend.log."
+                            )
+                        print(
+                            f"\n[CANH BAO] Backend vua dung (ma {exit_code}) — dang tu khoi dong lai va GIU NGUYEN link online...",
+                            flush=True,
+                        )
+                        backend = spawn_backend(backend_port, env, backend_log)
+                        wait_for_backend(backend, base_url=local_url)
+                        print("[OK] Backend da phuc hoi thanh cong!", flush=True)
+                    if tunnel.poll() is not None:
                         raise RuntimeError("Tunnel da ngat. Xem runtime/online-cloudflared.log va chay lai.")
                     time.sleep(0.5)
-                raise RuntimeError("Backend da dung. Xem runtime/online-backend.log.")
             finally:
                 stop_process(tunnel)
                 stop_process(backend)

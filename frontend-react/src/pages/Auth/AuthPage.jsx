@@ -38,7 +38,7 @@ export default function AuthPage({ form, setForm, loading, authError, authMode, 
           <div className="auth-showcase-copy">
             <span className="auth-live-label"><i /> {adminMode ? "ADMIN SECURITY GATE" : "PERSONAL SAFETY ACCOUNT"}</span>
             <h1>{adminMode ? (en ? "System administration" : "Khu vực quản trị hệ thống") : (en ? "Keep your checks with you" : "Lưu lịch sử kiểm tra theo tài khoản")}</h1>
-            <p>{adminMode ? (en ? "Restricted access for system administrators." : "Quyền truy cập dành riêng cho quản trị viên hệ thống.") : (en ? "Sign in to access your check history. You can still continue as a guest." : "Đăng nhập để lưu và xem lại lịch sử kiểm tra. Bạn vẫn có thể tiếp tục với tài khoản khách.")}</p>
+            <p>{adminMode ? (en ? "Administrator role: manage accounts, data, alerts and AI training datasets." : "Vai trò Admin: quản trị tài khoản, dữ liệu, cảnh báo và bộ dữ liệu huấn luyện AI.") : (en ? "Sign in to access your check history. You can still continue as a guest." : "Đăng nhập để lưu và xem lại lịch sử kiểm tra. Bạn vẫn có thể tiếp tục với tài khoản khách.")}</p>
           </div>
           <DetectionVisual adminMode={adminMode} language={language} />
           <div className="auth-showcase-bottom admin-auth-bottom"><span>{en ? "Want to continue without an account?" : "Muốn tiếp tục mà không cần tài khoản?"}</span><button type="button" className="auth-outline-button" onClick={onBack}>{en ? "Continue as guest" : "Tiếp tục với tài khoản khách"}</button></div>

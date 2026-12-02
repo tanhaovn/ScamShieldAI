@@ -89,8 +89,27 @@ def transcribe_media(samples, progress=None):
             return transcribe(samples, progress=progress) if progress else transcribe(samples)
         except ValueError as error:
             raise MediaError(str(error)) from error
+    if os.name == 'nt':
+        from backend.app.services.speech_worker import transcribe_whisper_isolated
+        try:
+            return transcribe_whisper_isolated(samples, progress=progress)
+        except ValueError as error:
+            raise MediaError(str(error)) from error
+    return _transcribe_whisper_inline(samples, progress=progress)
+
+
+def _transcribe_whisper_inline(samples, progress=None):
+    whisper_options = {'vad_filter': True}
+    if os.name == 'nt':
+        from backend.app.services.speech_vad import detect_speech_regions
+        regions = detect_speech_regions(samples)
+        if not regions:
+            raise MediaError('Không phát hiện được lời nói rõ ràng. Chưa thể đánh giá nội dung âm thanh.')
+        whisper_options = {'vad_filter': False, 'clip_timestamps': [
+            position / 16000 for region in regions for position in (region['start'], region['end'])
+        ]}
     segments, info = load_speech_model().transcribe(samples, language='vi', beam_size=3,
-                                                   vad_filter=True, condition_on_previous_text=False)
+                                                   condition_on_previous_text=False, **whisper_options)
     rows = []
     for segment in segments:
         if progress:
@@ -190,10 +209,12 @@ def analyze_media(data: bytes, filename: str, *, progress=None, wait_for_slot=Fa
             analysis['risk_score'],
             conversation['score'],
             (video or {}).get('score', 0),
-            25 if needs_review or visual_incomplete else 0,
         )
+        insufficient = (needs_review or visual_incomplete) and score < 25
         level = 'nguy_hiem' if score >= 60 else 'nghi_ngo' if score >= 25 else 'an_toan'
-        hold = score >= 25
+        if insufficient:
+            level = 'nghi_ngo'
+        hold = score >= 25 or insufficient
         conversation['decision'] = 'hold_for_verification' if hold else 'review'
 
         evidence_keys = {item.get('key') for item in conversation['evidence']}
@@ -229,6 +250,8 @@ def analyze_media(data: bytes, filename: str, *, progress=None, wait_for_slot=Fa
                 'Chưa phát hiện kịch bản thúc ép hay lừa đảo rõ ràng trong phần đọc được. '
                 'Tuy nhiên nếu cuộc gọi có liên quan tới tiền bạc, vẫn nên xác minh người gọi qua số điện thoại quen thuộc.'
             )
+        if insufficient:
+            action = 'Chưa đủ dữ liệu để đánh giá toàn bộ nội dung. Kiểm tra lại nguồn video/ghi âm và xác minh độc lập trước khi chuyển tiền hoặc cung cấp thông tin.'
 
         severity = 'critical' if score >= 80 else 'high' if score >= 60 else 'medium' if score >= 25 else 'low'
         conversation.update(score=score, severity=severity)
@@ -267,7 +290,7 @@ def analyze_media(data: bytes, filename: str, *, progress=None, wait_for_slot=Fa
             'summary': summary,
             'severity': severity,
             'score_kind': 'risk_indicator_not_probability',
-            'assessment_status': 'partial' if needs_review or visual_incomplete else 'completed',
+            'assessment_status': 'insufficient_evidence' if insufficient else 'partial' if needs_review or visual_incomplete else 'completed',
             'speech_error': speech_error,
             'video': video,
             'deepfake': {
@@ -314,8 +337,8 @@ def analyze_media(data: bytes, filename: str, *, progress=None, wait_for_slot=Fa
             breakdown['components'].append({
                 'key': 'transcription_quality',
                 'title': 'Chất lượng nhận dạng âm thanh',
-                'score': 25,
-                'status': 'warning',
+                'score': 0,
+                'status': 'info',
                 'status_label': 'Cần nghe kiểm tra lại',
                 'summary': 'Một số đoạn âm thanh bị nhiễu, nhỏ hoặc không có tiếng nói rõ nên không tự động kết luận an toàn.',
                 'findings': ([speech_error] if speech_error else []) + [segment['text'] for segment in segments if segment.get('uncertain')],
@@ -339,12 +362,14 @@ def analyze_media(data: bytes, filename: str, *, progress=None, wait_for_slot=Fa
         else:
             reason_text = f"{summary}."
         if needs_review:
-            reason_text = 'Một số câu âm thanh bị mờ nên cần bấm nghe kiểm tra lại. ' + reason_text
+            reason_text = ('Chưa có lời nói đọc được; kết quả chỉ dựa trên khung hình lấy mẫu. ' if not segments and video
+                           else 'Một số câu âm thanh bị mờ nên cần bấm nghe kiểm tra lại. ') + reason_text
 
         breakdown['verdict'].update(
             level=level,
             score=score,
-            label='Nguy cơ lừa đảo cao' if score >= 60 else 'Cần xác minh kỹ' if hold else 'Nguy cơ thấp',
+            label='Chưa đủ dữ liệu' if insufficient else 'Nguy cơ lừa đảo cao' if score >= 60 else 'Cần xác minh kỹ' if hold else 'Nguy cơ thấp',
+            assessment_status=media['assessment_status'],
             reason=reason_text,
             headline=action,
         )

@@ -137,8 +137,8 @@ def test_reads_vietnamese_content_and_sensitive_forms(monkeypatch):
     assert page["findings"]
 
 
-@pytest.mark.parametrize("status,ctype", [(403, "text/html"), (200, "application/pdf")])
-def test_blocked_pages_and_downloads_do_not_claim_success(monkeypatch, status, ctype):
+def test_downloads_are_classified_without_rendering(monkeypatch):
+    status, ctype = 200, "application/pdf"
     fixture = {**document("Access denied"), "status": status, "content_type": ctype}
     monkeypatch.setattr(web, "fetch_public", lambda *a: fixture)
     monkeypatch.setattr(web, "render_webpage", lambda *a: pytest.fail("Should not capture an error or binary file"))
@@ -146,6 +146,21 @@ def test_blocked_pages_and_downloads_do_not_claim_success(monkeypatch, status, c
     assert page["status"] == "unavailable"
     assert page["note"]
     assert not page["text"]
+    assert page["content_kind"] == "pdf"
+    assert page["access_status"] == "non_html"
+    assert page["render_status"] == "not_applicable"
+
+
+def test_http_error_can_have_a_preview_without_claiming_content_was_read(monkeypatch):
+    monkeypatch.setattr(web, "fetch_public", lambda *a: {**document("Access denied"), "status": 403})
+    monkeypatch.setattr(web, "render_webpage", lambda *a: {
+        "render_status": "partial", "text": "Access denied", "screenshot_url": "/uploads/web-preview-abc.jpg",
+    })
+    page = web.inspect_webpage("https://example.com/")
+    assert page["status"] == "unavailable"
+    assert page["access_status"] == "http_error"
+    assert page["screenshot_url"]
+    assert page["risk_score"] == 0
 
 
 def analysis_fixture():
@@ -157,8 +172,49 @@ def test_missing_content_is_not_reported_as_safe(monkeypatch):
     monkeypatch.setattr(url_analysis, "analyze_content_payload", lambda *a: deepcopy(analysis_fixture()))
     analysis = url_analysis.analyze_url_payload("https://example.com/")
     assert analysis["risk_level"] == "nghi_ngo"
-    assert analysis["risk_score"] >= 25
+    assert analysis["risk_score"] == 0
+    assert analysis["webpage"]["assessment"]["status"] == "insufficient_evidence"
     assert analysis["analysis_breakdown"]["verdict"]["level"] == analysis["risk_level"]
+
+
+def test_unreadable_trusted_domain_abstains_instead_of_assigning_eight(monkeypatch):
+    monkeypatch.setattr(web, "fetch_public", lambda *a: (_ for _ in ()).throw(web.InspectionError("Blocked")))
+    monkeypatch.setattr(url_analysis, "analyze_content_payload", lambda *a: deepcopy(analysis_fixture()))
+    result = url_analysis.analyze_url_payload("https://laodong.vn/")
+    assert result["risk_score"] == 0
+    assert result["risk_level"] == "nghi_ngo"
+    assert result["webpage"]["assessment"]["status"] == "insufficient_evidence"
+    assert result["analysis_breakdown"]["verdict"]["label"] == "Chưa đủ dữ liệu để kết luận"
+
+
+def test_missing_content_does_not_hide_observed_unsafe_url(monkeypatch):
+    monkeypatch.setattr(web, "fetch_public", lambda *a: (_ for _ in ()).throw(web.InspectionError("Blocked")))
+    monkeypatch.setattr(url_analysis, "analyze_content_payload", lambda *a: {**deepcopy(analysis_fixture()), "risk_score": 90})
+    result = url_analysis.analyze_url_payload("https://example.com/")
+    assert result["risk_score"] == 90
+    assert result["risk_level"] == "nguy_hiem"
+    assert result["webpage"]["assessment"]["status"] == "partial"
+
+
+def test_challenge_text_is_not_scored_as_destination_content(monkeypatch):
+    monkeypatch.setattr(web, "fetch_public", lambda *a: document("<h1>Verify your account</h1>"))
+    monkeypatch.setattr(web, "render_webpage", lambda *a: {"render_status": "partial", "access_status": "challenge"})
+    def analyze(content):
+        assert "Verify your account" not in content
+        return deepcopy(analysis_fixture())
+    monkeypatch.setattr(url_analysis, "analyze_content_payload", analyze)
+    result = url_analysis.analyze_url_payload("https://example.com/")
+    assert result["webpage"]["assessment"]["status"] == "insufficient_evidence"
+
+
+def test_hash_route_reaches_browser_but_not_http_transport(monkeypatch):
+    monkeypatch.setattr(web, "fetch_public", lambda *a: document("<h1>App</h1>"))
+    def render(doc, deadline):
+        assert doc["url"] == "https://example.com/"
+        assert doc["browser_url"] == "https://example.com/#/account"
+        return {"render_status": "ok"}
+    monkeypatch.setattr(web, "render_webpage", render)
+    assert web.inspect_webpage("https://example.com/#/account")["status"] == "ok"
 
 
 def test_page_content_reaches_risk_pipeline(monkeypatch):
@@ -331,3 +387,94 @@ def test_browser_does_not_send_post_or_open_direct_socket_apis(monkeypatch, tmp_
     assert result['render_status'] == 'partial'
     assert result['text'] == 'true'
     assert result['screenshot_url']
+
+
+def test_browser_cookie_is_not_forwarded_to_redirected_origin(monkeypatch):
+    monkeypatch.setattr(socket, 'getaddrinfo', lambda *a, **k: dns('93.184.216.34'))
+    sent = []
+    class Connection:
+        def __init__(self, host, *a, **k): self.host = host
+        def request(self, method, path, headers): sent.append((self.host, headers))
+        def getresponse(self):
+            return (FakeResponse(302, {'Location': 'https://other.example/'}) if self.host == 'example.com'
+                    else FakeResponse(200, {'Content-Type': 'text/html'}))
+        def close(self): pass
+    monkeypatch.setattr(http.client, 'HTTPSConnection', Connection)
+    web.fetch_public('https://example.com/', time.monotonic() + 5,
+                     headers={'Cookie': 'anonymous=1'}, browser_cookies=True)
+    assert sent[0][1]['cookie'] == 'anonymous=1'
+    assert 'cookie' not in sent[1][1]
+
+
+def test_real_browser_cookie_reload_reaches_content_without_user_session(monkeypatch, tmp_path):
+    require_chromium()
+    from backend.app.services import web_renderer
+    fixture = document('<script>document.cookie="preview=ready; path=/"; location.reload();</script>')
+    seen = []
+    class Connection:
+        def __init__(self, *a, **k): pass
+        def request(self, method, path, headers):
+            seen.append(headers.get('cookie', ''))
+        def getresponse(self):
+            assert seen[-1] == 'preview=ready'
+            return FakeResponse(200, {'Content-Type': 'text/html'}, b'<h1>Anonymous session loaded</h1>')
+        def close(self): pass
+    monkeypatch.setattr(http.client, 'HTTPSConnection', Connection)
+    monkeypatch.setattr(socket, 'getaddrinfo', lambda *a, **k: dns('93.184.216.34'))
+    monkeypatch.setattr(web_renderer, 'UPLOAD_DIR', tmp_path)
+    result = web_renderer.render_webpage(fixture, time.monotonic() + 15)
+    assert result['text'] == 'Anonymous session loaded', result
+    assert result['screenshot_url']
+
+
+def test_real_browser_loads_resources_concurrently_with_a_bound(monkeypatch, tmp_path):
+    require_chromium()
+    import threading
+    from backend.app.services import web_renderer
+    fixture = document('<link rel="stylesheet" href="/a.css"><link rel="stylesheet" href="/b.css"><h1>Page</h1>')
+    lock, both_started = threading.Lock(), threading.Event()
+    active, peak = 0, 0
+    def transport(url, deadline, **kwargs):
+        nonlocal active, peak
+        with lock:
+            active += 1
+            peak = max(peak, active)
+            if active >= 2: both_started.set()
+        both_started.wait(2)
+        with lock: active -= 1
+        return {**document('body { color:green }'), 'content_type': 'text/css'}
+    monkeypatch.setattr(web, 'fetch_public', transport)
+    monkeypatch.setattr(socket, 'getaddrinfo', lambda *a, **k: dns('93.184.216.34'))
+    monkeypatch.setattr(web_renderer, 'UPLOAD_DIR', tmp_path)
+    result = web_renderer.render_webpage(fixture, time.monotonic() + 15)
+    assert 2 <= peak <= 4
+    assert result['screenshot_url']
+
+
+def test_hidden_body_has_a_disclosed_partial_html_preview(monkeypatch, tmp_path):
+    require_chromium()
+    from backend.app.services import web_renderer
+    fixture = document('<style>body{opacity:0;background:#123456;color:white}</style><h1>Server content</h1>')
+    monkeypatch.setattr(socket, 'getaddrinfo', lambda *a, **k: dns('93.184.216.34'))
+    monkeypatch.setattr(web_renderer, 'UPLOAD_DIR', tmp_path)
+    result = web_renderer.render_webpage(fixture, time.monotonic() + 15)
+    assert result['render_status'] == 'partial'
+    assert result['preview_mode'] == 'html_fallback'
+    assert result['text'] == 'Server content'
+    assert 'dự phòng' in result['screenshot_note']
+    assert result['screenshot_url']
+
+
+def test_screenshot_timeout_keeps_dom_and_captures_current_browser_frame(monkeypatch, tmp_path):
+    require_chromium()
+    from playwright.async_api import Page, TimeoutError
+    from backend.app.services import web_renderer
+    async def screenshot_timeout(*args, **kwargs):
+        raise TimeoutError('Font loading did not finish')
+    monkeypatch.setattr(Page, 'screenshot', screenshot_timeout)
+    monkeypatch.setattr(socket, 'getaddrinfo', lambda *a, **k: dns('93.184.216.34'))
+    monkeypatch.setattr(web_renderer, 'UPLOAD_DIR', tmp_path)
+    result = web_renderer.render_webpage(document('<h1>Readable content</h1>'), time.monotonic() + 15)
+    assert result['text'] == 'Readable content'
+    assert result['screenshot_url']
+    assert (tmp_path / result['screenshot_url'].split('/')[-1]).read_bytes().startswith(b'\xff\xd8')

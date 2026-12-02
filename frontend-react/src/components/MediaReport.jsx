@@ -24,15 +24,16 @@ export default function MediaReport({ result, file, language }) {
   const hold = media.conversation?.decision === "hold_for_verification";
   const severityLabels = en ? { critical: "Very high", high: "High", medium: "Needs verification", low: "Few signals found" } : { critical: "Rất cao", high: "Cao", medium: "Cần xác minh", low: "Chưa thấy dấu hiệu mạnh" };
   const video = media.video;
+  const insufficient = media.assessment_status === "insufficient_evidence";
   const seek = (start) => {
     if (player.current) { player.current.currentTime = start; player.current.play().catch(() => {}); }
   };
   return <section className={`media-report severity-${media.severity || "low"}`}>
     <header><span>{video ? (en ? "VIDEO & SPEECH ANALYSIS" : "PHÂN TÍCH VIDEO & LỜI NÓI") : (en ? "CALL ANALYSIS" : "PHÂN TÍCH CUỘC GỌI")}</span>
       <h3>{media.summary || (hold ? (en ? "Hold for verification" : "Tạm dừng để xác minh") : (en ? "Review the conversation" : "Kiểm tra nội dung hội thoại"))}</h3>
-      <div className="media-risk-summary"><strong>{en ? "Danger level" : "Mức nguy hiểm"}: {severityLabels[media.severity] || severityLabels.low} · {result.risk_score}/100</strong><span>{en ? "Evidence-based warning score, not the probability of fraud." : "Điểm cảnh báo theo bằng chứng, không phải xác suất lừa đảo."}</span></div>
+      <div className="media-risk-summary"><strong>{insufficient ? (en ? "Not enough data for an overall risk score" : "Chưa đủ dữ liệu để chấm điểm rủi ro tổng thể") : `${en ? "Danger level" : "Mức nguy hiểm"}: ${severityLabels[media.severity] || severityLabels.low} · ${result.risk_score}/100`}</strong><span>{en ? "Evidence-based warning score, not the probability of fraud." : "Điểm cảnh báo theo bằng chứng, không phải xác suất lừa đảo."}</span></div>
       <p>{result.suggested_action}</p>
-      {media.assessment_status === "partial" && <p role="status" className="media-partial">{en ? "Some content could not be assessed. A low score cannot establish safety." : "Một phần nội dung chưa đọc được hoặc cần kiểm tra lại. Chưa đủ cơ sở xác nhận an toàn."} {media.speech_error}</p>}
+      {["partial", "insufficient_evidence"].includes(media.assessment_status) && <p role="status" className="media-partial">{en ? "Some content could not be assessed. Missing content does not add risk points." : "Một phần nội dung chưa đọc được hoặc cần kiểm tra lại. Thiếu dữ liệu không tự cộng điểm rủi ro."} {media.speech_error}</p>}
     </header>
     <div className="media-report-grid">
       <section><h4>{en ? "Evidence with timestamps" : "Bằng chứng theo mốc thời gian"}</h4>
@@ -53,7 +54,7 @@ export default function MediaReport({ result, file, language }) {
           <p>{item.reason}</p>
         </article>)}
         {!media.conversation?.evidence?.length && <p>{en ? "No strong manipulation pattern was found in the recognized speech/frames. Always verify the caller independently before sending money." : "Chưa thấy câu thúc ép hay thao túng điển hình trong phần đọc được. Tuy nhiên nếu có yêu cầu tiền bạc, hãy tự gọi lại số quen thuộc để xác nhận."}</p>}
-        {video && <section className="media-video-frames"><h4>{en ? "Inspected video frames" : "Các khung hình video đã kiểm tra"} · {video.sample_count || 0}</h4>
+        {video && <details className="media-video-frames" open={(video.frames || []).some((frame) => frame.risk_score >= 25)}><summary>{en ? "Inspected video frames" : "Xem khung hình video đã kiểm tra"} · {video.sample_count || 0}</summary>
           <p>{en ? "Click any timestamp to jump the video to that exact frame." : "Bấm vào mốc thời gian trên từng khung hình để tua video tới đúng vị trí đó."}</p>
           {(video.warnings || []).map((warning, index) => <p className="media-partial" key={index}>{warning}</p>)}
           <div className="media-frame-grid">{(video.frames || []).map((frame, index) => <article key={index} className={`media-frame ${frame.risk_score >= 60 ? "is-danger" : frame.risk_score >= 25 ? "has-risk" : ""}`}>
@@ -78,17 +79,12 @@ export default function MediaReport({ result, file, language }) {
               frame.qr_codes?.length > 0 && <p>{en ? "QR content (not opened)" : "Mã QR phát hiện"}: {frame.qr_codes.join(" · ")}</p>
             )}
           </article>)}</div>
-        </section>}
+        </details>}
       </section>
-      <section><h4>{en ? "Separate assessments" : "Các đánh giá riêng biệt"}</h4>
-        <dl><dt>{en ? "Speech recognition model" : "Mô hình chép lời"}</dt><dd>{media.transcription_model || "—"}</dd></dl>
-        <p>{en ? "Timestamps locate speech segments. Listen again to verify amounts and access codes." : "Mốc thời gian theo đoạn nói. Nghe lại để xác nhận số tiền và mã truy cập."}</p>
-        <dl><dt>{en ? "Voice / face deepfake" : "Giọng giả / khuôn mặt deepfake"}</dt><dd>{en ? "Not assessed" : "Chưa kiểm định"}</dd></dl>
-        <p>{media.deepfake?.note}</p><p>{media.conversation?.policy_status}</p>
+      <section>
         <details open><summary>{en ? "Transcript" : "Bản chép lời tiếng Việt"} · {time(media.duration || 0)}</summary>
           <div className="media-transcript">{(media.segments || []).map((segment, index) => <div className={segment.risk_tags?.length ? "media-transcript-segment has-risk" : "media-transcript-segment"} key={index}><p><button type="button" disabled={!source} onClick={() => seek(segment.start)}>{time(segment.start)}–{time(segment.end)}</button> {segment.text} {segment.uncertain && <small>{en ? "Check transcription" : "Cần nghe lại để kiểm tra chữ"}</small>} {segment.needs_verification && <small>{en ? "Verify the numbers / access codes by listening" : "Nghe lại để xác nhận số tiền / mã truy cập"}</small>}</p>{segment.risk_tags?.map((tag) => <mark key={tag}>{tag}</mark>)}</div>)}</div>
         </details>
-        <ul>{(media.limitations || []).map((item, index) => <li key={index}>{item}</li>)}</ul>
       </section>
     </div>
   </section>;

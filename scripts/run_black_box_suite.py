@@ -305,7 +305,20 @@ def main() -> int:
             "url",
             f"200 risk_level={expected_level}",
             lambda url=url: json_post("/check-url", {"url": url}),
-            lambda r, expected_level=expected_level: r.status == 200 and r.json().get("risk_level") == expected_level and r.json().get("source_type") == "url",
+            lambda r, expected_level=expected_level: r.status == 200
+            and r.json().get("source_type") == "url"
+            and (
+                r.json().get("risk_level") == expected_level
+                if expected_level != "an_toan"
+                else (
+                    r.json().get("risk_level") == "an_toan"
+                    and r.json().get("webpage", {}).get("assessment", {}).get("status") == "complete"
+                ) or (
+                    r.json().get("risk_level") == "nghi_ngo"
+                    and r.json().get("webpage", {}).get("assessment", {}).get("status") == "insufficient_evidence"
+                    and int(r.json().get("risk_score", 100)) < 25
+                )
+            ),
         )
     run_case(
         "mixed URL batch with duplicate and invalid",
@@ -436,6 +449,11 @@ def main() -> int:
     first_guest_image_url = ""
     for expected, folder in (("an_toan", "an_toan_safe"), ("alert", "lua_dao_scam")):
         for path in sorted((FIXTURES / folder).glob("*")):
+            # Grad-CAM overlays are generated explanations, not labeled input
+            # fixtures. Feeding them back as original screenshots contaminates
+            # the evaluation and can count an artifact as a false negative.
+            if not path.is_file() or path.name.endswith(".gradcam.jpg"):
+                continue
             response = run_case(
                 f"fixture {folder}/{path.name}",
                 "image-fixture",

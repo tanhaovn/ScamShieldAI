@@ -69,7 +69,7 @@ def test_corrupt_cooldown_does_not_break_startup(tmp_path):
 
 
 @pytest.mark.parametrize('already_limited', [False, True])
-def test_rate_limit_keeps_backend_available_locally_until_user_stops(tmp_path, monkeypatch, capsys, already_limited):
+def test_rate_limit_waits_for_cloudflare_without_opening_localhost(tmp_path, monkeypatch, capsys, already_limited):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(run_online, 'ROOT', tmp_path)
     monkeypatch.setattr(run_online, 'COOLDOWN_FILE', tmp_path / 'cooldown.json')
@@ -85,13 +85,16 @@ def test_rate_limit_keeps_backend_available_locally_until_user_stops(tmp_path, m
          patch.object(run_online.subprocess, 'Popen', side_effect=[backend, tunnel]) as spawn, \
          patch.object(run_online.threading, 'Thread'), \
          patch.object(run_online, 'stop_process') as stop, \
+         patch.object(run_online.webbrowser, 'open') as browser, \
          patch.object(run_online.time, 'sleep', side_effect=KeyboardInterrupt) as keep_running:
-        assert run_online.main(['--no-browser']) == 0
-        keep_running.assert_called_once_with(0.5)
+        assert run_online.main([]) == 0
+        keep_running.assert_called_once()
         assert spawn.call_count == (1 if already_limited else 2)
+        browser.assert_not_called()
         stop.assert_any_call(backend)
     output = capsys.readouterr().out
-    assert 'Link website LOCAL: http://127.0.0.1:8123' in output
+    assert '[CHO CLOUDFLARE]' in output
+    assert 'Link website LOCAL' not in output
     assert run_online.cooldown_remaining() > 0
 
 
@@ -102,6 +105,32 @@ def test_backend_exit_fails_before_opening_a_tunnel():
         with pytest.raises(RuntimeError, match="Backend da dung"):
             run_online.wait_for_backend(process)
     health.assert_not_called()
+
+
+def test_rate_limit_retries_and_opens_only_the_cloudflare_url(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(run_online, 'ROOT', tmp_path)
+    monkeypatch.setattr(run_online, 'COOLDOWN_FILE', tmp_path / 'cooldown.json')
+    (tmp_path / 'cloudflared.exe').write_text('test placeholder', encoding='utf-8')
+    backend, rejected_tunnel, working_tunnel = Mock(), Mock(), Mock()
+    backend.poll.return_value = working_tunnel.poll.return_value = None
+    url = 'https://retry-success.trycloudflare.com'
+    with patch.object(run_online, 'build_frontend'), patch.object(run_online, 'load_dotenv'), \
+         patch.object(run_online, 'choose_backend_port', return_value=8123), \
+         patch.object(run_online, 'wait_for_backend'), \
+         patch.object(run_online, 'cooldown_remaining', return_value=0), \
+         patch.object(run_online, 'wait_for_tunnel', side_effect=[run_online.TunnelRateLimited('HTTP 429'), url]), \
+         patch.object(run_online.subprocess, 'Popen', side_effect=[backend, rejected_tunnel, working_tunnel]) as spawn, \
+         patch.object(run_online.threading, 'Thread'), \
+         patch.object(run_online, 'stop_process') as stop, \
+         patch.object(run_online.webbrowser, 'open') as browser, \
+         patch.object(run_online.time, 'sleep', side_effect=KeyboardInterrupt):
+        assert run_online.main([]) == 0
+        assert spawn.call_count == 3
+        stop.assert_any_call(rejected_tunnel)
+        stop.assert_any_call(working_tunnel)
+        stop.assert_any_call(backend)
+        browser.assert_called_once_with(url)
+    assert f'Link website online: {url}' in capsys.readouterr().out
 
 
 def test_failed_build_does_not_continue():
@@ -135,3 +164,33 @@ def test_windows_cleanup_stops_the_owned_process_tree():
     assert run.call_args.args[0] == ["taskkill", "/PID", "12345", "/T", "/F"]
     process.wait.assert_called_once()
     process.terminate.assert_not_called()
+
+
+def test_backend_unexpected_exit_auto_restarts_keeping_tunnel_alive(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(run_online, "ROOT", tmp_path)
+    monkeypatch.setattr(run_online, "COOLDOWN_FILE", tmp_path / "cooldown.json")
+    (tmp_path / "cloudflared.exe").write_text("test placeholder", encoding="utf-8")
+
+    first_backend = Mock(returncode=1)
+    first_backend.poll.return_value = 1
+    second_backend = Mock(returncode=None)
+    second_backend.poll.return_value = None
+    tunnel = Mock()
+    tunnel.poll.return_value = None
+
+    with patch.object(run_online, "build_frontend"), patch.object(run_online, "load_dotenv"), \
+         patch.object(run_online, "choose_backend_port", return_value=8123), \
+         patch.object(run_online, "wait_for_backend"), \
+         patch.object(run_online, "wait_for_tunnel", return_value="https://keep-alive.trycloudflare.com"), \
+         patch.object(run_online.subprocess, "Popen", side_effect=[first_backend, tunnel, second_backend]) as spawn, \
+         patch.object(run_online.threading, "Thread"), \
+         patch.object(run_online, "stop_process") as stop, \
+         patch.object(run_online.time, "sleep", side_effect=KeyboardInterrupt):
+        assert run_online.main(["--no-browser"]) == 0
+        assert spawn.call_count == 3
+        stop.assert_any_call(second_backend)
+        stop.assert_any_call(tunnel)
+    out = capsys.readouterr().out
+    assert "GIU NGUYEN link online" in out
+    assert "[OK] Backend da phuc hoi thanh cong!" in out

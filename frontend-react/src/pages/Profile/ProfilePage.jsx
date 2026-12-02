@@ -193,7 +193,7 @@ export default function ProfilePage({
           <span className="profile-role-chip">{isAdmin ? (en ? "Administrator" : "Quản trị viên") : isGuest ? (en ? "No sign-in required" : "Không cần đăng nhập") : user.account_type === "sme" ? (en ? "Business (SME)" : "Doanh nghiệp (SME)") : (en ? "Personal" : "Cá nhân")}</span>
           <h2>{displayName || (en ? "Scam Detector user" : "Người dùng Scam Detector")}</h2>
           <p>{isAdmin
-            ? (en ? "Manage account information and monitor system activity." : "Quản lý thông tin tài khoản và theo dõi hoạt động hệ thống.")
+            ? (en ? "Administrator role: manage accounts, data, alerts and AI training datasets." : "Vai trò Admin: quản trị tài khoản, dữ liệu, cảnh báo và bộ dữ liệu huấn luyện AI.")
             : isGuest ? (en ? "No account required. Analysis history stays private in this device's browser." : "Không cần tài khoản. Lịch sử phân tích được giữ riêng trên trình duyệt của thiết bị này.") : (en ? "Manage your profile, avatar and sign-in password." : "Quản lý thông tin cá nhân, ảnh đại diện và mật khẩu đăng nhập.")}</p>
           <div className="profile-hero-meta">
             <span><Icon name="mail" /> {isGuest ? (en ? "No email required" : "Không yêu cầu email") : user.email}</span>

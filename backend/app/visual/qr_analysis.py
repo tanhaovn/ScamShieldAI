@@ -102,16 +102,22 @@ def decode_qr_codes(image_path: str) -> list[str]:
     if image is None:
         return []
 
+    max_dim = max(image.shape[:2])
+    if max_dim > 1600:
+        scale = 1600.0 / max_dim
+        image = cv2.resize(image, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+
     detector = cv2.QRCodeDetector()
     values: list[str] = []
 
-    def _try_decode(candidate_img) -> None:
-        try:
-            detected, decoded_info, _points, _straight = detector.detectAndDecodeMulti(candidate_img)
-            if detected:
-                values.extend(value.strip() for value in decoded_info if value and value.strip())
-        except (AttributeError, cv2.error):
-            pass
+    def _try_decode(candidate_img, *, allow_multi: bool = True) -> None:
+        if allow_multi:
+            try:
+                detected, decoded_info, _points, _straight = detector.detectAndDecodeMulti(candidate_img)
+                if detected:
+                    values.extend(value.strip() for value in decoded_info if value and value.strip())
+            except (AttributeError, cv2.error):
+                pass
         if not values:
             try:
                 value, _points, _straight = detector.detectAndDecode(candidate_img)
@@ -120,16 +126,17 @@ def decode_qr_codes(image_path: str) -> list[str]:
             except cv2.error:
                 pass
 
-    _try_decode(image)
+    _try_decode(image, allow_multi=True)
     if not values:
-        # Fallback passes for dark-mode screenshots, low-contrast bills, and small QR codes
+        # Use single-QR decode (allow_multi=False) on binary Otsu/inverted images:
+        # OpenCV's C++ detectAndDecodeMulti can segfault when dense binary text creates many false finder patterns.
         gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
         _, thresh = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-        _try_decode(thresh)
+        _try_decode(thresh, allow_multi=False)
         if not values:
-            _try_decode(cv2.bitwise_not(thresh))
+            _try_decode(cv2.bitwise_not(thresh), allow_multi=False)
         if not values and min(gray.shape[:2]) < 700:
             upscaled = cv2.resize(gray, None, fx=2.0, fy=2.0, interpolation=cv2.INTER_CUBIC)
-            _try_decode(upscaled)
+            _try_decode(upscaled, allow_multi=False)
 
     return list(dict.fromkeys(values))

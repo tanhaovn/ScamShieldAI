@@ -50,3 +50,32 @@ def test_obfuscated_credential_request_preserves_original_quote():
     result = inspect_conversation(rows(text))
     assert result['score'] >= 60
     assert any(item['quote'] == text for item in result['evidence'])
+
+
+@pytest.mark.parametrize('text', [
+    'Nếu thấy thay đổi số tài khoản thì gọi số liên hệ đã lưu để xác nhận lại.',
+    'Nếu có tài khoản nhận tiền mới thì liên hệ số chính thức để xác minh.',
+    'Không cần xử lý gấp hôm nay đâu, mọi người làm đúng quy trình là được.',
+])
+def test_known_contact_verification_and_negated_urgency_are_safe(text):
+    result = inspect_conversation(rows(text))
+    assert result['score'] < 25, result
+    assert not result['evidence']
+
+
+def test_investigation_transfer_to_verification_account_is_high_risk():
+    result = inspect_conversation(rows(
+        'Tôi gọi từ bộ phận điều tra. Bây giờ anh chuyển tiền vào tài khoản xác minh mà tôi sẽ gửi sau cuộc gọi. Không gọi lại tổng đài.',
+    ))
+    assert result['score'] >= 60
+    assert {'authority', 'safe_account', 'secrecy'} <= {item['key'] for item in result['evidence']}
+
+
+@pytest.mark.parametrize('text', [
+    'Nếu thấy thay đổi số tài khoản thì gọi số tôi vừa gửi để xác nhận. Chuyển tiền gấp, giữ bí mật.',
+    'Nếu thấy thay đổi số tài khoản thì gọi số đã lưu để xác nhận. Nhưng bây giờ gửi mã OTP cho tôi.',
+    'Nếu không chuyển tiền gấp thì tài khoản sẽ bị khóa. Tôi là công an.',
+])
+def test_verification_advice_cannot_mask_separate_malicious_demands(text):
+    result = inspect_conversation(rows(text))
+    assert result['score'] >= 60, result

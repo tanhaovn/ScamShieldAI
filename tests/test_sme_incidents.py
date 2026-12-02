@@ -54,3 +54,29 @@ def test_ratings_are_owned_and_replaced_instead_of_inflated(accounts):
     assert client.post('/explanation-ratings', headers=headers[0], json={'scan_id': scan_id, 'usefulness': 3}).status_code == 200
     assert client.post('/explanation-ratings', headers=headers[0], json={'scan_id': scan_id, 'usefulness': 5}).json()['usefulness'] == 5
     assert client.get('/explanation-ratings/summary', headers=headers[1]).status_code == 403
+
+
+def test_register_and_profile_toggle_personal_vs_sme_account_type(accounts):
+    client, *_ = accounts
+    sme_email = f"{uuid.uuid4().hex}@sme.vn"
+    reg = client.post(
+        '/register',
+        json={
+            'email': sme_email,
+            'password': 'password123',
+            'full_name': 'Công ty TNHH Minh An',
+            'account_type': 'sme',
+        },
+    )
+    assert reg.status_code == 201, reg.text
+    body = reg.json()
+    assert body['user']['account_type'] == 'sme'
+    auth_hdr = {'Authorization': f"Bearer {body['token']}"}
+
+    me_res = client.get('/me', headers=auth_hdr)
+    assert me_res.status_code == 200
+    assert me_res.json()['account_type'] == 'sme'
+
+    switched = client.patch('/me', headers=auth_hdr, json={'full_name': 'Minh An Cá nhân', 'account_type': 'personal'})
+    assert switched.status_code == 200
+    assert switched.json()['account_type'] == 'personal'

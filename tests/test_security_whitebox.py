@@ -70,6 +70,7 @@ def test_token_and_auth_response_roundtrip():
         "full_name": "White Box User",
         "avatar_url": None,
         "role": "user",
+        "account_type": "personal",
     }
 
 

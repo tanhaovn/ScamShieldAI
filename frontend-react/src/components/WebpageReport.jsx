@@ -82,6 +82,10 @@ export default function WebpageReport({ result, apiBase = "", language }) {
   const matched = Boolean(reputation.matches?.length);
   const redirected = Boolean(page.final_url && page.requested_url && page.final_url !== page.requested_url && page.redirects?.length > 0);
   const sensitiveInputs = Number(page.sensitive_fields) || 0;
+  const nonHtml = page.access_status === "non_html";
+  const accessLabels = en
+    ? { challenge: "Verification / CAPTCHA", http_error: "HTTP error / access blocked", non_html: "File or data endpoint", navigation_blocked: "Preview navigation failed", partial: "Partially loaded", readable: "Page read" }
+    : { challenge: "Trang xác minh / CAPTCHA", http_error: "Lỗi HTTP / bị chặn truy cập", non_html: "Link tệp hoặc dữ liệu", navigation_blocked: "Chưa tải được giao diện đích", partial: "Chỉ tải được một phần", readable: "Đã đọc trang" };
 
   return (
     <section className="web-report" aria-label={en ? "Website inspection" : "Phân tích bên trong đường link"}>
@@ -102,7 +106,7 @@ export default function WebpageReport({ result, apiBase = "", language }) {
             </span>
           )}
           <span className={`web-report-status ${complete ? "is-complete" : "is-partial"}`}>
-            {complete ? (en ? "Page content inspected" : "Đã mở trang an toàn") : (en ? "Limited page access" : "Trang chặn / chưa đọc đủ")}
+            {accessLabels[page.access_status] || (complete ? (en ? "Page content inspected" : "Đã đọc nội dung trang") : (en ? "Limited page access" : "Chưa đọc đủ nội dung"))}
           </span>
         </div>
       </header>
@@ -125,7 +129,7 @@ export default function WebpageReport({ result, apiBase = "", language }) {
 
       <div className="web-report-grid">
         <section className="web-report-preview">
-          <h4>{en ? "Isolated browser screenshot" : "Ảnh chụp trang web thực tế (mở cách ly)"}</h4>
+          <h4>{page.preview_mode === "html_fallback" ? (en ? "Fallback HTML preview (incomplete)" : "Bản xem trước HTML dự phòng (chưa đầy đủ)") : en ? "Isolated browser screenshot" : "Ảnh chụp trang web thực tế (mở cách ly)"}</h4>
           <div className="web-report-address">{page.final_url || page.requested_url}</div>
           {image && failedImage !== image ? (
             <a href={image} target="_blank" rel="noopener noreferrer" aria-label={en ? "View full screenshot" : "Bấm để phóng to ảnh chụp trang web"}>
@@ -134,7 +138,7 @@ export default function WebpageReport({ result, apiBase = "", language }) {
           ) : (
             <div className="web-report-placeholder">
               <span aria-hidden="true">▧</span>
-              <strong>{en ? "Screenshot unavailable" : "Chưa có ảnh chụp giao diện"}</strong>
+              <strong>{nonHtml ? (en ? "This link has no HTML website preview" : "Đích này không phải giao diện website HTML") : en ? "Screenshot unavailable" : "Chưa có ảnh chụp giao diện"}</strong>
               <p>{failedImage === image && image ? (en ? "This saved image is no longer available." : "Ảnh chụp cũ không còn lưu trên máy chủ.") : page.screenshot_note || page.note}</p>
             </div>
           )}
@@ -153,6 +157,8 @@ export default function WebpageReport({ result, apiBase = "", language }) {
             <div><dt>{en ? "HTTP status" : "Phản hồi máy chủ"}</dt><dd>{page.http_status ?? (en ? "Unreachable" : "Không phản hồi")}</dd></div>
           </dl>
           <p className="web-report-note">{page.note}</p>
+          {page.assessment && <p className="web-report-note">{en ? "Risk is based on observed evidence. Missing content does not add risk points; an incomplete check cannot establish safety." : page.assessment.score_explanation}</p>}
+          {page.resource_failures && Object.keys(page.resource_failures).length > 0 && <p className="web-report-caption">{en ? "Resources that could not be loaded" : "Tài nguyên chưa tải được"}: {Object.entries(page.resource_failures).map(([kind, count]) => `${kind}: ${count}`).join(", ")}. {en ? "The preview may differ from a normal browser." : "Giao diện xem trước có thể khác trình duyệt thông thường."}</p>}
           {(page.findings?.length > 0 || (topDomain?.signals?.length > 0 && !isTrustedDomain)) && (
             <ul className="web-report-findings">
               {(topDomain?.signals || []).filter(() => !isTrustedDomain).map((sig, idx) => <li key={`dom-${idx}`}>{sig}</li>)}

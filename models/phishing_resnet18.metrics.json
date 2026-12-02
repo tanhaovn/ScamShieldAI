@@ -4,17 +4,47 @@
     "phishing": 1
   },
   "counts": {
-    "validation": 172,
     "train": 751,
-    "test": 174
+    "validation": 172,
+    "test": 274,
+    "additional_benign_test": 100,
+    "original_test": 174
   },
-  "test_metrics": {
-    "macro_f1": 0.745152740968057,
-    "balanced_accuracy": 0.7502840909090909,
+  "head_type": "rbf",
+  "preprocessing": "center_crop",
+  "temperature": 0.5,
+  "selection_metric": "validation_macro_f1",
+  "validation_metrics": {
+    "accuracy": 0.8488372093023255,
+    "balanced_accuracy": 0.834453781512605,
+    "macro_f1": 0.8401943967981704,
+    "scam_recall": 0.7571428571428571,
+    "false_alarm_rate": 0.08823529411764706,
     "confusion_matrix": [
       [
-        86,
-        24
+        93,
+        9
+      ],
+      [
+        17,
+        53
+      ]
+    ]
+  },
+  "test_metrics": {
+    "samples": 274,
+    "threshold": 0.5,
+    "accuracy": 0.7773722627737226,
+    "balanced_accuracy": 0.7569940476190475,
+    "macro_f1": 0.7234384048978241,
+    "log_loss": 0.5042130983647747,
+    "brier_score": 0.16359050674253348,
+    "scam_recall": 0.71875,
+    "false_alarm_rate": 0.20476190476190476,
+    "confusion_matrix": [
+      [
+        167,
+        43
       ],
       [
         18,
@@ -22,143 +52,328 @@
       ]
     ]
   },
-  "unseen_sources": [
-    "legitimate_test",
-    "phishing_test"
-  ],
-  "unseen_templates": [
-    "legitimate_acefitness",
-    "legitimate_afavh_org",
-    "legitimate_agence_de_l_innovation_de_d_fense",
-    "legitimate_allergy_clinic_of_tulsa",
-    "legitimate_amrf",
-    "legitimate_antioch_university_win_one_for_humanity",
-    "legitimate_archaeology",
-    "legitimate_asius_technologies",
-    "legitimate_ba_kent_university_ankara_hospital",
-    "legitimate_baptist_health",
-    "legitimate_bba",
-    "legitimate_business_clients",
-    "legitimate_centre_spatial_guyanais",
-    "legitimate_christchurch_city_council",
-    "legitimate_ck",
-    "legitimate_clark_state_college",
-    "legitimate_clinics_locations",
-    "legitimate_com",
-    "legitimate_commercial_real_estate_property",
-    "legitimate_dak",
-    "legitimate_demo_slot_pragmatic",
-    "legitimate_design_shapes_the_world",
-    "legitimate_die_techniker",
-    "legitimate_ecosil_tech",
-    "legitimate_ep_college_of_education",
-    "legitimate_facebook",
-    "legitimate_financing_solutions",
-    "legitimate_fred_pamela_buffett_cancer_center",
-    "legitimate_global_health",
-    "legitimate_gnesin_academy",
-    "legitimate_healthcare",
-    "legitimate_hospitals_clinics_doctors_in_il",
-    "legitimate_hospitalsanjuandedios_org_ve",
-    "legitimate_hun_ren_magyar_kutat_si_h_l_zat",
-    "legitimate_hyogo_university_of_teacher_education",
-    "legitimate_khsc_kingston_health_sciences_centre",
-    "legitimate_kirchhoff_automotive",
-    "legitimate_lantern_community_services",
-    "legitimate_leamington_spa_hospital",
-    "legitimate_lyrasis",
-    "legitimate_maine_state_archives",
-    "legitimate_mdp_jefferson_patterson_park_and_museum",
-    "legitimate_meisei_university",
-    "legitimate_mercy_health",
-    "legitimate_mesa_fire_medical_department",
-    "legitimate_microfinance_opportunities_microfinance_opportunities_is_a_globa",
-    "legitimate_mildred_elley",
-    "legitimate_ministry",
-    "legitimate_national_bank_of_belgium",
-    "legitimate_niadynepharma",
-    "legitimate_northumbria_healthcare_nhs_foundation_trust",
-    "legitimate_passion_skill_and_high",
-    "legitimate_peerforward",
-    "legitimate_porterville_college",
-    "legitimate_presidency_university",
-    "legitimate_princeton_technology_advisors",
-    "legitimate_priory",
-    "legitimate_privo_technologies",
-    "legitimate_promise_project",
-    "legitimate_ross_on_wye_community_hospital",
-    "legitimate_royalty_pharma",
-    "legitimate_rubicon_technology",
-    "legitimate_schnellwachsendebaumarten",
-    "legitimate_serving_our_community",
-    "legitimate_south_plains_college",
-    "legitimate_st_vincent_s_clinic",
-    "legitimate_stony_brook_university",
-    "legitimate_the_christ_hospital",
-    "legitimate_unipiaget",
-    "legitimate_universidad_thomas_more",
-    "legitimate_universit_d_orl_ans",
-    "legitimate_utsunomiya_university",
-    "legitimate_varier",
-    "legitimate_wakefield_hospital",
-    "legitimate_welcome_to_esep_le_berger_institute_unversitaire",
-    "phishing_404",
-    "phishing_5x_to",
-    "phishing_about_me",
-    "phishing_adobe_fake",
-    "phishing_ag_ncia_virtual_alian_a",
-    "phishing_app",
-    "phishing_bellmts",
-    "phishing_berv",
-    "phishing_brobizz",
-    "phishing_bubble",
-    "phishing_campaign_archive",
-    "phishing_casabliss",
-    "phishing_centrocasa_albenga",
-    "phishing_clients",
-    "phishing_cloud_share",
-    "phishing_clozer",
-    "phishing_conexi_n_al_webmail",
-    "phishing_default_web_site_page",
-    "phishing_ead",
-    "phishing_error",
-    "phishing_error_404",
-    "phishing_expat_taxes_usa",
-    "phishing_expireddomains_com",
-    "phishing_extendsup_com",
-    "phishing_fr",
-    "phishing_github",
-    "phishing_hjemmeside",
-    "phishing_ifexcapital",
-    "phishing_interactive",
-    "phishing_ipage",
-    "phishing_irs_ein_application_online",
-    "phishing_it_business_solutions",
-    "phishing_js1005",
-    "phishing_kasm_workspaces",
-    "phishing_linkin",
-    "phishing_marketing_fundamentals_sales_page",
-    "phishing_mesinpedia",
-    "phishing_nepalese_chicken_tikka_masala",
-    "phishing_okta_authentication_portal",
-    "phishing_on",
-    "phishing_order_catalogue",
-    "phishing_ponerahoy_com",
-    "phishing_re",
-    "phishing_rebrandly_dashboard",
-    "phishing_sapo_transfer",
-    "phishing_scanned_page",
-    "phishing_serv00_com",
-    "phishing_sistema_storage",
-    "phishing_stotteudvide_com",
-    "phishing_suivi",
-    "phishing_tecnicaasistencia_com",
-    "phishing_this_site_is_brand_new",
-    "phishing_typeform",
-    "phishing_unolingo",
-    "phishing_urlra_com",
-    "phishing_us_department_of_the_treasury",
-    "phishing_veinaritin",
-    "phishing_verificaci_n_de_seguridad_de_whatsapp"
+  "test_cohorts": {
+    "additional_benign": {
+      "samples": 100,
+      "accuracy": 0.8,
+      "false_positives": 20,
+      "false_negatives": 0
+    },
+    "original_test": {
+      "samples": 174,
+      "accuracy": 0.764367816091954,
+      "false_positives": 23,
+      "false_negatives": 18
+    }
+  },
+  "baseline_test_cohorts": {
+    "additional_benign": {
+      "samples": 100,
+      "accuracy": 0.77,
+      "false_positives": 23,
+      "false_negatives": 0
+    },
+    "original_test": {
+      "samples": 174,
+      "accuracy": 0.7586206896551724,
+      "false_positives": 24,
+      "false_negatives": 18
+    }
+  },
+  "training_report": {
+    "selection_metric": "validation_macro_f1",
+    "head_type": "rbf",
+    "selected": {
+      "C": 1.0,
+      "gamma": 0.001953125,
+      "validation": {
+        "accuracy": 0.8488372093023255,
+        "balanced_accuracy": 0.834453781512605,
+        "macro_f1": 0.8401943967981704,
+        "scam_recall": 0.7571428571428571,
+        "false_alarm_rate": 0.08823529411764706,
+        "confusion_matrix": [
+          [
+            93,
+            9
+          ],
+          [
+            17,
+            53
+          ]
+        ]
+      },
+      "temperature": 0.5,
+      "validation_log_loss": 0.3997049927711487,
+      "support_vectors": 436
+    },
+    "trials": [
+      {
+        "C": 0.1,
+        "gamma": 0.0001953125,
+        "validation": {
+          "accuracy": 0.7674418604651163,
+          "balanced_accuracy": 0.7703081232492996,
+          "macro_f1": 0.763573883161512,
+          "scam_recall": 0.7857142857142857,
+          "false_alarm_rate": 0.24509803921568626,
+          "confusion_matrix": [
+            [
+              77,
+              25
+            ],
+            [
+              15,
+              55
+            ]
+          ]
+        }
+      },
+      {
+        "C": 0.1,
+        "gamma": 0.001953125,
+        "validation": {
+          "accuracy": 0.7965116279069767,
+          "balanced_accuracy": 0.7880952380952382,
+          "macro_f1": 0.7887348657659239,
+          "scam_recall": 0.7428571428571429,
+          "false_alarm_rate": 0.16666666666666666,
+          "confusion_matrix": [
+            [
+              85,
+              17
+            ],
+            [
+              18,
+              52
+            ]
+          ]
+        }
+      },
+      {
+        "C": 0.1,
+        "gamma": 0.01953125,
+        "validation": {
+          "accuracy": 0.7383720930232558,
+          "balanced_accuracy": 0.6785714285714286,
+          "macro_f1": 0.6727964489537095,
+          "scam_recall": 0.35714285714285715,
+          "false_alarm_rate": 0.0,
+          "confusion_matrix": [
+            [
+              102,
+              0
+            ],
+            [
+              45,
+              25
+            ]
+          ]
+        }
+      },
+      {
+        "C": 1.0,
+        "gamma": 0.0001953125,
+        "validation": {
+          "accuracy": 0.813953488372093,
+          "balanced_accuracy": 0.8028011204481793,
+          "macro_f1": 0.8054298642533937,
+          "scam_recall": 0.7428571428571429,
+          "false_alarm_rate": 0.13725490196078433,
+          "confusion_matrix": [
+            [
+              88,
+              14
+            ],
+            [
+              18,
+              52
+            ]
+          ]
+        }
+      },
+      {
+        "C": 1.0,
+        "gamma": 0.001953125,
+        "validation": {
+          "accuracy": 0.8488372093023255,
+          "balanced_accuracy": 0.834453781512605,
+          "macro_f1": 0.8401943967981704,
+          "scam_recall": 0.7571428571428571,
+          "false_alarm_rate": 0.08823529411764706,
+          "confusion_matrix": [
+            [
+              93,
+              9
+            ],
+            [
+              17,
+              53
+            ]
+          ]
+        }
+      },
+      {
+        "C": 1.0,
+        "gamma": 0.01953125,
+        "validation": {
+          "accuracy": 0.813953488372093,
+          "balanced_accuracy": 0.7803921568627451,
+          "macro_f1": 0.7918935269207501,
+          "scam_recall": 0.6,
+          "false_alarm_rate": 0.0392156862745098,
+          "confusion_matrix": [
+            [
+              98,
+              4
+            ],
+            [
+              28,
+              42
+            ]
+          ]
+        }
+      },
+      {
+        "C": 10.0,
+        "gamma": 0.0001953125,
+        "validation": {
+          "accuracy": 0.8430232558139535,
+          "balanced_accuracy": 0.8295518207282913,
+          "macro_f1": 0.8345151979474753,
+          "scam_recall": 0.7571428571428571,
+          "false_alarm_rate": 0.09803921568627451,
+          "confusion_matrix": [
+            [
+              92,
+              10
+            ],
+            [
+              17,
+              53
+            ]
+          ]
+        }
+      },
+      {
+        "C": 10.0,
+        "gamma": 0.001953125,
+        "validation": {
+          "accuracy": 0.7848837209302325,
+          "balanced_accuracy": 0.7805322128851541,
+          "macro_f1": 0.7785895696343457,
+          "scam_recall": 0.7571428571428571,
+          "false_alarm_rate": 0.19607843137254902,
+          "confusion_matrix": [
+            [
+              82,
+              20
+            ],
+            [
+              17,
+              53
+            ]
+          ]
+        }
+      },
+      {
+        "C": 10.0,
+        "gamma": 0.01953125,
+        "validation": {
+          "accuracy": 0.813953488372093,
+          "balanced_accuracy": 0.7759103641456582,
+          "macro_f1": 0.7881773399014778,
+          "scam_recall": 0.5714285714285714,
+          "false_alarm_rate": 0.0196078431372549,
+          "confusion_matrix": [
+            [
+              100,
+              2
+            ],
+            [
+              30,
+              40
+            ]
+          ]
+        }
+      },
+      {
+        "C": 100.0,
+        "gamma": 0.0001953125,
+        "validation": {
+          "accuracy": 0.8081395348837209,
+          "balanced_accuracy": 0.8023809523809524,
+          "macro_f1": 0.8016979352269153,
+          "scam_recall": 0.7714285714285715,
+          "false_alarm_rate": 0.16666666666666666,
+          "confusion_matrix": [
+            [
+              85,
+              17
+            ],
+            [
+              16,
+              54
+            ]
+          ]
+        }
+      },
+      {
+        "C": 100.0,
+        "gamma": 0.001953125,
+        "validation": {
+          "accuracy": 0.813953488372093,
+          "balanced_accuracy": 0.8050420168067227,
+          "macro_f1": 0.8063880681018714,
+          "scam_recall": 0.7571428571428571,
+          "false_alarm_rate": 0.14705882352941177,
+          "confusion_matrix": [
+            [
+              87,
+              15
+            ],
+            [
+              17,
+              53
+            ]
+          ]
+        }
+      },
+      {
+        "C": 100.0,
+        "gamma": 0.01953125,
+        "validation": {
+          "accuracy": 0.8081395348837209,
+          "balanced_accuracy": 0.768767507002801,
+          "macro_f1": 0.7805359007075745,
+          "scam_recall": 0.5571428571428572,
+          "false_alarm_rate": 0.0196078431372549,
+          "confusion_matrix": [
+            [
+              100,
+              2
+            ],
+            [
+              31,
+              39
+            ]
+          ]
+        }
+      }
+    ],
+    "counts": {
+      "train": 751,
+      "validation": 172
+    },
+    "test_used_for_selection": false,
+    "manifest_sha256": "e5c9e05fdc509fa1ca88dca4362bfb3d23a1f95d49ba7750a0d6895b6f7853a5",
+    "base_checkpoint_sha256": "9ff07fc82baa85cabd457b07693648c46caff5c31e67831b3995e04ccfbc61a1"
+  },
+  "baseline_checkpoint_sha256": "9ff07fc82baa85cabd457b07693648c46caff5c31e67831b3995e04ccfbc61a1",
+  "checkpoint_sha256": "4cf29fa78a97c62aef96da8877658db366551f6fe01ef6059f2bb00a0d8fd927",
+  "limitations": [
+    "The original 174-image test was consulted during development and is a regression benchmark, not a fresh independent study.",
+    "The additional 100-image holdout contains benign images only and measures false alarms, not scam recall.",
+    "These metrics are for the image classifier alone, not complete product or real-world accuracy."
   ]
 }

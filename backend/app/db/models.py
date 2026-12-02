@@ -236,3 +236,11 @@ class ExplanationRating(Base):
     usefulness = Column(Integer, nullable=False)
     note = Column(Text)
     created_at = Column(TIMESTAMP, server_default=func.now())
+
+
+class ResearchEvaluation(Base):
+    __tablename__ = 'research_evaluations'
+    id = Column(Integer, primary_key=True)
+    admin_id = Column(Integer, ForeignKey('users.id', ondelete='SET NULL'))
+    report = Column(JSON, nullable=False)
+    created_at = Column(TIMESTAMP, server_default=func.now())

@@ -1,0 +1,1110 @@
+{
+  "date": "2026-12-02",
+  "promoted": true,
+  "model": "ResNet18 features + differentiable RBF head",
+  "selection": "Validation macro-F1; final threshold 0.5; confidence temperature selected on validation.",
+  "validation": {
+    "before_macro_f1": 0.7854826640059864,
+    "after_macro_f1": 0.8401943967981704
+  },
+  "same_174_image_regression": {
+    "before": {
+      "samples": 174,
+      "accuracy": 0.7586206896551724,
+      "false_positives": 24,
+      "false_negatives": 18
+    },
+    "after": {
+      "samples": 174,
+      "accuracy": 0.764367816091954,
+      "false_positives": 23,
+      "false_negatives": 18
+    }
+  },
+  "fresh_100_benign_holdout": {
+    "before": {
+      "samples": 100,
+      "accuracy": 0.77,
+      "false_positives": 23,
+      "false_negatives": 0
+    },
+    "after": {
+      "samples": 100,
+      "accuracy": 0.8,
+      "false_positives": 20,
+      "false_negatives": 0
+    },
+    "scope": "Benign images only; measures false alarms, cannot measure scam recall."
+  },
+  "combined_274": {
+    "before": {
+      "scope": "ResNet18 classifier only; existing manifest test split; not complete product accuracy.",
+      "samples": 274,
+      "threshold": 0.5,
+      "accuracy": 0.7627737226277372,
+      "balanced_accuracy": 0.747470238095238,
+      "macro_f1": 0.7098734259696678,
+      "log_loss": 0.5076062255406857,
+      "brier_score": 0.17189613707343424,
+      "scam_recall": 0.71875,
+      "false_alarm_rate": 0.22380952380952382,
+      "confusion_matrix": [
+        [
+          163,
+          47
+        ],
+        [
+          18,
+          46
+        ]
+      ]
+    },
+    "after": {
+      "scope": "ResNet18 classifier only; existing manifest test split; not complete product accuracy.",
+      "samples": 274,
+      "threshold": 0.5,
+      "accuracy": 0.7773722627737226,
+      "balanced_accuracy": 0.7569940476190475,
+      "macro_f1": 0.7234384048978241,
+      "log_loss": 0.5042130983647747,
+      "brier_score": 0.16359050674253348,
+      "scam_recall": 0.71875,
+      "false_alarm_rate": 0.20476190476190476,
+      "confusion_matrix": [
+        [
+          167,
+          43
+        ],
+        [
+          18,
+          46
+        ]
+      ]
+    }
+  },
+  "tests": {
+    "tests": 227,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "pipeline_regression": {
+    "samples": 8,
+    "correct": 8,
+    "remote_vision_and_reputation_apis": false
+  },
+  "gradcam": "Verified on both phishing and legitimate fixtures with the RBF head.",
+  "backup": "D:\\scam-detector\\.codex-work\\backups\\image-model-9ff07fc82baa",
+  "checkpoint_sha256": "4cf29fa78a97c62aef96da8877658db366551f6fe01ef6059f2bb00a0d8fd927",
+  "training_report": {
+    "selection_metric": "validation_macro_f1",
+    "head_type": "rbf",
+    "selected": {
+      "C": 1.0,
+      "gamma": 0.001953125,
+      "validation": {
+        "accuracy": 0.8488372093023255,
+        "balanced_accuracy": 0.834453781512605,
+        "macro_f1": 0.8401943967981704,
+        "scam_recall": 0.7571428571428571,
+        "false_alarm_rate": 0.08823529411764706,
+        "confusion_matrix": [
+          [
+            93,
+            9
+          ],
+          [
+            17,
+            53
+          ]
+        ]
+      },
+      "temperature": 0.5,
+      "validation_log_loss": 0.3997049927711487,
+      "support_vectors": 436
+    },
+    "trials": [
+      {
+        "C": 0.1,
+        "gamma": 0.0001953125,
+        "validation": {
+          "accuracy": 0.7674418604651163,
+          "balanced_accuracy": 0.7703081232492996,
+          "macro_f1": 0.763573883161512,
+          "scam_recall": 0.7857142857142857,
+          "false_alarm_rate": 0.24509803921568626,
+          "confusion_matrix": [
+            [
+              77,
+              25
+            ],
+            [
+              15,
+              55
+            ]
+          ]
+        }
+      },
+      {
+        "C": 0.1,
+        "gamma": 0.001953125,
+        "validation": {
+          "accuracy": 0.7965116279069767,
+          "balanced_accuracy": 0.7880952380952382,
+          "macro_f1": 0.7887348657659239,
+          "scam_recall": 0.7428571428571429,
+          "false_alarm_rate": 0.16666666666666666,
+          "confusion_matrix": [
+            [
+              85,
+              17
+            ],
+            [
+              18,
+              52
+            ]
+          ]
+        }
+      },
+      {
+        "C": 0.1,
+        "gamma": 0.01953125,
+        "validation": {
+          "accuracy": 0.7383720930232558,
+          "balanced_accuracy": 0.6785714285714286,
+          "macro_f1": 0.6727964489537095,
+          "scam_recall": 0.35714285714285715,
+          "false_alarm_rate": 0.0,
+          "confusion_matrix": [
+            [
+              102,
+              0
+            ],
+            [
+              45,
+              25
+            ]
+          ]
+        }
+      },
+      {
+        "C": 1.0,
+        "gamma": 0.0001953125,
+        "validation": {
+          "accuracy": 0.813953488372093,
+          "balanced_accuracy": 0.8028011204481793,
+          "macro_f1": 0.8054298642533937,
+          "scam_recall": 0.7428571428571429,
+          "false_alarm_rate": 0.13725490196078433,
+          "confusion_matrix": [
+            [
+              88,
+              14
+            ],
+            [
+              18,
+              52
+            ]
+          ]
+        }
+      },
+      {
+        "C": 1.0,
+        "gamma": 0.001953125,
+        "validation": {
+          "accuracy": 0.8488372093023255,
+          "balanced_accuracy": 0.834453781512605,
+          "macro_f1": 0.8401943967981704,
+          "scam_recall": 0.7571428571428571,
+          "false_alarm_rate": 0.08823529411764706,
+          "confusion_matrix": [
+            [
+              93,
+              9
+            ],
+            [
+              17,
+              53
+            ]
+          ]
+        }
+      },
+      {
+        "C": 1.0,
+        "gamma": 0.01953125,
+        "validation": {
+          "accuracy": 0.813953488372093,
+          "balanced_accuracy": 0.7803921568627451,
+          "macro_f1": 0.7918935269207501,
+          "scam_recall": 0.6,
+          "false_alarm_rate": 0.0392156862745098,
+          "confusion_matrix": [
+            [
+              98,
+              4
+            ],
+            [
+              28,
+              42
+            ]
+          ]
+        }
+      },
+      {
+        "C": 10.0,
+        "gamma": 0.0001953125,
+        "validation": {
+          "accuracy": 0.8430232558139535,
+          "balanced_accuracy": 0.8295518207282913,
+          "macro_f1": 0.8345151979474753,
+          "scam_recall": 0.7571428571428571,
+          "false_alarm_rate": 0.09803921568627451,
+          "confusion_matrix": [
+            [
+              92,
+              10
+            ],
+            [
+              17,
+              53
+            ]
+          ]
+        }
+      },
+      {
+        "C": 10.0,
+        "gamma": 0.001953125,
+        "validation": {
+          "accuracy": 0.7848837209302325,
+          "balanced_accuracy": 0.7805322128851541,
+          "macro_f1": 0.7785895696343457,
+          "scam_recall": 0.7571428571428571,
+          "false_alarm_rate": 0.19607843137254902,
+          "confusion_matrix": [
+            [
+              82,
+              20
+            ],
+            [
+              17,
+              53
+            ]
+          ]
+        }
+      },
+      {
+        "C": 10.0,
+        "gamma": 0.01953125,
+        "validation": {
+          "accuracy": 0.813953488372093,
+          "balanced_accuracy": 0.7759103641456582,
+          "macro_f1": 0.7881773399014778,
+          "scam_recall": 0.5714285714285714,
+          "false_alarm_rate": 0.0196078431372549,
+          "confusion_matrix": [
+            [
+              100,
+              2
+            ],
+            [
+              30,
+              40
+            ]
+          ]
+        }
+      },
+      {
+        "C": 100.0,
+        "gamma": 0.0001953125,
+        "validation": {
+          "accuracy": 0.8081395348837209,
+          "balanced_accuracy": 0.8023809523809524,
+          "macro_f1": 0.8016979352269153,
+          "scam_recall": 0.7714285714285715,
+          "false_alarm_rate": 0.16666666666666666,
+          "confusion_matrix": [
+            [
+              85,
+              17
+            ],
+            [
+              16,
+              54
+            ]
+          ]
+        }
+      },
+      {
+        "C": 100.0,
+        "gamma": 0.001953125,
+        "validation": {
+          "accuracy": 0.813953488372093,
+          "balanced_accuracy": 0.8050420168067227,
+          "macro_f1": 0.8063880681018714,
+          "scam_recall": 0.7571428571428571,
+          "false_alarm_rate": 0.14705882352941177,
+          "confusion_matrix": [
+            [
+              87,
+              15
+            ],
+            [
+              17,
+              53
+            ]
+          ]
+        }
+      },
+      {
+        "C": 100.0,
+        "gamma": 0.01953125,
+        "validation": {
+          "accuracy": 0.8081395348837209,
+          "balanced_accuracy": 0.768767507002801,
+          "macro_f1": 0.7805359007075745,
+          "scam_recall": 0.5571428571428572,
+          "false_alarm_rate": 0.0196078431372549,
+          "confusion_matrix": [
+            [
+              100,
+              2
+            ],
+            [
+              31,
+              39
+            ]
+          ]
+        }
+      }
+    ],
+    "counts": {
+      "train": 751,
+      "validation": 172
+    },
+    "test_used_for_selection": false,
+    "manifest_sha256": "e5c9e05fdc509fa1ca88dca4362bfb3d23a1f95d49ba7750a0d6895b6f7853a5",
+    "base_checkpoint_sha256": "9ff07fc82baa85cabd457b07693648c46caff5c31e67831b3995e04ccfbc61a1"
+  },
+  "rejected_experiments": {
+    "linear_and_finetuned_candidate": {
+      "validation_macro_f1": 0.8232146021619706,
+      "original_test_accuracy": 0.7528735632183908
+    },
+    "additional_400_benign_training": {
+      "validation_macro_f1": 0.8297511312217194,
+      "used_in_final_model": false
+    }
+  },
+  "dataset_audit": {
+    "images": 1097,
+    "cross_split_duplicate_files": []
+  },
+  "additional_benign_holdout_samples": [
+    {
+      "path": "legitimate/function_promoting_therapies/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/function_promoting_therapies",
+      "template_id": "extra_legitimate/function_promoting_therapies",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/apta/signup.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/apta",
+      "template_id": "extra_legitimate/apta",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/deutsche_bank/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/deutsche_bank",
+      "template_id": "extra_legitimate/deutsche_bank",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/bishop_veterinary_hospital/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/bishop_veterinary_hospital",
+      "template_id": "extra_legitimate/bishop_veterinary_hospital",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/aichi_gakuin_university/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/aichi_gakuin_university",
+      "template_id": "extra_legitimate/aichi_gakuin_university",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/cridup/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/cridup",
+      "template_id": "extra_legitimate/cridup",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/afecn/dashboard.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/afecn",
+      "template_id": "extra_legitimate/afecn",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/elex_biotech/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/elex_biotech",
+      "template_id": "extra_legitimate/elex_biotech",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/instituto_evandro_chagas_iec/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/instituto_evandro_chagas_iec",
+      "template_id": "extra_legitimate/instituto_evandro_chagas_iec",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/abem/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/abem",
+      "template_id": "extra_legitimate/abem",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/aseptic_filling_packaging_cdmo/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/aseptic_filling_packaging_cdmo",
+      "template_id": "extra_legitimate/aseptic_filling_packaging_cdmo",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/the_christopher_d_smithers_foundation/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/the_christopher_d_smithers_foundation",
+      "template_id": "extra_legitimate/the_christopher_d_smithers_foundation",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/the_colorado_education_initiative/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/the_colorado_education_initiative",
+      "template_id": "extra_legitimate/the_colorado_education_initiative",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/eterna/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/eterna",
+      "template_id": "extra_legitimate/eterna",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/siemens/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/siemens",
+      "template_id": "extra_legitimate/siemens",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/the_aga_khan_university/dashboard.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/the_aga_khan_university",
+      "template_id": "extra_legitimate/the_aga_khan_university",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/mississippi_youth_wheelchair_league_inc/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/mississippi_youth_wheelchair_league_inc",
+      "template_id": "extra_legitimate/mississippi_youth_wheelchair_league_inc",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/the_new_orleans_jazz_heritage_festival_and_foundation_inc/signup.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/the_new_orleans_jazz_heritage_festival_and_foundation_inc",
+      "template_id": "extra_legitimate/the_new_orleans_jazz_heritage_festival_and_foundation_inc",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/bellahouston_academy/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/bellahouston_academy",
+      "template_id": "extra_legitimate/bellahouston_academy",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/city_of_beatrice/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/city_of_beatrice",
+      "template_id": "extra_legitimate/city_of_beatrice",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/globalvillagemedia/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/globalvillagemedia",
+      "template_id": "extra_legitimate/globalvillagemedia",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/we_can_help_you_get_back_on_track/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/we_can_help_you_get_back_on_track",
+      "template_id": "extra_legitimate/we_can_help_you_get_back_on_track",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/secretaria_municipal_do_verde_e_do_meio_ambiente/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/secretaria_municipal_do_verde_e_do_meio_ambiente",
+      "template_id": "extra_legitimate/secretaria_municipal_do_verde_e_do_meio_ambiente",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/longevity_biotech/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/longevity_biotech",
+      "template_id": "extra_legitimate/longevity_biotech",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/the_greening_of_detroit/signup.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/the_greening_of_detroit",
+      "template_id": "extra_legitimate/the_greening_of_detroit",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/cedesistemas/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/cedesistemas",
+      "template_id": "extra_legitimate/cedesistemas",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/wargame_design_studio/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/wargame_design_studio",
+      "template_id": "extra_legitimate/wargame_design_studio",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/foundation_medicine/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/foundation_medicine",
+      "template_id": "extra_legitimate/foundation_medicine",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/bk_trier/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/bk_trier",
+      "template_id": "extra_legitimate/bk_trier",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/midstate_medical_center/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/midstate_medical_center",
+      "template_id": "extra_legitimate/midstate_medical_center",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/depoxito/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/depoxito",
+      "template_id": "extra_legitimate/depoxito",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/trustage_insurance/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/trustage_insurance",
+      "template_id": "extra_legitimate/trustage_insurance",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/median_research_centre/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/median_research_centre",
+      "template_id": "extra_legitimate/median_research_centre",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/state_university_of_new_york_suny_college_at_plattsburgh/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/state_university_of_new_york_suny_college_at_plattsburgh",
+      "template_id": "extra_legitimate/state_university_of_new_york_suny_college_at_plattsburgh",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/uncas_health_district/checkout.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/uncas_health_district",
+      "template_id": "extra_legitimate/uncas_health_district",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/affordable_dental_insurance_plans/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/affordable_dental_insurance_plans",
+      "template_id": "extra_legitimate/affordable_dental_insurance_plans",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/creative_capital/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/creative_capital",
+      "template_id": "extra_legitimate/creative_capital",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/havstovan/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/havstovan",
+      "template_id": "extra_legitimate/havstovan",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/toutes_les_actualit_s/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/toutes_les_actualit_s",
+      "template_id": "extra_legitimate/toutes_les_actualit_s",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/arnot_health/login.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/arnot_health",
+      "template_id": "extra_legitimate/arnot_health",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/savoirpatient_ch/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/savoirpatient_ch",
+      "template_id": "extra_legitimate/savoirpatient_ch",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/mental_health_foundation/signup.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/mental_health_foundation",
+      "template_id": "extra_legitimate/mental_health_foundation",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/parc_national_kouchibouguac/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/parc_national_kouchibouguac",
+      "template_id": "extra_legitimate/parc_national_kouchibouguac",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/marshalltown_iowa/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/marshalltown_iowa",
+      "template_id": "extra_legitimate/marshalltown_iowa",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/wyoming_nasa_space_grant_consortium/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/wyoming_nasa_space_grant_consortium",
+      "template_id": "extra_legitimate/wyoming_nasa_space_grant_consortium",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/universidad_cudec/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/universidad_cudec",
+      "template_id": "extra_legitimate/universidad_cudec",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/westsuburbanmc/payment.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/westsuburbanmc",
+      "template_id": "extra_legitimate/westsuburbanmc",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/plannedparenthood/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/plannedparenthood",
+      "template_id": "extra_legitimate/plannedparenthood",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/kcc/payment.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/kcc",
+      "template_id": "extra_legitimate/kcc",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/air_liquide/signup.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/air_liquide",
+      "template_id": "extra_legitimate/air_liquide",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/duchesnay_canada/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/duchesnay_canada",
+      "template_id": "extra_legitimate/duchesnay_canada",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/welcome_to_colorado_mesa_university/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/welcome_to_colorado_mesa_university",
+      "template_id": "extra_legitimate/welcome_to_colorado_mesa_university",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/sanford_underground_research_facility/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/sanford_underground_research_facility",
+      "template_id": "extra_legitimate/sanford_underground_research_facility",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/pediatric_primary_care/dashboard.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/pediatric_primary_care",
+      "template_id": "extra_legitimate/pediatric_primary_care",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/funchal/cart.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/funchal",
+      "template_id": "extra_legitimate/funchal",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/doha_institute_for_graduate_studies/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/doha_institute_for_graduate_studies",
+      "template_id": "extra_legitimate/doha_institute_for_graduate_studies",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/vaagdevi_college_of_engineering/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/vaagdevi_college_of_engineering",
+      "template_id": "extra_legitimate/vaagdevi_college_of_engineering",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/21/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/21",
+      "template_id": "extra_legitimate/21",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/apl/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/apl",
+      "template_id": "extra_legitimate/apl",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/auto_dealers_association_of_greater_philadelphia/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/auto_dealers_association_of_greater_philadelphia",
+      "template_id": "extra_legitimate/auto_dealers_association_of_greater_philadelphia",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/fibertech_optica/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/fibertech_optica",
+      "template_id": "extra_legitimate/fibertech_optica",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/careers_at_brainly/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/careers_at_brainly",
+      "template_id": "extra_legitimate/careers_at_brainly",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/the_arts_council_an_chomhairle_eala_on/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/the_arts_council_an_chomhairle_eala_on",
+      "template_id": "extra_legitimate/the_arts_council_an_chomhairle_eala_on",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/citon/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/citon",
+      "template_id": "extra_legitimate/citon",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/saving_sight/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/saving_sight",
+      "template_id": "extra_legitimate/saving_sight",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/little_giraffe_foundation_non_profit_serving_preemies_in_the_nic/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/little_giraffe_foundation_non_profit_serving_preemies_in_the_nic",
+      "template_id": "extra_legitimate/little_giraffe_foundation_non_profit_serving_preemies_in_the_nic",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/fef/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/fef",
+      "template_id": "extra_legitimate/fef",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/university_of_bamberg_press/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/university_of_bamberg_press",
+      "template_id": "extra_legitimate/university_of_bamberg_press",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/ocean_power_technologies/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/ocean_power_technologies",
+      "template_id": "extra_legitimate/ocean_power_technologies",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/digilocker/login.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/digilocker",
+      "template_id": "extra_legitimate/digilocker",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/bethel_elementary_school/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/bethel_elementary_school",
+      "template_id": "extra_legitimate/bethel_elementary_school",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/methodist_health_system/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/methodist_health_system",
+      "template_id": "extra_legitimate/methodist_health_system",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/federal_institute_for_population_research/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/federal_institute_for_population_research",
+      "template_id": "extra_legitimate/federal_institute_for_population_research",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/stellantis_com/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/stellantis_com",
+      "template_id": "extra_legitimate/stellantis_com",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/arup_laboratories/login.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/arup_laboratories",
+      "template_id": "extra_legitimate/arup_laboratories",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/betterplace_org/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/betterplace_org",
+      "template_id": "extra_legitimate/betterplace_org",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/bruhn_newtech/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/bruhn_newtech",
+      "template_id": "extra_legitimate/bruhn_newtech",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/patientslikeme/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/patientslikeme",
+      "template_id": "extra_legitimate/patientslikeme",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/heraeus_group/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/heraeus_group",
+      "template_id": "extra_legitimate/heraeus_group",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/retinalgenix/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/retinalgenix",
+      "template_id": "extra_legitimate/retinalgenix",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/meagan_medical_inc/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/meagan_medical_inc",
+      "template_id": "extra_legitimate/meagan_medical_inc",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/f_e_o_medical/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/f_e_o_medical",
+      "template_id": "extra_legitimate/f_e_o_medical",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/the_handel_institute/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/the_handel_institute",
+      "template_id": "extra_legitimate/the_handel_institute",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/gilead_canada/dashboard.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/gilead_canada",
+      "template_id": "extra_legitimate/gilead_canada",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/matca/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/matca",
+      "template_id": "extra_legitimate/matca",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/huntsman_corporation/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/huntsman_corporation",
+      "template_id": "extra_legitimate/huntsman_corporation",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/chicago_public_schools/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/chicago_public_schools",
+      "template_id": "extra_legitimate/chicago_public_schools",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/home_austriatech/dashboard.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/home_austriatech",
+      "template_id": "extra_legitimate/home_austriatech",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/york_minster/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/york_minster",
+      "template_id": "extra_legitimate/york_minster",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/u1035_inserm/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/u1035_inserm",
+      "template_id": "extra_legitimate/u1035_inserm",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/israeli_medical_association/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/israeli_medical_association",
+      "template_id": "extra_legitimate/israeli_medical_association",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/diamond_light_source/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/diamond_light_source",
+      "template_id": "extra_legitimate/diamond_light_source",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/university_health/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/university_health",
+      "template_id": "extra_legitimate/university_health",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/astemo_ltd/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/astemo_ltd",
+      "template_id": "extra_legitimate/astemo_ltd",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/kanti_children_s_hospital/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/kanti_children_s_hospital",
+      "template_id": "extra_legitimate/kanti_children_s_hospital",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/irccs_ospedale_galeazzi/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/irccs_ospedale_galeazzi",
+      "template_id": "extra_legitimate/irccs_ospedale_galeazzi",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/winncare/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/winncare",
+      "template_id": "extra_legitimate/winncare",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/dartmouth_health/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/dartmouth_health",
+      "template_id": "extra_legitimate/dartmouth_health",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/adventhealth_gordon/homepage.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/adventhealth_gordon",
+      "template_id": "extra_legitimate/adventhealth_gordon",
+      "split": "test"
+    },
+    {
+      "path": "legitimate/sasktel/payment.png",
+      "label": "legitimate",
+      "source": "extra_legitimate/sasktel",
+      "template_id": "extra_legitimate/sasktel",
+      "split": "test"
+    }
+  ],
+  "limitations": [
+    "Improvement is small; this does not establish high real-world accuracy.",
+    "The original 174-image test was consulted during development and is reported as a regression benchmark, not a fresh independent study.",
+    "The additional holdout has no scam examples, so independent scam recall remains unmeasured.",
+    "Results apply to the image classifier, not all application features."
+  ]
+}

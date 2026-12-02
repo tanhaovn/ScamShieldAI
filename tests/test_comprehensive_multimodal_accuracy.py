@@ -105,8 +105,9 @@ def test_official_portal_login_page_does_not_false_alarm_on_password_or_login_wo
     monkeypatch.setattr(web, "fetch_public", fake_fetch)
     monkeypatch.setattr(web, "render_webpage", lambda *a: {"render_status": "partial", "limitation": "Asset timeout"})
     result = url_analysis.analyze_url_payload("https://mydtu.duytan.edu.vn/")
-    assert result["risk_level"] == "an_toan", (result["risk_score"], result["explanation"])
-    assert result["risk_score"] < 15
+    assert result["risk_level"] == "nghi_ngo", (result["risk_score"], result["explanation"])
+    assert result["risk_score"] == 0
+    assert result["webpage"]["assessment"]["status"] == "insufficient_evidence"
     assert "chính thức" in result["analysis_breakdown"]["verdict"]["reason"].lower()
 
 
@@ -120,14 +121,16 @@ def test_official_portal_login_page_does_not_false_alarm_on_password_or_login_wo
         "https://laodong.vn/thoi-su/tin-tuc.ldo",
     ],
 )
-def test_major_platforms_behind_login_or_antibot_wall_stay_low_risk(monkeypatch, platform_url):
+def test_major_platforms_behind_login_or_antibot_wall_abstain_without_fake_risk(monkeypatch, platform_url):
     monkeypatch.setattr(web, "fetch_public", lambda *a, **kw: (_ for _ in ()).throw(web.InspectionError("Trang trả về mã lỗi HTTP 403")))
     result = url_analysis.analyze_url_payload(platform_url)
-    assert result["risk_level"] == "an_toan", (platform_url, result["risk_score"], result["explanation"])
-    assert result["risk_score"] <= 10
+    assert result["risk_level"] == "nghi_ngo", (platform_url, result["risk_score"], result["explanation"])
+    assert result["risk_score"] == 0
+    assert result["webpage"]["assessment"]["status"] == "insufficient_evidence"
+    assert result["analysis_breakdown"]["verdict"]["label"] == "Chưa đủ dữ liệu để kết luận"
 
 
-def test_news_portal_with_court_and_stock_headlines_is_safe(monkeypatch):
+def test_partial_news_portal_has_no_phishing_score_from_court_and_stock_headlines(monkeypatch):
     baomoi_text = (
         "Báo Mới - Tin tức 24H. Nhân viên Shark Thủy khóc tại tòa án vì vừa là bị cáo, công an điều tra vụ việc. "
         + ("Tin thể thao U17 Việt Nam chiến thắng thuyết phục tại vòng bảng. " * 30)
@@ -146,8 +149,9 @@ def test_news_portal_with_court_and_stock_headlines_is_safe(monkeypatch):
     monkeypatch.setattr(web, "fetch_public", fake_fetch)
     monkeypatch.setattr(web, "render_webpage", lambda *a: {"render_status": "partial"})
     result = url_analysis.analyze_url_payload("https://baomoi.com/")
-    assert result["risk_level"] == "an_toan", (result["risk_score"], result["explanation"])
-    assert result["risk_score"] <= 10
+    assert result["risk_level"] == "nghi_ngo", (result["risk_score"], result["explanation"])
+    assert result["risk_score"] == 0
+    assert result["webpage"]["assessment"]["status"] == "insufficient_evidence"
 
 
 def test_shortener_redirecting_to_fake_otp_page_is_high_risk_and_clear(monkeypatch):

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { exportScanReport } from "../../utils/reportExport";
+import { hasInsufficientUrlEvidence, riskScoreText } from "../../utils/urlAssessment";
 import WebpageReport from "../../components/WebpageReport";
 import MediaReport from "../../components/MediaReport";
 import "../account-pages.css";
@@ -25,6 +26,15 @@ function getRiskMeta(level, language = "vi") {
   return { ...meta, ...english };
 }
 
+function getResultRiskMeta(item, language = "vi") {
+  if (hasInsufficientUrlEvidence(item)) return {
+    className: "warning",
+    label: language === "en" ? "Not enough data" : "Chưa đủ dữ liệu",
+    short: language === "en" ? "Needs verification" : "Cần xác minh thêm",
+  };
+  return getRiskMeta(item.risk_level, language);
+}
+
 function formatDate(value, compact = false, language = "vi") {
   if (!value) return language === "en" ? "No timestamp" : "Không có thời gian";
   return new Date(value).toLocaleString(language === "en" ? "en-US" : "vi-VN", compact
@@ -32,15 +42,15 @@ function formatDate(value, compact = false, language = "vi") {
     : undefined);
 }
 
-function ScoreRing({ score, large = false, language = "vi" }) {
+function ScoreRing({ score, insufficient = false, large = false, language = "vi" }) {
   const normalized = Math.min(100, Math.max(0, Number(score) || 0));
   return (
     <div
       className={large ? "history-score-ring large" : "history-score-ring"}
-      style={{ "--history-score": `${normalized * 3.6}deg` }}
-      aria-label={language === "en" ? `Risk score ${normalized} out of 100` : `Điểm rủi ro ${normalized} trên 100`}
+      style={{ "--history-score": `${insufficient ? 0 : normalized * 3.6}deg` }}
+      aria-label={insufficient ? (language === "en" ? "Not enough data" : "Chưa đủ dữ liệu") : language === "en" ? `Risk score ${normalized} out of 100` : `Điểm rủi ro ${normalized} trên 100`}
     >
-      <div><strong>{normalized}</strong><small>/100</small></div>
+      <div><strong>{insufficient ? "—" : normalized}</strong>{!insufficient && <small>/100</small>}</div>
     </div>
   );
 }
@@ -92,7 +102,7 @@ function HistoryExplanation({ item, language }) {
   return (
     <div className="history-explanation">
       <div className="history-explanation-summary">
-        <span className={`history-risk-status ${getRiskMeta(item.risk_level, language).className}`}><i /> {getRiskMeta(item.risk_level, language).label} · {item.risk_score}/100</span>
+        <span className={`history-risk-status ${getResultRiskMeta(item, language).className}`}><i /> {hasInsufficientUrlEvidence(item) ? riskScoreText(item, language) : `${getResultRiskMeta(item, language).label} · ${riskScoreText(item, language)}`}</span>
         {(sourceIsGemini || geminiItems.length > 0) && <b>Scam Detector</b>}
       </div>
       {aiSummary && <div className="history-ai-conclusion"><small>{en ? "AI CONCLUSION" : "KẾT LUẬN CỦA AI"}</small><p>{aiSummary}</p></div>}
@@ -132,22 +142,25 @@ export default function HistoryPage({
 
   const stats = useMemo(() => {
     const summary = { total: history.length, safe: 0, warning: 0, danger: 0, average: 0 };
-    let scoreTotal = 0;
+    let scoreTotal = 0, scoredCount = 0;
     history.forEach((item) => {
-      scoreTotal += Number(item.risk_score) || 0;
-      const meta = getRiskMeta(item.risk_level, language);
+      if (!hasInsufficientUrlEvidence(item)) {
+        scoreTotal += Number(item.risk_score) || 0;
+        scoredCount += 1;
+      }
+      const meta = getResultRiskMeta(item, language);
       if (meta.className === "safe") summary.safe += 1;
       if (meta.className === "warning") summary.warning += 1;
       if (meta.className === "danger") summary.danger += 1;
     });
-    summary.average = summary.total ? Math.round(scoreTotal / summary.total) : 0;
+    summary.average = scoredCount ? Math.round(scoreTotal / scoredCount) : "—";
     return summary;
   }, [history]);
 
   const filteredHistory = useMemo(() => {
     const keyword = search.trim().toLowerCase();
     return history.filter((item) => {
-      const riskClass = getRiskMeta(item.risk_level, language).className;
+      const riskClass = getResultRiskMeta(item, language).className;
       const matchesFilter = filter === "all" || riskClass === filter;
       const filename = (item.original_filename || "").toLowerCase();
       const matchesSearch = !keyword || filename.includes(keyword) || String(item.id).includes(keyword);
@@ -227,7 +240,7 @@ export default function HistoryPage({
           ) : (
             <div className="history-card-grid">
               {filteredHistory.map((item) => {
-                const meta = getRiskMeta(item.risk_level, language);
+                const meta = getResultRiskMeta(item, language);
                 return (
                   <article className={`history-record-card ${meta.className}`} key={item.id}>
                     <DetectionPreview item={item} apiBase={apiBase} language={language} />
@@ -239,7 +252,7 @@ export default function HistoryPage({
                       <h4>{item.original_filename || `${en ? "Check" : "Lượt kiểm tra"} #${item.id}`}</h4>
                       <p>{en ? "Result ID" : "Mã kết quả"} · SD-{String(item.id).padStart(5, "0")}</p>
                       <div className="history-record-footer">
-                        <ScoreRing score={item.risk_score} language={language} />
+                        <ScoreRing score={item.risk_score} insufficient={hasInsufficientUrlEvidence(item)} language={language} />
                         <button type="button" onClick={() => setSelectedHistory(item)}>
                           {en ? "Open analysis" : "Mở phân tích"} <span>→</span>
                         </button>
@@ -277,11 +290,11 @@ export default function HistoryPage({
               <div className="history-modal-visual">
                 <DetectionPreview item={selectedHistory} apiBase={apiBase} modal language={language} />
                 <div className="history-modal-score">
-                  <ScoreRing score={selectedHistory.risk_score} large language={language} />
+                  <ScoreRing score={selectedHistory.risk_score} insufficient={hasInsufficientUrlEvidence(selectedHistory)} large language={language} />
                   <div>
                     <span>{en ? "Risk level" : "Mức đánh giá"}</span>
-                    <strong>{getRiskMeta(selectedHistory.risk_level, language).label}</strong>
-                    <small>{getRiskMeta(selectedHistory.risk_level, language).short}</small>
+                    <strong>{getResultRiskMeta(selectedHistory, language).label}</strong>
+                    <small>{getResultRiskMeta(selectedHistory, language).short}</small>
                   </div>
                 </div>
                 <div className="history-detail-grid tech">

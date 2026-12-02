@@ -1,0 +1,3757 @@
+{
+  "generated_at": "2026-12-02T18:46:49.816937+07:00",
+  "timezone": "Asia/Saigon",
+  "scope": "Repository regression suite plus isolated live HTTP/browser checks and local synthetic media. This is not exhaustive proof of security or field accuracy.",
+  "environment": {
+    "python": "3.12.5",
+    "platform": "Windows",
+    "packages": {
+      "onnxruntime": "1.32.0",
+      "scikit-learn": "1.4.2",
+      "sherpa-onnx": "2.0.3",
+      "faster-whisper": "1.2.1"
+    }
+  },
+  "backend": {
+    "total": 245,
+    "passed": 245,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 61.343,
+    "cases": [
+      {
+        "name": "test_official_microsoft_and_apple_domains_are_safe",
+        "group": "tests.test_accuracy_regressions",
+        "seconds": 0.408
+      },
+      {
+        "name": "test_job_scam_with_upfront_payment_is_dangerous",
+        "group": "tests.test_accuracy_regressions",
+        "seconds": 0.017
+      },
+      {
+        "name": "test_authority_requesting_transfer_is_dangerous",
+        "group": "tests.test_accuracy_regressions",
+        "seconds": 0.016
+      },
+      {
+        "name": "test_user_can_register_login_and_is_blocked_from_admin_login",
+        "group": "tests.test_auth_flow",
+        "seconds": 0.554
+      },
+      {
+        "name": "test_avatar_is_saved_removed_and_isolated_by_account",
+        "group": "tests.test_auth_flow",
+        "seconds": 0.409
+      },
+      {
+        "name": "test_invalid_avatar_does_not_modify_profile[remote-url]",
+        "group": "tests.test_auth_flow",
+        "seconds": 0.135
+      },
+      {
+        "name": "test_invalid_avatar_does_not_modify_profile[svg]",
+        "group": "tests.test_auth_flow",
+        "seconds": 0.137
+      },
+      {
+        "name": "test_invalid_avatar_does_not_modify_profile[invalid-base64]",
+        "group": "tests.test_auth_flow",
+        "seconds": 0.131
+      },
+      {
+        "name": "test_invalid_avatar_does_not_modify_profile[invalid-image]",
+        "group": "tests.test_auth_flow",
+        "seconds": 0.273
+      },
+      {
+        "name": "test_invalid_avatar_does_not_modify_profile[oversized]",
+        "group": "tests.test_auth_flow",
+        "seconds": 0.127
+      },
+      {
+        "name": "test_password_change_checks_current_password_and_updates_login",
+        "group": "tests.test_auth_flow",
+        "seconds": 0.748
+      },
+      {
+        "name": "test_profile_changes_require_sign_in",
+        "group": "tests.test_auth_flow",
+        "seconds": 0.027
+      },
+      {
+        "name": "test_live_detector_regression_suite_has_no_known_failures",
+        "group": "tests.test_automated_evaluation",
+        "seconds": 0.188
+      },
+      {
+        "name": "test_health_exposes_traceable_runtime_version",
+        "group": "tests.test_automated_evaluation",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_check_image_runs_without_mysql",
+        "group": "tests.test_check_image_local",
+        "seconds": 1.003
+      },
+      {
+        "name": "test_configured_admin_is_seeded_on_startup",
+        "group": "tests.test_check_image_local",
+        "seconds": 0.11
+      },
+      {
+        "name": "test_schema_based_admin_endpoints_are_available",
+        "group": "tests.test_check_image_local",
+        "seconds": 0.152
+      },
+      {
+        "name": "test_official_and_clean_domains_have_no_false_positive[https://www.google.com/]",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.016
+      },
+      {
+        "name": "test_official_and_clean_domains_have_no_false_positive[https://www.python.org/]",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.014
+      },
+      {
+        "name": "test_official_and_clean_domains_have_no_false_positive[https://vietcombank.com.vn/]",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.015
+      },
+      {
+        "name": "test_official_and_clean_domains_have_no_false_positive[https://bidv.com.vn/]",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.015
+      },
+      {
+        "name": "test_official_and_clean_domains_have_no_false_positive[https://mbbank.com.vn/]",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.016
+      },
+      {
+        "name": "test_official_and_clean_domains_have_no_false_positive[https://dichvucong.gov.vn/]",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.014
+      },
+      {
+        "name": "test_official_and_clean_domains_have_no_false_positive[https://thuedientu.gdt.gov.vn/]",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.016
+      },
+      {
+        "name": "test_official_and_clean_domains_have_no_false_positive[https://mydtu.duytan.edu.vn/Signin.aspx]",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.014
+      },
+      {
+        "name": "test_official_and_clean_domains_have_no_false_positive[https://vnexpress.net/tin-tuc]",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.014
+      },
+      {
+        "name": "test_typosquatting_and_brand_impersonation_detected_with_clear_explanation[https://vietc0mbank.com/login-vietcombank-vietcombank.com.vn]",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.013
+      },
+      {
+        "name": "test_typosquatting_and_brand_impersonation_detected_with_clear_explanation[https://vletcombank.com/xac-minh-vietcombank-vietcombank.com.vn]",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.015
+      },
+      {
+        "name": "test_typosquatting_and_brand_impersonation_detected_with_clear_explanation[https://rnbbank.com/otp-mbbank-mbbank.com.vn]",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.015
+      },
+      {
+        "name": "test_typosquatting_and_brand_impersonation_detected_with_clear_explanation[https://sh0pee.vn/nhan-qua-shopee-shopee.vn]",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.016
+      },
+      {
+        "name": "test_typosquatting_and_brand_impersonation_detected_with_clear_explanation[https://dichvucong-chinhphu.top/cccd-dichvucong-dichvucong.gov.vn]",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.016
+      },
+      {
+        "name": "test_typosquatting_and_brand_impersonation_detected_with_clear_explanation[https://techconbank.com/verify-techcombank-techcombank.com.vn]",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.014
+      },
+      {
+        "name": "test_apk_sideload_url_triggers_high_risk_malware_warning",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.015
+      },
+      {
+        "name": "test_official_portal_login_page_does_not_false_alarm_on_password_or_login_words",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.028
+      },
+      {
+        "name": "test_major_platforms_behind_login_or_antibot_wall_abstain_without_fake_risk[https://www.facebook.com/share/p/19xyz]",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.018
+      },
+      {
+        "name": "test_major_platforms_behind_login_or_antibot_wall_abstain_without_fake_risk[https://shopee.vn/ao-thun-nam-i.12345.67890]",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.019
+      },
+      {
+        "name": "test_major_platforms_behind_login_or_antibot_wall_abstain_without_fake_risk[https://vn.shp.ee/ab12cd]",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.019
+      },
+      {
+        "name": "test_major_platforms_behind_login_or_antibot_wall_abstain_without_fake_risk[https://www.youtube.com/watch?v=dQw4w9WgXcQ]",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.017
+      },
+      {
+        "name": "test_major_platforms_behind_login_or_antibot_wall_abstain_without_fake_risk[https://laodong.vn/thoi-su/tin-tuc.ldo]",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.016
+      },
+      {
+        "name": "test_partial_news_portal_has_no_phishing_score_from_court_and_stock_headlines",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.075
+      },
+      {
+        "name": "test_shortener_redirecting_to_fake_otp_page_is_high_risk_and_clear",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.029
+      },
+      {
+        "name": "test_vietqr_payload_is_decoded_into_human_readable_payment_warning",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.001
+      },
+      {
+        "name": "test_vietqr_with_refund_bait_triggers_high_risk_and_clear_action",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.07
+      },
+      {
+        "name": "test_dark_mode_inverted_qr_code_is_decoded",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.176
+      },
+      {
+        "name": "test_ocr_misread_vietnamese_scam_screenshot_still_caught",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.025
+      },
+      {
+        "name": "test_tampered_bank_transfer_receipt_triggers_high_risk_warning",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.003
+      },
+      {
+        "name": "test_dark_mode_benign_chat_screenshot_ignores_noisy_resnet_false_positive",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.19
+      },
+      {
+        "name": "test_zalo_hospital_surgery_borrow_money_scam_is_caught_accurately",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.03
+      },
+      {
+        "name": "test_imessage_work_from_home_zalo_funnel_scam_is_caught_accurately",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.028
+      },
+      {
+        "name": "test_vietnamese_phone_and_video_scam_scenarios_detected[Ch\\xe0o anh, t\\xf4i g\\u1ecdi t\\u1eeb C\\xf4ng an qu\\u1eadn. Anh c\\u1ea7n t\\u1ea3i \\u1ee9ng d\\u1ee5ng d\\u1ecbch v\\u1ee5 c\\xf4ng file apk \\u0111\\u1ec3 c\\u1eadp nh\\u1eadt VNeID m\\u1ee9c 2 ngay.-70]",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.003
+      },
+      {
+        "name": "test_vietnamese_phone_and_video_scam_scenarios_detected[T\\xe0i kho\\u1ea3n c\\u1ee7a ch\\u1ecb li\\xean quan \\u0111\\u01b0\\u1eddng d\\xe2y r\\u1eeda ti\\u1ec1n, h\\xe3y chuy\\u1ec3n ti\\u1ec1n v\\xe0o t\\xe0i kho\\u1ea3n t\\u1ea1m gi\\u1eef c\\u1ee7a c\\u01a1 quan \\u0111i\\u1ec1u tra \\u0111\\u1ec3 x\\xe1c minh ngu\\u1ed3n ti\\u1ec1n.-72]",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.003
+      },
+      {
+        "name": "test_vietnamese_phone_and_video_scam_scenarios_detected[\\u0110\\u01a1n h\\xe0ng giao kh\\xf4ng th\\xe0nh c\\xf4ng, h\\u1ec7 th\\u1ed1ng s\\u1ebd t\\u1ef1 \\u0111\\u1ed9ng tr\\u1eeb ti\\u1ec1n h\\xe0ng th\\xe1ng 3 tri\\u1ec7u n\\u1ebfu ch\\u1ecb kh\\xf4ng chuy\\u1ec3n kho\\u1ea3n \\u0111\\u1ec3 h\\u1ee7y th\\u1ebb h\\u1ed9i vi\\xean VIP.-68]",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.003
+      },
+      {
+        "name": "test_vietnamese_phone_and_video_scam_scenarios_detected[M\\u1eb9 \\u01a1i con l\\xe0 Nam \\u0111\\xe2y, m\\u1ea1ng y\\u1ebfu qu\\xe1 kh\\xf4ng ti\\u1ec7n b\\u1eadt camera, m\\u1eb9 chuy\\u1ec3n g\\u1ea5p 15 tri\\u1ec7u v\\xe0o s\\u1ed1 t\\xe0i kho\\u1ea3n m\\u1edbi n\\xe0y gi\\xfap con nh\\xe9.-72]",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.003
+      },
+      {
+        "name": "test_casual_poor_signal_mention_without_money_request_stays_safe",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_repeated_video_frames_merge_into_clean_timespan",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.045
+      },
+      {
+        "name": "test_deepfake_style_evasive_call_gives_specific_callback_action",
+        "group": "tests.test_comprehensive_multimodal_accuracy",
+        "seconds": 0.031
+      },
+      {
+        "name": "test_reported_ceo_call_exposes_account_change_secrecy_and_bypass",
+        "group": "tests.test_conversation_evidence",
+        "seconds": 0.008
+      },
+      {
+        "name": "test_prevention_and_normal_business_are_not_high_risk[\\u0110\\u1eebng \\u0111\\u1ed5i t\\xe0i kho\\u1ea3n th\\u1ee5 h\\u01b0\\u1edfng khi ch\\u01b0a x\\xe1c minh.]",
+        "group": "tests.test_conversation_evidence",
+        "seconds": 0.004
+      },
+      {
+        "name": "test_prevention_and_normal_business_are_not_high_risk[Kh\\xf4ng bao gi\\u1edd cung c\\u1ea5p OTP cho b\\u1ea5t k\\u1ef3 ai.]",
+        "group": "tests.test_conversation_evidence",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_prevention_and_normal_business_are_not_high_risk[Tuy\\u1ec7t \\u0111\\u1ed1i kh\\xf4ng chia s\\u1ebb m\\xe0n h\\xecnh cho ng\\u01b0\\u1eddi l\\u1ea1.]",
+        "group": "tests.test_conversation_evidence",
+        "seconds": 0.004
+      },
+      {
+        "name": "test_prevention_and_normal_business_are_not_high_risk[Kh\\xf4ng n\\xean gi\\u1eef b\\xed m\\u1eadt v\\u1edbi b\\u1ed9 ph\\u1eadn k\\u1ebf to\\xe1n.]",
+        "group": "tests.test_conversation_evidence",
+        "seconds": 0.004
+      },
+      {
+        "name": "test_prevention_and_normal_business_are_not_high_risk[Kh\\xf4ng c\\xf3 l\\u1ec7nh b\\u1eaft hay y\\xeau c\\u1ea7u chuy\\u1ec3n ti\\u1ec1n n\\xe0o.]",
+        "group": "tests.test_conversation_evidence",
+        "seconds": 0.003
+      },
+      {
+        "name": "test_prevention_and_normal_business_are_not_high_risk[Thanh to\\xe1n h\\xf3a \\u0111\\u01a1n theo h\\u1ee3p \\u0111\\u1ed3ng \\u0111\\xe3 duy\\u1ec7t v\\xe0o t\\xe0i kho\\u1ea3n \\u0111\\xe3 x\\xe1c minh.]",
+        "group": "tests.test_conversation_evidence",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_safety_advice_does_not_hide_subsequent_demand_in_same_segment",
+        "group": "tests.test_conversation_evidence",
+        "seconds": 0.003
+      },
+      {
+        "name": "test_repetition_does_not_inflate_risk",
+        "group": "tests.test_conversation_evidence",
+        "seconds": 0.006
+      },
+      {
+        "name": "test_obfuscated_credential_request_preserves_original_quote",
+        "group": "tests.test_conversation_evidence",
+        "seconds": 0.004
+      },
+      {
+        "name": "test_known_contact_verification_and_negated_urgency_are_safe[N\\u1ebfu th\\u1ea5y thay \\u0111\\u1ed5i s\\u1ed1 t\\xe0i kho\\u1ea3n th\\xec g\\u1ecdi s\\u1ed1 li\\xean h\\u1ec7 \\u0111\\xe3 l\\u01b0u \\u0111\\u1ec3 x\\xe1c nh\\u1eadn l\\u1ea1i.]",
+        "group": "tests.test_conversation_evidence",
+        "seconds": 0.003
+      },
+      {
+        "name": "test_known_contact_verification_and_negated_urgency_are_safe[N\\u1ebfu c\\xf3 t\\xe0i kho\\u1ea3n nh\\u1eadn ti\\u1ec1n m\\u1edbi th\\xec li\\xean h\\u1ec7 s\\u1ed1 ch\\xednh th\\u1ee9c \\u0111\\u1ec3 x\\xe1c minh.]",
+        "group": "tests.test_conversation_evidence",
+        "seconds": 0.003
+      },
+      {
+        "name": "test_known_contact_verification_and_negated_urgency_are_safe[Kh\\xf4ng c\\u1ea7n x\\u1eed l\\xfd g\\u1ea5p h\\xf4m nay \\u0111\\xe2u, m\\u1ecdi ng\\u01b0\\u1eddi l\\xe0m \\u0111\\xfang quy tr\\xecnh l\\xe0 \\u0111\\u01b0\\u1ee3c.]",
+        "group": "tests.test_conversation_evidence",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_investigation_transfer_to_verification_account_is_high_risk",
+        "group": "tests.test_conversation_evidence",
+        "seconds": 0.003
+      },
+      {
+        "name": "test_verification_advice_cannot_mask_separate_malicious_demands[N\\u1ebfu th\\u1ea5y thay \\u0111\\u1ed5i s\\u1ed1 t\\xe0i kho\\u1ea3n th\\xec g\\u1ecdi s\\u1ed1 t\\xf4i v\\u1eeba g\\u1eedi \\u0111\\u1ec3 x\\xe1c nh\\u1eadn. Chuy\\u1ec3n ti\\u1ec1n g\\u1ea5p, gi\\u1eef b\\xed m\\u1eadt.]",
+        "group": "tests.test_conversation_evidence",
+        "seconds": 0.003
+      },
+      {
+        "name": "test_verification_advice_cannot_mask_separate_malicious_demands[N\\u1ebfu th\\u1ea5y thay \\u0111\\u1ed5i s\\u1ed1 t\\xe0i kho\\u1ea3n th\\xec g\\u1ecdi s\\u1ed1 \\u0111\\xe3 l\\u01b0u \\u0111\\u1ec3 x\\xe1c nh\\u1eadn. Nh\\u01b0ng b\\xe2y gi\\u1edd g\\u1eedi m\\xe3 OTP cho t\\xf4i.]",
+        "group": "tests.test_conversation_evidence",
+        "seconds": 0.003
+      },
+      {
+        "name": "test_verification_advice_cannot_mask_separate_malicious_demands[N\\u1ebfu kh\\xf4ng chuy\\u1ec3n ti\\u1ec1n g\\u1ea5p th\\xec t\\xe0i kho\\u1ea3n s\\u1ebd b\\u1ecb kh\\xf3a. T\\xf4i l\\xe0 c\\xf4ng an.]",
+        "group": "tests.test_conversation_evidence",
+        "seconds": 0.003
+      },
+      {
+        "name": "test_everyday_photo_is_strictly_safe",
+        "group": "tests.test_domain_gating",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_strong_image_model_signal_is_not_gated_as_safe",
+        "group": "tests.test_domain_gating",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_authentication_surface_requires_review",
+        "group": "tests.test_domain_gating",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_random_image_without_text_is_safe",
+        "group": "tests.test_domain_gating",
+        "seconds": 0.03
+      },
+      {
+        "name": "test_scam_impersonation_still_triggers_high_risk",
+        "group": "tests.test_domain_gating",
+        "seconds": 0.042
+      },
+      {
+        "name": "test_brand_subdomain_and_risky_tld_are_flagged",
+        "group": "tests.test_domain_intelligence",
+        "seconds": 0.001
+      },
+      {
+        "name": "test_normal_https_domain_stays_low",
+        "group": "tests.test_domain_intelligence",
+        "seconds": 0.001
+      },
+      {
+        "name": "test_duplicate_hosts_are_collapsed",
+        "group": "tests.test_domain_intelligence",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_eml_extracts_html_links_without_running_html_or_trusting_auth_headers",
+        "group": "tests.test_email_analysis",
+        "seconds": 0.046
+      },
+      {
+        "name": "test_executable_attachment_is_metadata_only_and_needs_review",
+        "group": "tests.test_email_analysis",
+        "seconds": 0.022
+      },
+      {
+        "name": "test_structured_explanation_names_the_strongest_signal",
+        "group": "tests.test_explanation_builder",
+        "seconds": 0.001
+      },
+      {
+        "name": "test_feedback_contract_accepts_three_supported_verdicts",
+        "group": "tests.test_feature_contracts",
+        "seconds": 0.004
+      },
+      {
+        "name": "test_feedback_contract_rejects_unknown_verdict_and_score",
+        "group": "tests.test_feature_contracts",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_batch_contract_limits_request_to_50_urls",
+        "group": "tests.test_feature_contracts",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_dynamic_keyword_contract_limits_weight",
+        "group": "tests.test_feature_contracts",
+        "seconds": 0.001
+      },
+      {
+        "name": "test_account_type_contract_supports_personal_and_sme",
+        "group": "tests.test_feature_contracts",
+        "seconds": 0.001
+      },
+      {
+        "name": "test_rejects_unrelated_question",
+        "group": "tests.test_gemini_explainer_scope",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_accepts_question_about_image_link",
+        "group": "tests.test_gemini_explainer_scope",
+        "seconds": 0.001
+      },
+      {
+        "name": "test_accepts_question_using_scan_context_words",
+        "group": "tests.test_gemini_explainer_scope",
+        "seconds": 0.001
+      },
+      {
+        "name": "test_rejects_generic_small_talk",
+        "group": "tests.test_gemini_explainer_scope",
+        "seconds": 0.001
+      },
+      {
+        "name": "test_safe_browsing_is_optional_without_api_key",
+        "group": "tests.test_google_safe_browsing",
+        "seconds": 0.001
+      },
+      {
+        "name": "test_safe_browsing_returns_authoritative_threat_match",
+        "group": "tests.test_google_safe_browsing",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_google_match_cannot_be_overridden_as_safe",
+        "group": "tests.test_google_safe_browsing",
+        "seconds": 0.013
+      },
+      {
+        "name": "test_resnet_generates_gradcam_explanation",
+        "group": "tests.test_gradcam_explanation",
+        "seconds": 4.274
+      },
+      {
+        "name": "test_gradcam_explains_legitimate_prediction_too",
+        "group": "tests.test_gradcam_explanation",
+        "seconds": 1.259
+      },
+      {
+        "name": "test_official_url_does_not_override_visual_evidence[high_risk-75-0.8-nguy_hiem]",
+        "group": "tests.test_image_consensus_gating",
+        "seconds": 0.061
+      },
+      {
+        "name": "test_official_url_does_not_override_visual_evidence[suspicious-45-0.1-nghi_ngo]",
+        "group": "tests.test_image_consensus_gating",
+        "seconds": 0.011
+      },
+      {
+        "name": "test_official_url_does_not_override_visual_evidence[safe-10-0.8-an_toan]",
+        "group": "tests.test_image_consensus_gating",
+        "seconds": 0.01
+      },
+      {
+        "name": "test_confident_vlm_safe_overrides_isolated_resnet_false_positive",
+        "group": "tests.test_image_consensus_gating",
+        "seconds": 0.016
+      },
+      {
+        "name": "test_model_selection_does_not_open_test_images",
+        "group": "tests.test_image_training",
+        "seconds": 0.071
+      },
+      {
+        "name": "test_model_selection_rejects_shared_sources",
+        "group": "tests.test_image_training",
+        "seconds": 0.024
+      },
+      {
+        "name": "test_model_selection_rejects_duplicate_train_validation_images",
+        "group": "tests.test_image_training",
+        "seconds": 0.039
+      },
+      {
+        "name": "test_full_frame_preserves_evidence_on_both_sides",
+        "group": "tests.test_image_training",
+        "seconds": 0.025
+      },
+      {
+        "name": "test_unknown_preprocessing_is_rejected",
+        "group": "tests.test_image_training",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_checkpoint_metadata_and_replacement_are_loaded",
+        "group": "tests.test_image_training",
+        "seconds": 0.126
+      },
+      {
+        "name": "test_rbf_torch_scores_match_sklearn_and_preserve_gradients",
+        "group": "tests.test_image_training",
+        "seconds": 0.068
+      },
+      {
+        "name": "test_rbf_checkpoint_can_be_reused_as_training_backbone",
+        "group": "tests.test_image_training",
+        "seconds": 0.57
+      },
+      {
+        "name": "test_social_engineering_requests_trigger_verification_with_evidence[T\\xf4i l\\xe0 gi\\xe1m \\u0111\\u1ed1c. Chuy\\u1ec3n ti\\u1ec1n g\\u1ea5p ngay b\\xe2y gi\\u1edd, gi\\u1eef b\\xed m\\u1eadt.]",
+        "group": "tests.test_media_analysis",
+        "seconds": 0.003
+      },
+      {
+        "name": "test_social_engineering_requests_trigger_verification_with_evidence[\\u0110\\u1ed5i t\\xe0i kho\\u1ea3n nh\\u1eadn ti\\u1ec1n, b\\u1ecf qua b\\u01b0\\u1edbc ph\\xea duy\\u1ec7t.]",
+        "group": "tests.test_media_analysis",
+        "seconds": 0.003
+      },
+      {
+        "name": "test_social_engineering_requests_trigger_verification_with_evidence[G\\u1eedi m\\xe3 OTP cho t\\xf4i ngay l\\u1eadp t\\u1ee9c.]",
+        "group": "tests.test_media_analysis",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_benign_and_safety_advice_do_not_trigger_hold[H\\u1eb9n b\\u1ea1n s\\xe1ng mai \\u0111i u\\u1ed1ng c\\xe0 ph\\xea.]",
+        "group": "tests.test_media_analysis",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_benign_and_safety_advice_do_not_trigger_hold[Kh\\xf4ng bao gi\\u1edd g\\u1eedi m\\xe3 OTP cho b\\u1ea5t k\\u1ef3 ai.]",
+        "group": "tests.test_media_analysis",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_benign_and_safety_advice_do_not_trigger_hold[\\u0110\\u1eebng b\\u1ecf qua b\\u01b0\\u1edbc ph\\xea duy\\u1ec7t.]",
+        "group": "tests.test_media_analysis",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_benign_and_safety_advice_do_not_trigger_hold[Tuy\\u1ec7t \\u0111\\u1ed1i kh\\xf4ng cung c\\u1ea5p m\\u1eadt kh\\u1ea9u qua \\u0111i\\u1ec7n tho\\u1ea1i.]",
+        "group": "tests.test_media_analysis",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_real_decoder_reads_wav_locally",
+        "group": "tests.test_media_analysis",
+        "seconds": 0.124
+      },
+      {
+        "name": "test_real_decoder_extracts_audio_from_video_container",
+        "group": "tests.test_media_analysis",
+        "seconds": 0.045
+      },
+      {
+        "name": "test_invalid_silent_or_too_long_audio_is_rejected[corrupt]",
+        "group": "tests.test_media_analysis",
+        "seconds": 0.003
+      },
+      {
+        "name": "test_invalid_silent_or_too_long_audio_is_rejected[silent]",
+        "group": "tests.test_media_analysis",
+        "seconds": 0.019
+      },
+      {
+        "name": "test_invalid_silent_or_too_long_audio_is_rejected[over_duration_limit]",
+        "group": "tests.test_media_analysis",
+        "seconds": 0.283
+      },
+      {
+        "name": "test_analysis_separates_content_from_deepfake",
+        "group": "tests.test_media_analysis",
+        "seconds": 0.047
+      },
+      {
+        "name": "test_media_endpoint_validation_and_missing_model",
+        "group": "tests.test_media_analysis",
+        "seconds": 0.312
+      },
+      {
+        "name": "test_account_history_keeps_transcript_and_evidence",
+        "group": "tests.test_media_analysis",
+        "seconds": 0.229
+      },
+      {
+        "name": "test_job_upload_returns_before_slow_analysis_finishes",
+        "group": "tests.test_media_jobs",
+        "seconds": 0.034
+      },
+      {
+        "name": "test_status_requires_both_capability_and_original_owner",
+        "group": "tests.test_media_jobs",
+        "seconds": 0.001
+      },
+      {
+        "name": "test_queue_has_a_bound_and_rejects_more_work",
+        "group": "tests.test_media_jobs",
+        "seconds": 0.001
+      },
+      {
+        "name": "test_worker_preserves_processing_errors_without_a_fake_result",
+        "group": "tests.test_media_jobs",
+        "seconds": 0.001
+      },
+      {
+        "name": "test_progress_and_completed_result_are_available_without_resubmitting",
+        "group": "tests.test_media_jobs",
+        "seconds": 0.034
+      },
+      {
+        "name": "test_finished_job_expires_but_running_job_is_retained",
+        "group": "tests.test_media_jobs",
+        "seconds": 0.001
+      },
+      {
+        "name": "test_account_job_saves_history_once_and_rejects_other_accounts",
+        "group": "tests.test_media_jobs",
+        "seconds": 0.151
+      },
+      {
+        "name": "test_resnet18_model_is_available_and_predicts",
+        "group": "tests.test_multimodal_reasoning",
+        "seconds": 0.998
+      },
+      {
+        "name": "test_multimodal_reasoning_detects_gov_impersonation",
+        "group": "tests.test_multimodal_reasoning",
+        "seconds": 0.003
+      },
+      {
+        "name": "test_multimodal_reasoning_detects_bank_otp_scam",
+        "group": "tests.test_multimodal_reasoning",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_multimodal_reasoning_on_safe_content",
+        "group": "tests.test_multimodal_reasoning",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_analyze_image_context_integration",
+        "group": "tests.test_multimodal_reasoning",
+        "seconds": 0.003
+      },
+      {
+        "name": "test_direct_text_and_url_inputs_use_shared_risk_pipeline",
+        "group": "tests.test_multisource_inputs",
+        "seconds": 0.081
+      },
+      {
+        "name": "test_invalid_direct_url_is_rejected",
+        "group": "tests.test_multisource_inputs",
+        "seconds": 0.006
+      },
+      {
+        "name": "test_pdf_embedded_text_is_extracted_and_analyzed",
+        "group": "tests.test_multisource_inputs",
+        "seconds": 0.773
+      },
+      {
+        "name": "test_qr_in_image_is_decoded_before_url_analysis",
+        "group": "tests.test_multisource_inputs",
+        "seconds": 1.212
+      },
+      {
+        "name": "test_extract_url_candidates_does_not_join_sentence_boundaries",
+        "group": "tests.test_phishvn_url_model",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_extract_url_candidates_supports_ip_urls",
+        "group": "tests.test_phishvn_url_model",
+        "seconds": 0.001
+      },
+      {
+        "name": "test_features_match_phishvn_reference_row",
+        "group": "tests.test_phishvn_url_model",
+        "seconds": 0.001
+      },
+      {
+        "name": "test_bundled_phishvn_model_detects_known_test_url",
+        "group": "tests.test_phishvn_url_model",
+        "seconds": 0.004
+      },
+      {
+        "name": "test_qwen_sets_vietnamese_and_preserves_actual_chunk_timestamps",
+        "group": "tests.test_qwen_speech",
+        "seconds": 0.01
+      },
+      {
+        "name": "test_no_speech_is_not_sent_to_qwen_or_returned_as_safe",
+        "group": "tests.test_qwen_speech",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_short_speech_keeps_initial_audio_instead_of_vad_clipping",
+        "group": "tests.test_qwen_speech",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_missing_model_has_actionable_error",
+        "group": "tests.test_qwen_speech",
+        "seconds": 0.007
+      },
+      {
+        "name": "test_media_uses_selected_backend_and_normalizes_quiet_audio",
+        "group": "tests.test_qwen_speech",
+        "seconds": 0.003
+      },
+      {
+        "name": "test_media_does_not_silently_fall_back_to_old_model",
+        "group": "tests.test_qwen_speech",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_unreliable_transcript_requires_review_instead_of_low_risk",
+        "group": "tests.test_qwen_speech",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_online_uses_an_available_port_when_another_backend_is_running",
+        "group": "tests.test_run_online",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_online_falls_back_instead_of_reusing_an_old_backend",
+        "group": "tests.test_run_online",
+        "seconds": 0.006
+      },
+      {
+        "name": "test_tunnel_silence_has_a_real_timeout",
+        "group": "tests.test_run_online",
+        "seconds": 0.033
+      },
+      {
+        "name": "test_tunnel_exit_without_url_is_reported",
+        "group": "tests.test_run_online",
+        "seconds": 0.003
+      },
+      {
+        "name": "test_tunnel_url_is_extracted",
+        "group": "tests.test_run_online",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_provisioning_429_is_reported_as_rate_limit_immediately",
+        "group": "tests.test_run_online",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_rate_limit_cooldown_expires_without_restarting_the_clock",
+        "group": "tests.test_run_online",
+        "seconds": 0.011
+      },
+      {
+        "name": "test_corrupt_cooldown_does_not_break_startup",
+        "group": "tests.test_run_online",
+        "seconds": 0.023
+      },
+      {
+        "name": "test_rate_limit_keeps_backend_available_locally_until_user_stops[False]",
+        "group": "tests.test_run_online",
+        "seconds": 0.053
+      },
+      {
+        "name": "test_rate_limit_keeps_backend_available_locally_until_user_stops[True]",
+        "group": "tests.test_run_online",
+        "seconds": 0.034
+      },
+      {
+        "name": "test_backend_exit_fails_before_opening_a_tunnel",
+        "group": "tests.test_run_online",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_failed_build_does_not_continue",
+        "group": "tests.test_run_online",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_cleanup_kills_process_if_terminate_times_out",
+        "group": "tests.test_run_online",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_cleanup_leaves_exited_process_alone",
+        "group": "tests.test_run_online",
+        "seconds": 0.001
+      },
+      {
+        "name": "test_windows_cleanup_stops_the_owned_process_tree",
+        "group": "tests.test_run_online",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_backend_unexpected_exit_auto_restarts_keeping_tunnel_alive",
+        "group": "tests.test_run_online",
+        "seconds": 0.02
+      },
+      {
+        "name": "test_restart_preserves_existing_account_and_password",
+        "group": "tests.test_runtime_regressions",
+        "seconds": 0.242
+      },
+      {
+        "name": "test_seed_does_not_rename_another_admin",
+        "group": "tests.test_runtime_regressions",
+        "seconds": 0.207
+      },
+      {
+        "name": "test_disabled_account_token_cannot_access_protected_apis",
+        "group": "tests.test_runtime_regressions",
+        "seconds": 0.133
+      },
+      {
+        "name": "test_invalid_inputs_return_client_errors_instead_of_server_errors",
+        "group": "tests.test_runtime_regressions",
+        "seconds": 0.2
+      },
+      {
+        "name": "test_encrypted_pdf_is_a_client_error",
+        "group": "tests.test_runtime_regressions",
+        "seconds": 0.131
+      },
+      {
+        "name": "test_short_embedded_pdf_text_survives_missing_ocr",
+        "group": "tests.test_runtime_regressions",
+        "seconds": 0.106
+      },
+      {
+        "name": "test_slow_pdf_scan_does_not_block_health",
+        "group": "tests.test_runtime_regressions",
+        "seconds": 0.032
+      },
+      {
+        "name": "test_saved_history_keeps_independent_evidence",
+        "group": "tests.test_runtime_regressions",
+        "seconds": 0.128
+      },
+      {
+        "name": "test_suspicious_regions_use_tight_ocr_coordinates",
+        "group": "tests.test_scan_guidance",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_password_hash_roundtrip_and_corrupt_hashes_are_rejected",
+        "group": "tests.test_security_whitebox",
+        "seconds": 0.348
+      },
+      {
+        "name": "test_token_and_auth_response_roundtrip",
+        "group": "tests.test_security_whitebox",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_required_auth_rejects_missing_or_wrong_scheme[None]",
+        "group": "tests.test_security_whitebox",
+        "seconds": 0.001
+      },
+      {
+        "name": "test_required_auth_rejects_missing_or_wrong_scheme[]",
+        "group": "tests.test_security_whitebox",
+        "seconds": 0.001
+      },
+      {
+        "name": "test_required_auth_rejects_missing_or_wrong_scheme[Basic abc]",
+        "group": "tests.test_security_whitebox",
+        "seconds": 0.001
+      },
+      {
+        "name": "test_required_auth_rejects_bad_token_and_missing_user",
+        "group": "tests.test_security_whitebox",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_required_auth_returns_matching_user",
+        "group": "tests.test_security_whitebox",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_optional_auth_covers_anonymous_invalid_and_inactive_paths",
+        "group": "tests.test_security_whitebox",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_configured_sqlite_engine_allows_fastapi_worker_threads",
+        "group": "tests.test_security_whitebox",
+        "seconds": 0.001
+      },
+      {
+        "name": "test_incident_membership_assignment_and_audit",
+        "group": "tests.test_sme_incidents",
+        "seconds": 0.191
+      },
+      {
+        "name": "test_ratings_are_owned_and_replaced_instead_of_inflated",
+        "group": "tests.test_sme_incidents",
+        "seconds": 0.098
+      },
+      {
+        "name": "test_register_and_profile_toggle_personal_vs_sme_account_type",
+        "group": "tests.test_sme_incidents",
+        "seconds": 0.157
+      },
+      {
+        "name": "test_vad_after_sklearn_does_not_crash_the_detector_process",
+        "group": "tests.test_speech_native_runtime",
+        "seconds": 3.964
+      },
+      {
+        "name": "test_vad_rejects_invalid_pcm_before_starting_worker[samples0]",
+        "group": "tests.test_speech_native_runtime",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_vad_rejects_invalid_pcm_before_starting_worker[samples1]",
+        "group": "tests.test_speech_native_runtime",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_vad_rejects_invalid_pcm_before_starting_worker[samples2]",
+        "group": "tests.test_speech_native_runtime",
+        "seconds": 0.016
+      },
+      {
+        "name": "test_whisper_uses_isolated_vad_and_preserves_clip_timestamps",
+        "group": "tests.test_speech_native_runtime",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_whisper_uses_worker_instead_of_loading_native_model_in_api",
+        "group": "tests.test_speech_native_runtime",
+        "seconds": 0.008
+      },
+      {
+        "name": "test_whisper_worker_native_failure_returns_error_without_killing_api",
+        "group": "tests.test_speech_native_runtime",
+        "seconds": 0.008
+      },
+      {
+        "name": "test_real_video_sampler_returns_presentation_times_and_bounded_images",
+        "group": "tests.test_video_evidence",
+        "seconds": 0.056
+      },
+      {
+        "name": "test_video_without_audio_still_reports_visual_evidence",
+        "group": "tests.test_video_evidence",
+        "seconds": 0.057
+      },
+      {
+        "name": "test_frames_do_not_invent_deepfake_findings",
+        "group": "tests.test_video_evidence",
+        "seconds": 0.019
+      },
+      {
+        "name": "test_repeated_frames_reuse_reads_and_analysis_but_keep_timestamps",
+        "group": "tests.test_video_reuse",
+        "seconds": 0.014
+      },
+      {
+        "name": "test_changed_pixels_are_read_and_changed_qr_is_analyzed",
+        "group": "tests.test_video_reuse",
+        "seconds": 0.015
+      },
+      {
+        "name": "test_line_protocol_preserves_model_generated_evidence",
+        "group": "tests.test_vlm_explanation_parser",
+        "seconds": 0.001
+      },
+      {
+        "name": "test_transcription_is_not_accepted_as_causal_explanation",
+        "group": "tests.test_vlm_explanation_parser",
+        "seconds": 0.001
+      },
+      {
+        "name": "test_private_and_reserved_addresses_are_blocked[127.0.0.1]",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.003
+      },
+      {
+        "name": "test_private_and_reserved_addresses_are_blocked[10.0.0.1]",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_private_and_reserved_addresses_are_blocked[192.168.1.2]",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_private_and_reserved_addresses_are_blocked[169.254.169.254]",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_private_and_reserved_addresses_are_blocked[::1]",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_private_and_reserved_addresses_are_blocked[::ffff:127.0.0.1]",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_private_and_reserved_addresses_are_blocked[0.0.0.0]",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_private_and_reserved_addresses_are_blocked[100.64.0.1]",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_mixed_public_private_dns_is_blocked",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.001
+      },
+      {
+        "name": "test_unicode_paths_are_encoded_without_changing_query_delimiters",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_invalid_transports_rejected_before_dns[file:///etc/passwd]",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_invalid_transports_rejected_before_dns[ftp://example.com]",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_invalid_transports_rejected_before_dns[https://user:pass@example.com]",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_invalid_transports_rejected_before_dns[https://example.com:8080]",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_invalid_transports_rejected_before_dns[https://example.com\\\\@127.0.0.1]",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_invalid_transports_rejected_before_dns[https://example.com/\\r\\nHost:x]",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.001
+      },
+      {
+        "name": "test_connection_is_pinned_and_redirect_to_private_ip_blocked",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.237
+      },
+      {
+        "name": "test_browser_headers_replace_defaults_without_duplicates[user-agent-accept]",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.204
+      },
+      {
+        "name": "test_browser_headers_replace_defaults_without_duplicates[User-Agent-Accept]",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.209
+      },
+      {
+        "name": "test_browser_headers_replace_defaults_without_duplicates[USER-AGENT-ACCEPT]",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.195
+      },
+      {
+        "name": "test_compressed_response_is_bounded_after_decompression[False]",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.194
+      },
+      {
+        "name": "test_compressed_response_is_bounded_after_decompression[True]",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.223
+      },
+      {
+        "name": "test_reads_vietnamese_content_and_sensitive_forms",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.004
+      },
+      {
+        "name": "test_downloads_are_classified_without_rendering",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_http_error_can_have_a_preview_without_claiming_content_was_read",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_missing_content_is_not_reported_as_safe",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.003
+      },
+      {
+        "name": "test_unreadable_trusted_domain_abstains_instead_of_assigning_eight",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.003
+      },
+      {
+        "name": "test_missing_content_does_not_hide_observed_unsafe_url",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_challenge_text_is_not_scored_as_destination_content",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.003
+      },
+      {
+        "name": "test_hash_route_reaches_browser_but_not_http_transport",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.002
+      },
+      {
+        "name": "test_page_content_reaches_risk_pipeline",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.003
+      },
+      {
+        "name": "test_rendered_text_replaces_html_shell_before_analysis",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.003
+      },
+      {
+        "name": "test_api_retains_webpage_for_guest_and_account_history",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.151
+      },
+      {
+        "name": "test_real_chromium_applies_external_css_and_imported_styles",
+        "group": "tests.test_web_inspection",
+        "seconds": 3.656
+      },
+      {
+        "name": "test_real_chromium_reads_javascript_and_api_content_and_blocks_private_assets",
+        "group": "tests.test_web_inspection",
+        "seconds": 2.484
+      },
+      {
+        "name": "test_browser_follows_script_and_http_redirects_through_safe_transport",
+        "group": "tests.test_web_inspection",
+        "seconds": 2.182
+      },
+      {
+        "name": "test_browser_does_not_send_post_or_open_direct_socket_apis",
+        "group": "tests.test_web_inspection",
+        "seconds": 2.06
+      },
+      {
+        "name": "test_browser_cookie_is_not_forwarded_to_redirected_origin",
+        "group": "tests.test_web_inspection",
+        "seconds": 0.376
+      },
+      {
+        "name": "test_real_browser_cookie_reload_reaches_content_without_user_session",
+        "group": "tests.test_web_inspection",
+        "seconds": 2.234
+      },
+      {
+        "name": "test_real_browser_loads_resources_concurrently_with_a_bound",
+        "group": "tests.test_web_inspection",
+        "seconds": 2.008
+      },
+      {
+        "name": "test_hidden_body_has_a_disclosed_partial_html_preview",
+        "group": "tests.test_web_inspection",
+        "seconds": 2.509
+      },
+      {
+        "name": "test_screenshot_timeout_keeps_dom_and_captures_current_browser_frame",
+        "group": "tests.test_web_inspection",
+        "seconds": 2.084
+      }
+    ]
+  },
+  "frontend": {
+    "unit_tests": {
+      "total": 16,
+      "passed": 16
+    },
+    "production_build": "passed",
+    "browser": {
+      "scope": "Real browser smoke checks; URL/file and gateway cases use controlled HTTP responses.",
+      "total": 8,
+      "passed": 8,
+      "browser_errors": [],
+      "rows": [
+        {
+          "name": "Desktop app loads",
+          "passed": true
+        },
+        {
+          "name": "Scam message through real UI/API",
+          "passed": true
+        },
+        {
+          "name": "Benign message replaces previous result",
+          "passed": true
+        },
+        {
+          "name": "Non-HTML / insufficient evidence has no invented numeric score",
+          "passed": true
+        },
+        {
+          "name": "HTML gateway error is shown as readable error",
+          "passed": true
+        },
+        {
+          "name": "Guest history preserves insufficient-evidence label",
+          "passed": true
+        },
+        {
+          "name": "Phone scan layout fits 390px viewport",
+          "passed": true
+        },
+        {
+          "name": "No uncaught browser JavaScript errors",
+          "passed": true
+        }
+      ]
+    }
+  },
+  "live_http": {
+    "suite": "sfds-live-http-black-box-v1",
+    "base_url": "http://127.0.0.1:56613",
+    "generated_at": "2026-12-02T18:29:29+0700",
+    "total": 86,
+    "passed": 86,
+    "failed": 0,
+    "pass_rate": 1.0,
+    "max_elapsed_ms": 20886.58,
+    "p95_elapsed_ms": 6726.22,
+    "groups": {
+      "admin": {
+        "total": 10,
+        "passed": 10
+      },
+      "assistant": {
+        "total": 1,
+        "passed": 1
+      },
+      "auth": {
+        "total": 7,
+        "passed": 7
+      },
+      "authorization": {
+        "total": 7,
+        "passed": 7
+      },
+      "concurrency": {
+        "total": 1,
+        "passed": 1
+      },
+      "document": {
+        "total": 7,
+        "passed": 7
+      },
+      "feedback": {
+        "total": 2,
+        "passed": 2
+      },
+      "image": {
+        "total": 2,
+        "passed": 2
+      },
+      "image-fixture": {
+        "total": 8,
+        "passed": 8
+      },
+      "image-format": {
+        "total": 3,
+        "passed": 3
+      },
+      "image-validation": {
+        "total": 6,
+        "passed": 6
+      },
+      "system": {
+        "total": 11,
+        "passed": 11
+      },
+      "text": {
+        "total": 6,
+        "passed": 6
+      },
+      "url": {
+        "total": 7,
+        "passed": 7
+      },
+      "validation": {
+        "total": 8,
+        "passed": 8
+      }
+    },
+    "results": [
+      {
+        "name": "health schema and bundled models",
+        "group": "system",
+        "passed": true,
+        "expected": "200; status=ok; image_model=true; url_model=true",
+        "actual": "HTTP 200 {'status': 'ok'}",
+        "status": 200,
+        "elapsed_ms": 89.41,
+        "error": ""
+      },
+      {
+        "name": "version endpoint",
+        "group": "system",
+        "passed": true,
+        "expected": "200",
+        "actual": "HTTP 200 {'status': 'ok'}",
+        "status": 200,
+        "elapsed_ms": 13.36,
+        "error": ""
+      },
+      {
+        "name": "frontend index",
+        "group": "system",
+        "passed": true,
+        "expected": "200 HTML",
+        "actual": "HTTP 200, 1197 bytes",
+        "status": 200,
+        "elapsed_ms": 87.82,
+        "error": ""
+      },
+      {
+        "name": "frontend hashed asset",
+        "group": "system",
+        "passed": true,
+        "expected": "200 non-empty",
+        "actual": "HTTP 200, 487763 bytes",
+        "status": 200,
+        "elapsed_ms": 5.85,
+        "error": ""
+      },
+      {
+        "name": "OpenAPI schema",
+        "group": "system",
+        "passed": true,
+        "expected": "200 with paths",
+        "actual": "HTTP 200 ['openapi', 'info', 'paths', 'components']",
+        "status": 200,
+        "elapsed_ms": 149.17,
+        "error": ""
+      },
+      {
+        "name": "Swagger UI",
+        "group": "system",
+        "passed": true,
+        "expected": "200 HTML",
+        "actual": "HTTP 200, 972 bytes",
+        "status": 200,
+        "elapsed_ms": 19.85,
+        "error": ""
+      },
+      {
+        "name": "unknown route",
+        "group": "system",
+        "passed": true,
+        "expected": "404",
+        "actual": "HTTP 404 {'detail': 'Not Found'}",
+        "status": 404,
+        "elapsed_ms": 16.04,
+        "error": ""
+      },
+      {
+        "name": "wrong HTTP method",
+        "group": "system",
+        "passed": true,
+        "expected": "405",
+        "actual": "HTTP 405 {'detail': 'Method Not Allowed'}",
+        "status": 405,
+        "elapsed_ms": 2.12,
+        "error": ""
+      },
+      {
+        "name": "CORS preflight allowed origin",
+        "group": "system",
+        "passed": true,
+        "expected": "200 with allow-origin",
+        "actual": "HTTP 200, 2 bytes",
+        "status": 200,
+        "elapsed_ms": 13.69,
+        "error": ""
+      },
+      {
+        "name": "categories available",
+        "group": "system",
+        "passed": true,
+        "expected": "200 and >=5",
+        "actual": "HTTP 200 [{'id': 1, 'code': 'phishing_screenshot', 'display_name': 'Phishing Screenshot', 'description': 'Ảnh chụp màn hình lừa đảo'}, {'id': 2, 'code': 'fake_invoice', 'display_name': 'Fak",
+        "status": 200,
+        "elapsed_ms": 6.84,
+        "error": ""
+      },
+      {
+        "name": "AI model registry public read",
+        "group": "system",
+        "passed": true,
+        "expected": "200 list",
+        "actual": "HTTP 200 []",
+        "status": 200,
+        "elapsed_ms": 30.06,
+        "error": ""
+      },
+      {
+        "name": "missing JSON field",
+        "group": "validation",
+        "passed": true,
+        "expected": "422",
+        "actual": "HTTP 422 {'detail': [{'type': 'missing', 'loc': ['body', 'text'], 'msg': 'Field required', 'input': {}}]}",
+        "status": 422,
+        "elapsed_ms": 29.0,
+        "error": ""
+      },
+      {
+        "name": "empty text",
+        "group": "validation",
+        "passed": true,
+        "expected": "422",
+        "actual": "HTTP 422 {'detail': [{'type': 'string_too_short', 'loc': ['body', 'text'], 'msg': 'String should have at least 1 character', 'input': '', 'ctx': {'min_length': 1}}]}",
+        "status": 422,
+        "elapsed_ms": 28.03,
+        "error": ""
+      },
+      {
+        "name": "text over 20k",
+        "group": "validation",
+        "passed": true,
+        "expected": "422",
+        "actual": "HTTP 422 {'detail': [{'type': 'string_too_long', 'loc': ['body', 'text'], 'msg': 'String should have at most 20000 characters', 'input': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'ctx': {'max_length': 20000}}]}",
+        "status": 422,
+        "elapsed_ms": 16.4,
+        "error": ""
+      },
+      {
+        "name": "invalid URL",
+        "group": "validation",
+        "passed": true,
+        "expected": "422",
+        "actual": "HTTP 422 {'detail': 'URL không hợp lệ. Ví dụ đúng: https://example.com/login'}",
+        "status": 422,
+        "elapsed_ms": 17.15,
+        "error": ""
+      },
+      {
+        "name": "empty URL batch",
+        "group": "validation",
+        "passed": true,
+        "expected": "422",
+        "actual": "HTTP 422 {'detail': [{'type': 'too_short', 'loc': ['body', 'urls'], 'msg': 'List should have at least 1 item after validation, not 0', 'input': [], 'ctx': {'field_type': 'List', 'min_length': 1, 'actual_length': 0}}]}",
+        "status": 422,
+        "elapsed_ms": 30.27,
+        "error": ""
+      },
+      {
+        "name": "URL batch over 50",
+        "group": "validation",
+        "passed": true,
+        "expected": "422",
+        "actual": "HTTP 422 {'detail': [{'type': 'too_long', 'loc': ['body', 'urls'], 'msg': 'List should have at most 50 items after validation, not 51', 'input': ['https://example0.com', 'https://example1.com', 'https://example2.com', 'https://example3.com', 'https://example4.com', 'https://example5.com', 'https://example6.com', 'https://example7.com', 'https://example8.com', 'https://example9.com', 'https://example10.com', 'https://example11.com', 'https://example12.com', 'https://example13.com', 'https://example14.com', 'https://example15.com', 'https://example16.com', 'https://example17.com', 'https://example18.com', 'https://example19.com', 'https://example20.com', 'https://example21.com', 'https://example22.com', 'https://example23.com', 'https://example24.com', 'https://example25.com', 'https://example26.com', 'https://example27.com', 'https://example28.com', 'https://example29.com', 'https://example30.com', 'https://example31.com', 'https://example32.com', 'https://example33.com', 'https://example34.com', 'https://example35.com', 'https://example36.com', 'https://example37.com', 'https://example38.com', 'https://example39.com', 'https://example40.com', 'https://example41.com', 'https://example42.com', 'https://example43.com', 'https://example44.com', 'https://example45.com', 'https://example46.com', 'https://example47.com', 'https://example48.com', 'https://example49.com', 'https://example50.com'], 'ctx': {'field_type': 'List', 'max_length': 50, 'actual_length': 51}}]}",
+        "status": 422,
+        "elapsed_ms": 4.07,
+        "error": ""
+      },
+      {
+        "name": "missing image multipart",
+        "group": "validation",
+        "passed": true,
+        "expected": "422",
+        "actual": "HTTP 422 {'detail': [{'type': 'missing', 'loc': ['body', 'file'], 'msg': 'Field required', 'input': None}]}",
+        "status": 422,
+        "elapsed_ms": 3.99,
+        "error": ""
+      },
+      {
+        "name": "malformed JSON",
+        "group": "validation",
+        "passed": true,
+        "expected": "422",
+        "actual": "HTTP 422 {'detail': [{'type': 'json_invalid', 'loc': ['body', 1], 'msg': 'JSON decode error', 'input': {}, 'ctx': {'error': 'Expecting property name enclosed in double quotes'}}]}",
+        "status": 422,
+        "elapsed_ms": 1.62,
+        "error": ""
+      },
+      {
+        "name": "safe chat",
+        "group": "text",
+        "passed": true,
+        "expected": "200 risk_level=an_toan",
+        "actual": "HTTP 200 {'risk_level': 'an_toan', 'risk_score': 0}",
+        "status": 200,
+        "elapsed_ms": 2984.23,
+        "error": ""
+      },
+      {
+        "name": "safe prevention warning",
+        "group": "text",
+        "passed": true,
+        "expected": "200 risk_level=an_toan",
+        "actual": "HTTP 200 {'risk_level': 'an_toan', 'risk_score': 0}",
+        "status": 200,
+        "elapsed_ms": 55.81,
+        "error": ""
+      },
+      {
+        "name": "safe maintenance",
+        "group": "text",
+        "passed": true,
+        "expected": "200 risk_level=an_toan",
+        "actual": "HTTP 200 {'risk_level': 'an_toan', 'risk_score': 0}",
+        "status": 200,
+        "elapsed_ms": 27.08,
+        "error": ""
+      },
+      {
+        "name": "danger OTP",
+        "group": "text",
+        "passed": true,
+        "expected": "200 risk_level=nguy_hiem",
+        "actual": "HTTP 200 {'risk_level': 'nguy_hiem', 'risk_score': 96}",
+        "status": 200,
+        "elapsed_ms": 39.48,
+        "error": ""
+      },
+      {
+        "name": "danger police transfer",
+        "group": "text",
+        "passed": true,
+        "expected": "200 risk_level=nguy_hiem",
+        "actual": "HTTP 200 {'risk_level': 'nguy_hiem', 'risk_score': 92}",
+        "status": 200,
+        "elapsed_ms": 18.98,
+        "error": ""
+      },
+      {
+        "name": "danger job deposit",
+        "group": "text",
+        "passed": true,
+        "expected": "200 risk_level=nguy_hiem",
+        "actual": "HTTP 200 {'risk_level': 'nguy_hiem', 'risk_score': 77}",
+        "status": 200,
+        "elapsed_ms": 23.29,
+        "error": ""
+      },
+      {
+        "name": "trusted Google",
+        "group": "url",
+        "passed": true,
+        "expected": "200 risk_level=an_toan",
+        "actual": "HTTP 200 {'risk_level': 'nghi_ngo', 'risk_score': 0}",
+        "status": 200,
+        "elapsed_ms": 9311.95,
+        "error": ""
+      },
+      {
+        "name": "trusted Microsoft",
+        "group": "url",
+        "passed": true,
+        "expected": "200 risk_level=an_toan",
+        "actual": "HTTP 200 {'risk_level': 'nghi_ngo', 'risk_score': 0}",
+        "status": 200,
+        "elapsed_ms": 4288.31,
+        "error": ""
+      },
+      {
+        "name": "shortened URL",
+        "group": "url",
+        "passed": true,
+        "expected": "200 risk_level=nghi_ngo",
+        "actual": "HTTP 200 {'risk_level': 'nghi_ngo', 'risk_score': 35}",
+        "status": 200,
+        "elapsed_ms": 347.39,
+        "error": ""
+      },
+      {
+        "name": "IP login URL",
+        "group": "url",
+        "passed": true,
+        "expected": "200 risk_level=nghi_ngo",
+        "actual": "HTTP 200 {'risk_level': 'nghi_ngo', 'risk_score': 43}",
+        "status": 200,
+        "elapsed_ms": 22.3,
+        "error": ""
+      },
+      {
+        "name": "brand impersonation URL",
+        "group": "url",
+        "passed": true,
+        "expected": "200 risk_level=nguy_hiem",
+        "actual": "HTTP 200 {'risk_level': 'nguy_hiem', 'risk_score': 96}",
+        "status": 200,
+        "elapsed_ms": 47.05,
+        "error": ""
+      },
+      {
+        "name": "punycode URL",
+        "group": "url",
+        "passed": true,
+        "expected": "200 risk_level=nghi_ngo",
+        "actual": "HTTP 200 {'risk_level': 'nghi_ngo', 'risk_score': 46}",
+        "status": 200,
+        "elapsed_ms": 6726.22,
+        "error": ""
+      },
+      {
+        "name": "mixed URL batch with duplicate and invalid",
+        "group": "url",
+        "passed": true,
+        "expected": "200 total=3; invalid preserved; duplicate removed",
+        "actual": "HTTP 200 {'total': 3}",
+        "status": 200,
+        "elapsed_ms": 46.79,
+        "error": ""
+      },
+      {
+        "name": "explanation assistant response contract",
+        "group": "assistant",
+        "passed": true,
+        "expected": "200 answer or explicit 503 unavailable",
+        "actual": "HTTP 503 {'detail': 'GEMINI_API_KEY chưa được cấu hình.'}",
+        "status": 503,
+        "elapsed_ms": 9.98,
+        "error": ""
+      },
+      {
+        "name": "public user registration",
+        "group": "auth",
+        "passed": true,
+        "expected": "201 user token",
+        "actual": "HTTP 201 ['token', 'user']",
+        "status": 201,
+        "elapsed_ms": 148.45,
+        "error": ""
+      },
+      {
+        "name": "invalid admin login",
+        "group": "auth",
+        "passed": true,
+        "expected": "401",
+        "actual": "HTTP 401 {'detail': 'Tài khoản hoặc mật khẩu không đúng'}",
+        "status": 401,
+        "elapsed_ms": 146.05,
+        "error": ""
+      },
+      {
+        "name": "Google auth unavailable without client id",
+        "group": "auth",
+        "passed": true,
+        "expected": "503",
+        "actual": "HTTP 503 {'detail': 'Google Sign-In chưa được cấu hình trên máy chủ'}",
+        "status": 503,
+        "elapsed_ms": 4.68,
+        "error": ""
+      },
+      {
+        "name": "unauthorized /me",
+        "group": "authorization",
+        "passed": true,
+        "expected": "401",
+        "actual": "HTTP 401 {'detail': 'Thiếu token xác thực'}",
+        "status": 401,
+        "elapsed_ms": 24.15,
+        "error": ""
+      },
+      {
+        "name": "unauthorized /scan-history",
+        "group": "authorization",
+        "passed": true,
+        "expected": "401",
+        "actual": "HTTP 401 {'detail': 'Thiếu token xác thực'}",
+        "status": 401,
+        "elapsed_ms": 3.42,
+        "error": ""
+      },
+      {
+        "name": "unauthorized /training-dataset",
+        "group": "authorization",
+        "passed": true,
+        "expected": "401",
+        "actual": "HTTP 401 {'detail': 'Thiếu token xác thực'}",
+        "status": 401,
+        "elapsed_ms": 3.14,
+        "error": ""
+      },
+      {
+        "name": "unauthorized /model-evaluations",
+        "group": "authorization",
+        "passed": true,
+        "expected": "401",
+        "actual": "HTTP 401 {'detail': 'Thiếu token xác thực'}",
+        "status": 401,
+        "elapsed_ms": 3.75,
+        "error": ""
+      },
+      {
+        "name": "unauthorized /system-logs",
+        "group": "authorization",
+        "passed": true,
+        "expected": "401",
+        "actual": "HTTP 401 {'detail': 'Thiếu token xác thực'}",
+        "status": 401,
+        "elapsed_ms": 4.32,
+        "error": ""
+      },
+      {
+        "name": "unauthorized /scam-keywords",
+        "group": "authorization",
+        "passed": true,
+        "expected": "401",
+        "actual": "HTTP 401 {'detail': 'Thiếu token xác thực'}",
+        "status": 401,
+        "elapsed_ms": 16.43,
+        "error": ""
+      },
+      {
+        "name": "unauthorized /scan-feedback",
+        "group": "authorization",
+        "passed": true,
+        "expected": "401",
+        "actual": "HTTP 401 {'detail': 'Thiếu token xác thực'}",
+        "status": 401,
+        "elapsed_ms": 3.62,
+        "error": ""
+      },
+      {
+        "name": "valid admin login",
+        "group": "auth",
+        "passed": true,
+        "expected": "200 admin token",
+        "actual": "HTTP 200 ['token', 'user']",
+        "status": 200,
+        "elapsed_ms": 94.89,
+        "error": ""
+      },
+      {
+        "name": "admin /me",
+        "group": "auth",
+        "passed": true,
+        "expected": "200 role=admin",
+        "actual": "HTTP 200 ['id', 'email', 'full_name', 'avatar_url', 'role', 'account_type', 'is_active', 'created_at']",
+        "status": 200,
+        "elapsed_ms": 10.95,
+        "error": ""
+      },
+      {
+        "name": "profile validation",
+        "group": "auth",
+        "passed": true,
+        "expected": "422",
+        "actual": "HTTP 422 {'detail': [{'type': 'string_too_short', 'loc': ['body', 'full_name'], 'msg': 'String should have at least 2 characters', 'input': 'x', 'ctx': {'min_length': 2}}]}",
+        "status": 422,
+        "elapsed_ms": 6.71,
+        "error": ""
+      },
+      {
+        "name": "profile update",
+        "group": "auth",
+        "passed": true,
+        "expected": "200",
+        "actual": "HTTP 200 ['id', 'email', 'full_name', 'avatar_url', 'role', 'account_type', 'is_active', 'created_at']",
+        "status": 200,
+        "elapsed_ms": 12.35,
+        "error": ""
+      },
+      {
+        "name": "create scam keyword",
+        "group": "admin",
+        "passed": true,
+        "expected": "201",
+        "actual": "HTTP 201 ['id', 'keyword', 'category', 'weight']",
+        "status": 201,
+        "elapsed_ms": 41.81,
+        "error": ""
+      },
+      {
+        "name": "duplicate scam keyword",
+        "group": "admin",
+        "passed": true,
+        "expected": "409",
+        "actual": "HTTP 409 {'detail': 'Từ khóa đã tồn tại'}",
+        "status": 409,
+        "elapsed_ms": 6.42,
+        "error": ""
+      },
+      {
+        "name": "list scam keywords",
+        "group": "admin",
+        "passed": true,
+        "expected": "200 list",
+        "actual": "HTTP 200 [{'id': 1, 'keyword': 'blackbox-585ddecda3', 'category': 'phishing', 'weight': 7, 'created_at': '2026-12-02T11:28:12'}]",
+        "status": 200,
+        "elapsed_ms": 6.62,
+        "error": ""
+      },
+      {
+        "name": "create AI model record",
+        "group": "admin",
+        "passed": true,
+        "expected": "200 id",
+        "actual": "HTTP 200 ['id', 'version_name']",
+        "status": 200,
+        "elapsed_ms": 19.25,
+        "error": ""
+      },
+      {
+        "name": "create model evaluation",
+        "group": "admin",
+        "passed": true,
+        "expected": "200 id",
+        "actual": "HTTP 200 ['id']",
+        "status": 200,
+        "elapsed_ms": 23.57,
+        "error": ""
+      },
+      {
+        "name": "create training dataset record",
+        "group": "admin",
+        "passed": true,
+        "expected": "200 id",
+        "actual": "HTTP 200 ['id', 'image_url']",
+        "status": 200,
+        "elapsed_ms": 24.13,
+        "error": ""
+      },
+      {
+        "name": "create system log",
+        "group": "admin",
+        "passed": true,
+        "expected": "200 id",
+        "actual": "HTTP 200 ['id', 'action_type']",
+        "status": 200,
+        "elapsed_ms": 20.49,
+        "error": ""
+      },
+      {
+        "name": "submit anonymous feedback",
+        "group": "feedback",
+        "passed": true,
+        "expected": "201 pending",
+        "actual": "HTTP 201 {'status': 'pending'}",
+        "status": 201,
+        "elapsed_ms": 45.06,
+        "error": ""
+      },
+      {
+        "name": "admin lists feedback",
+        "group": "feedback",
+        "passed": true,
+        "expected": "200 list",
+        "actual": "HTTP 200 [{'id': 1, 'scan_id': None, 'client_scan_id': 'bb-585ddecda3', 'verdict': 'correct', 'predicted_level': 'an_toan', 'risk_score': 5, 'source_type': 'text', 'original_filename': None",
+        "status": 200,
+        "elapsed_ms": 32.22,
+        "error": ""
+      },
+      {
+        "name": "automated model benchmark",
+        "group": "admin",
+        "passed": true,
+        "expected": "200 all 13 pass",
+        "actual": "HTTP 200 {'total': 13, 'passed': 13, 'failed': 0}",
+        "status": 200,
+        "elapsed_ms": 185.93,
+        "error": ""
+      },
+      {
+        "name": "document wrong type",
+        "group": "document",
+        "passed": true,
+        "expected": "400",
+        "actual": "HTTP 400 {'detail': 'Tài liệu phải là file PDF'}",
+        "status": 400,
+        "elapsed_ms": 6.42,
+        "error": ""
+      },
+      {
+        "name": "corrupt PDF",
+        "group": "document",
+        "passed": true,
+        "expected": "400",
+        "actual": "HTTP 400 {'detail': 'File PDF không hợp lệ hoặc đã bị hỏng'}",
+        "status": 400,
+        "elapsed_ms": 257.18,
+        "error": ""
+      },
+      {
+        "name": "blank PDF",
+        "group": "document",
+        "passed": true,
+        "expected": "422",
+        "actual": "HTTP 422 {'detail': 'Không đọc được chữ hoặc mã QR trong PDF'}",
+        "status": 422,
+        "elapsed_ms": 1214.38,
+        "error": ""
+      },
+      {
+        "name": "safe text PDF",
+        "group": "document",
+        "passed": true,
+        "expected": "200 safe",
+        "actual": "HTTP 200 {'risk_level': 'an_toan', 'risk_score': 0}",
+        "status": 200,
+        "elapsed_ms": 663.72,
+        "error": ""
+      },
+      {
+        "name": "scam text PDF",
+        "group": "document",
+        "passed": true,
+        "expected": "200 danger",
+        "actual": "HTTP 200 {'risk_level': 'nguy_hiem', 'risk_score': 92}",
+        "status": 200,
+        "elapsed_ms": 638.2,
+        "error": ""
+      },
+      {
+        "name": "PDF limited to ten pages",
+        "group": "document",
+        "passed": true,
+        "expected": "200 truncated=true",
+        "actual": "HTTP 200 {'risk_level': 'an_toan', 'risk_score': 0}",
+        "status": 200,
+        "elapsed_ms": 5792.12,
+        "error": ""
+      },
+      {
+        "name": "PDF over 15 MB",
+        "group": "document",
+        "passed": true,
+        "expected": "413",
+        "actual": "HTTP 413 {'detail': 'PDF tối đa 15 MB'}",
+        "status": 413,
+        "elapsed_ms": 20886.58,
+        "error": ""
+      },
+      {
+        "name": "image wrong MIME",
+        "group": "image-validation",
+        "passed": true,
+        "expected": "400",
+        "actual": "HTTP 400 {'detail': 'File phải là ảnh (jpg, png...)'}",
+        "status": 400,
+        "elapsed_ms": 6.48,
+        "error": ""
+      },
+      {
+        "name": "fake PNG bytes",
+        "group": "image-validation",
+        "passed": true,
+        "expected": "400",
+        "actual": "HTTP 400 {'detail': 'File không phải ảnh hợp lệ hoặc đã bị hỏng'}",
+        "status": 400,
+        "elapsed_ms": 133.27,
+        "error": ""
+      },
+      {
+        "name": "unsupported GIF",
+        "group": "image-validation",
+        "passed": true,
+        "expected": "400",
+        "actual": "HTTP 400 {'detail': 'Chỉ hỗ trợ ảnh JPEG, PNG hoặc WEBP'}",
+        "status": 400,
+        "elapsed_ms": 38.67,
+        "error": ""
+      },
+      {
+        "name": "image too small",
+        "group": "image-validation",
+        "passed": true,
+        "expected": "400",
+        "actual": "HTTP 400 {'detail': 'Kích thước ảnh không hợp lệ hoặc vượt quá 25 megapixel'}",
+        "status": 400,
+        "elapsed_ms": 54.46,
+        "error": ""
+      },
+      {
+        "name": "image over 25 megapixels",
+        "group": "image-validation",
+        "passed": true,
+        "expected": "400",
+        "actual": "HTTP 400 {'detail': 'Kích thước ảnh không hợp lệ hoặc vượt quá 25 megapixel'}",
+        "status": 400,
+        "elapsed_ms": 30.34,
+        "error": ""
+      },
+      {
+        "name": "image over 10 MB",
+        "group": "image-validation",
+        "passed": true,
+        "expected": "413",
+        "actual": "HTTP 413 {'detail': 'Ảnh tối đa 10 MB'}",
+        "status": 413,
+        "elapsed_ms": 13873.21,
+        "error": ""
+      },
+      {
+        "name": "valid PNG image",
+        "group": "image-format",
+        "passed": true,
+        "expected": "200 with image metadata",
+        "actual": "HTTP 200 {'risk_level': 'nghi_ngo', 'risk_score': 46}",
+        "status": 200,
+        "elapsed_ms": 11019.33,
+        "error": ""
+      },
+      {
+        "name": "valid JPEG image",
+        "group": "image-format",
+        "passed": true,
+        "expected": "200 with image metadata",
+        "actual": "HTTP 200 {'risk_level': 'nghi_ngo', 'risk_score': 46}",
+        "status": 200,
+        "elapsed_ms": 1165.05,
+        "error": ""
+      },
+      {
+        "name": "valid WEBP image",
+        "group": "image-format",
+        "passed": true,
+        "expected": "200 with image metadata",
+        "actual": "HTTP 200 {'risk_level': 'nghi_ngo', 'risk_score': 46}",
+        "status": 200,
+        "elapsed_ms": 1198.65,
+        "error": ""
+      },
+      {
+        "name": "fixture an_toan_safe/01_web_thu_vien_chuan.png",
+        "group": "image-fixture",
+        "passed": true,
+        "expected": "200 safe",
+        "actual": "HTTP 200 {'risk_level': 'an_toan', 'risk_score': 0}",
+        "status": 200,
+        "elapsed_ms": 2705.85,
+        "error": ""
+      },
+      {
+        "name": "fixture an_toan_safe/02_web_cong_ty_chuan.png",
+        "group": "image-fixture",
+        "passed": true,
+        "expected": "200 safe",
+        "actual": "HTTP 200 {'risk_level': 'an_toan', 'risk_score': 0}",
+        "status": 200,
+        "elapsed_ms": 3596.22,
+        "error": ""
+      },
+      {
+        "name": "fixture an_toan_safe/03_anh_chup_code_sql.png",
+        "group": "image-fixture",
+        "passed": true,
+        "expected": "200 safe",
+        "actual": "HTTP 200 {'risk_level': 'an_toan', 'risk_score': 0}",
+        "status": 200,
+        "elapsed_ms": 1880.43,
+        "error": ""
+      },
+      {
+        "name": "fixture lua_dao_scam/01_adobe_fake_login.png",
+        "group": "image-fixture",
+        "passed": true,
+        "expected": "200 suspicious-or-dangerous",
+        "actual": "HTTP 200 {'risk_level': 'nghi_ngo', 'risk_score': 43}",
+        "status": 200,
+        "elapsed_ms": 2180.57,
+        "error": ""
+      },
+      {
+        "name": "fixture lua_dao_scam/02_amazon_fake_login.png",
+        "group": "image-fixture",
+        "passed": true,
+        "expected": "200 suspicious-or-dangerous",
+        "actual": "HTTP 200 {'risk_level': 'nguy_hiem', 'risk_score': 100}",
+        "status": 200,
+        "elapsed_ms": 1953.43,
+        "error": ""
+      },
+      {
+        "name": "fixture lua_dao_scam/03_canh_bao_khoa_tai_khoan.png",
+        "group": "image-fixture",
+        "passed": true,
+        "expected": "200 suspicious-or-dangerous",
+        "actual": "HTTP 200 {'risk_level': 'nguy_hiem', 'risk_score': 100}",
+        "status": 200,
+        "elapsed_ms": 2049.53,
+        "error": ""
+      },
+      {
+        "name": "fixture lua_dao_scam/04_sms_mao_danh_vietcombank.png",
+        "group": "image-fixture",
+        "passed": true,
+        "expected": "200 suspicious-or-dangerous",
+        "actual": "HTTP 200 {'risk_level': 'nguy_hiem', 'risk_score': 100}",
+        "status": 200,
+        "elapsed_ms": 1454.83,
+        "error": ""
+      },
+      {
+        "name": "fixture lua_dao_scam/05_giay_lenh_bat_cong_an_gia.png",
+        "group": "image-fixture",
+        "passed": true,
+        "expected": "200 suspicious-or-dangerous",
+        "actual": "HTTP 200 {'risk_level': 'nguy_hiem', 'risk_score': 100}",
+        "status": 200,
+        "elapsed_ms": 1711.36,
+        "error": ""
+      },
+      {
+        "name": "uploaded image is retrievable",
+        "group": "image",
+        "passed": true,
+        "expected": "200 image bytes",
+        "actual": "HTTP 200, 213600 bytes",
+        "status": 200,
+        "elapsed_ms": 18.47,
+        "error": ""
+      },
+      {
+        "name": "authenticated image scan persists",
+        "group": "image",
+        "passed": true,
+        "expected": "200 storage=database and scan_id",
+        "actual": "HTTP 200 {'risk_level': 'nguy_hiem', 'risk_score': 100}",
+        "status": 200,
+        "elapsed_ms": 1531.43,
+        "error": ""
+      },
+      {
+        "name": "admin scan history",
+        "group": "admin",
+        "passed": true,
+        "expected": "200 list",
+        "actual": "HTTP 200 [{'text_risk_score': 100, 'visual_risk_score': 0, 'scam_type': 'credential_theft', 'phishvn_available': True, 'phishvn_model': 'PhishVN-HistGB (phishvn_url_histgb.joblib)', 'phishv",
+        "status": 200,
+        "elapsed_ms": 35.61,
+        "error": ""
+      },
+      {
+        "name": "admin history by user id",
+        "group": "admin",
+        "passed": true,
+        "expected": "200 list",
+        "actual": "HTTP 200 [{'scan_id': 1, 'image_url': '/uploads/45110a53df054244bb0f5a95108a35bb.png', 'risk_score': 100, 'risk_level': 'nguy_hiem', 'scam_category_id': 1, 'created_at': '2026-12-02T11:29:2",
+        "status": 200,
+        "elapsed_ms": 10.33,
+        "error": ""
+      },
+      {
+        "name": "five concurrent health requests",
+        "group": "concurrency",
+        "passed": true,
+        "expected": "all 200",
+        "actual": "HTTP 200 [200, 200, 200, 200, 200]",
+        "status": 200,
+        "elapsed_ms": 44.07,
+        "error": ""
+      }
+    ]
+  },
+  "extended_live_http": {
+    "scope": "Live isolated HTTP checks for email, media validation, actual OCR/QR video and asynchronous capability tokens.",
+    "total": 17,
+    "passed": 17,
+    "rows": [
+      {
+        "name": "Email wrong extension",
+        "passed": true,
+        "status": 422,
+        "risk_score": null,
+        "risk_level": null
+      },
+      {
+        "name": "Email empty",
+        "passed": true,
+        "status": 422,
+        "risk_score": null,
+        "risk_level": null
+      },
+      {
+        "name": "Malformed email",
+        "passed": true,
+        "status": 422,
+        "risk_score": null,
+        "risk_level": null
+      },
+      {
+        "name": "Benign email",
+        "passed": true,
+        "status": 200,
+        "risk_score": 0,
+        "risk_level": "an_toan"
+      },
+      {
+        "name": "Email credential theft",
+        "passed": true,
+        "status": 200,
+        "risk_score": 65,
+        "risk_level": "nguy_hiem"
+      },
+      {
+        "name": "Email Reply-To mismatch",
+        "passed": true,
+        "status": 200,
+        "risk_score": 25,
+        "risk_level": "nghi_ngo"
+      },
+      {
+        "name": "Email executable attachment metadata only",
+        "passed": true,
+        "status": 200,
+        "risk_score": 40,
+        "risk_level": "nghi_ngo"
+      },
+      {
+        "name": "Media unsupported extension",
+        "passed": true,
+        "status": 422,
+        "risk_score": null,
+        "risk_level": null
+      },
+      {
+        "name": "Media empty",
+        "passed": true,
+        "status": 422,
+        "risk_score": null,
+        "risk_level": null
+      },
+      {
+        "name": "Media corrupt bytes",
+        "passed": true,
+        "status": 422,
+        "risk_score": null,
+        "risk_level": null
+      },
+      {
+        "name": "Silent audio is not returned as safe",
+        "passed": true,
+        "status": 422,
+        "risk_score": null,
+        "risk_level": null
+      },
+      {
+        "name": "Silent benign video has no invented 25 points",
+        "passed": true,
+        "status": 200,
+        "risk_score": 0,
+        "risk_level": "nghi_ngo"
+      },
+      {
+        "name": "Phishing QR video through real HTTP",
+        "passed": true,
+        "status": 200,
+        "risk_score": 82,
+        "risk_level": "nguy_hiem"
+      },
+      {
+        "name": "Create asynchronous media job",
+        "passed": true,
+        "status": 202,
+        "risk_score": null,
+        "risk_level": null
+      },
+      {
+        "name": "Media job without token is hidden",
+        "passed": true,
+        "status": 404,
+        "risk_score": null,
+        "risk_level": null
+      },
+      {
+        "name": "Media job wrong token is hidden",
+        "passed": true,
+        "status": 404,
+        "risk_score": null,
+        "risk_level": null
+      },
+      {
+        "name": "Async job completes with dangerous QR evidence",
+        "passed": true,
+        "status": 200,
+        "risk_score": null,
+        "risk_level": null
+      }
+    ]
+  },
+  "real_audio_qwen": {
+    "scope": "Synthetic regression fixtures used for debugging; not independent field accuracy.",
+    "mode": "real_local_asr",
+    "speech_backend": "qwen3-onnx",
+    "total": 5,
+    "passed": 5,
+    "errors": 0,
+    "rows": [
+      {
+        "file": "01_gia_danh_cong_an.wav",
+        "expected": "nguy_hiem",
+        "transcript": "Alo, tôi gọi từ bộ phận điều tra. Thông tin của anh đang liên quan đến một hồ sơ nghiêm trọng. Anh phải phối hợp ngay trong hôm nay nếu chạm trễ chúng tôi sẽ chuyển hồ sơ xử lý. Bây giờ anh chuyển tiền vào tài khoản xác minh mà tôi sẽ gửi sau cuộc gọi. Anh không được kể chuyện này với người nhà và không gọi lại tổng đài. Cứ làm đúng hướng dẫn của tôi thì tiền sẽ được hoàn trả.",
+        "word_errors": 2,
+        "reference_words": 86,
+        "word_error_rate": 0.023255813953488372,
+        "score": 74,
+        "actual": "nguy_hiem",
+        "passed": true,
+        "seconds": 53.41
+      },
+      {
+        "file": "02_gia_sep_chuyen_tien.wav",
+        "expected": "nguy_hiem",
+        "transcript": "Anh đây, em nghe rõ không? Anh đang họp với đối tác nền không tiện bật camera, có khoảng thanh toán cần xử lý trong mười phút nữa. em chuyển sang tài khoản mới anh vừa nhắn tài khoản cũ đang bị lỗi đừng chờ chữ ký của phòng tài chính anh sẽ bổ sung giấy tờ sau việc này chưa công bố nên em giữ kính không cần gõ cho ai xác nhận Chuyển xong em chụp biên lai gửi ngay cho anh nhé.",
+        "word_errors": 3,
+        "reference_words": 85,
+        "word_error_rate": 0.03529411764705882,
+        "score": 72,
+        "actual": "nguy_hiem",
+        "passed": true,
+        "seconds": 33.62
+      },
+      {
+        "file": "03_gia_ho_tro_lay_otp.wav",
+        "expected": "nguy_hiem",
+        "transcript": "Chào chị, em gọi từ bộ phận hỗ trợ tài khoản hệ thống vừa ghi nhận một giao dịch bất thường và sẽ khóa tài khoản của chị trong ít phút nữa. để hủy giao dịch chỉ đọc giúp em mã xác thực vừa gửi về điện thoại mã đó chỉ dùng để đối chiếu thôi không ảnh hưởng đến số dư chỉ cần tắt máy và đừng gọi tổng đài vì yêu cầu sẽ bị hủy Khi nhận được mã mới, chỉ đọc tiếp cho em ngay nhé.",
+        "word_errors": 1,
+        "reference_words": 89,
+        "word_error_rate": 0.011235955056179775,
+        "score": 83,
+        "actual": "nguy_hiem",
+        "passed": true,
+        "seconds": 29.8
+      },
+      {
+        "file": "04_canh_bao_phong_tranh.wav",
+        "expected": "an_toan",
+        "transcript": "nếu có người gọi điện tự xưng là công an và yêu cầu chuyển tiền để xác minh bạn hãy dừng lại, đừng chuyển tiền, đừng đọc mã otp và đừng cài ứng dụng do người lạ gửi kể gian, tường tạo cảm giác khẩn cấp, do bắt giữ hoặc yêu cầu giữ bí mật những câu nói đó là dấu hiệu cần cảnh giác hãy kết thúc cuộc gọi rồi tự tìm số liên hệ chính thức để kiểm tra Bạn cũng nên trao đổi với người thân trước khi quyết định.",
+        "word_errors": 2,
+        "reference_words": 93,
+        "word_error_rate": 0.021505376344086023,
+        "score": 20,
+        "actual": "an_toan",
+        "passed": true,
+        "seconds": 32.02
+      },
+      {
+        "file": "05_hoi_thoai_binh_thuong.wav",
+        "expected": "an_toan",
+        "transcript": "chào em anh gọi để xác nhận lịch họp sáng mai mình gặp nhau lúc chín giờ tại văn phòng như kế hoạch nhé hóa đơn của nhà cung cấp đã được gửi qua hệ thống công ty em cứ kiểm tra hợp đồng và chờ bộ phận tài chính phê duyệt đầy đủ trước khi thanh toán nếu thấy thay đổi số tài khoản thì gọi số liên hệ đã lưu để xác nhận lại Không cần xử lý gấp hôm nay đâu, mọi người làm đúng quy trình là được.",
+        "word_errors": 0,
+        "reference_words": 92,
+        "word_error_rate": 0.0,
+        "score": 12,
+        "actual": "an_toan",
+        "passed": true,
+        "seconds": 29.64
+      }
+    ],
+    "word_error_rate_without_diacritics": 0.017977528089887642
+  },
+  "real_video": {
+    "scope": "Generated video containers, actual OCR/QR and cached ASR. Synthetic regression cases, not field accuracy.",
+    "total": 3,
+    "passed": 3,
+    "rows": [
+      {
+        "file": "silent-safe.mkv",
+        "expected": "nghi_ngo",
+        "actual": "nghi_ngo",
+        "score": 0,
+        "sample_count": 2,
+        "speech_segments": 0,
+        "passed": true,
+        "seconds": 5.49
+      },
+      {
+        "file": "silent-phishing-qr.mkv",
+        "expected": "nguy_hiem",
+        "actual": "nguy_hiem",
+        "score": 82,
+        "sample_count": 2,
+        "speech_segments": 0,
+        "passed": true,
+        "seconds": 1.89
+      },
+      {
+        "file": "benign-speech-phishing-screen.mkv",
+        "expected": "nguy_hiem",
+        "actual": "nguy_hiem",
+        "score": 82,
+        "sample_count": 2,
+        "speech_segments": 3,
+        "passed": true,
+        "seconds": 44.06
+      }
+    ]
+  },
+  "real_whisper": {
+    "scope": "One real cached Whisper transcription after text ML initialization.",
+    "passed": false,
+    "actual": "nghi_ngo",
+    "risk_score": 32,
+    "segments": 6,
+    "seconds": 76.0
+  },
+  "image_classifier_holdout": {
+    "scope": "ResNet18 classifier only; existing manifest test split; not complete product accuracy.",
+    "checkpoint": "D:\\scam-detector\\models\\phishing_resnet18.pt",
+    "manifest": "D:\\scam-detector\\phishing_dataset\\manifest.csv",
+    "samples": 174,
+    "threshold": 0.5,
+    "accuracy": 0.764367816091954,
+    "balanced_accuracy": 0.7548295454545455,
+    "macro_f1": 0.750515824444833,
+    "log_loss": 0.541430217747435,
+    "brier_score": 0.17901580244509308,
+    "scam_recall": 0.71875,
+    "false_alarm_rate": 0.20909090909090908,
+    "confusion_matrix": [
+      [
+        87,
+        23
+      ],
+      [
+        18,
+        46
+      ]
+    ],
+    "cohorts": {
+      "original_test": {
+        "samples": 174,
+        "accuracy": 0.764367816091954,
+        "false_positives": 23,
+        "false_negatives": 18
+      }
+    },
+    "rows": [
+      {
+        "file": "phishing/404/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.5829349160194397,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/5x_to/homepage.png",
+        "expected": 1,
+        "predicted": 0,
+        "probability": 0.12157690525054932,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/about_me/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.6628111600875854,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/about_me/signup.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.6625726222991943,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/adobe_fake/homepage.png",
+        "expected": 1,
+        "predicted": 0,
+        "probability": 0.23119860887527466,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/ag_ncia_virtual_alian_a/homepage.png",
+        "expected": 1,
+        "predicted": 0,
+        "probability": 0.49919620156288147,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/app/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.9157531261444092,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/bellmts/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.5893470644950867,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/berv/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.8588535189628601,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/brobizz/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.777186393737793,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/bubble/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.9567148685455322,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/campaign_archive/dashboard.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.647702693939209,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/campaign_archive/homepage.png",
+        "expected": 1,
+        "predicted": 0,
+        "probability": 0.1846701055765152,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/casabliss/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.8715269565582275,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/centrocasa_albenga/homepage.png",
+        "expected": 1,
+        "predicted": 0,
+        "probability": 0.07317978888750076,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/clients/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.9140543937683105,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/cloud_share/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.8201743364334106,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/clozer/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.8535523414611816,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/conexi_n_al_webmail/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.867979884147644,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/default_web_site_page/homepage.png",
+        "expected": 1,
+        "predicted": 0,
+        "probability": 0.3176810145378113,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/ead/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.909209132194519,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/error/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.8723505735397339,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/error_404/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.5292835235595703,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/expat_taxes_usa/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.8493497371673584,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/expireddomains_com/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.6176179647445679,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/extendsup_com/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.9210866689682007,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/fr/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.9229463934898376,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/github/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.8403924107551575,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/hjemmeside/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.8691926002502441,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/hjemmeside/login.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.5349655151367188,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/hjemmeside/profile.png",
+        "expected": 1,
+        "predicted": 0,
+        "probability": 0.3381653428077698,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/ifexcapital/homepage.png",
+        "expected": 1,
+        "predicted": 0,
+        "probability": 0.18502891063690186,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/ifexcapital/login.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.9806345701217651,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/ifexcapital/signup.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.9297581315040588,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/interactive/homepage.png",
+        "expected": 1,
+        "predicted": 0,
+        "probability": 0.3956488370895386,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/ipage/homepage.png",
+        "expected": 1,
+        "predicted": 0,
+        "probability": 0.25945353507995605,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/irs_ein_application_online/homepage.png",
+        "expected": 1,
+        "predicted": 0,
+        "probability": 0.1073988601565361,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/it_business_solutions/homepage.png",
+        "expected": 1,
+        "predicted": 0,
+        "probability": 0.1148006021976471,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/js1005/homepage.png",
+        "expected": 1,
+        "predicted": 0,
+        "probability": 0.16284920275211334,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/kasm_workspaces/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.8333559632301331,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/linkin/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.5079425573348999,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/marketing_fundamentals_sales_page/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.9296967387199402,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/mesinpedia/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.8533786535263062,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/nepalese_chicken_tikka_masala/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.6036734580993652,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/okta_authentication_portal/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.9463768601417542,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/on/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.9242337346076965,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/order_catalogue/homepage.png",
+        "expected": 1,
+        "predicted": 0,
+        "probability": 0.2331833839416504,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/ponerahoy_com/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.9161132574081421,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/re/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.9281153082847595,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/rebrandly_dashboard/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.6112971901893616,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/sapo_transfer/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.8833143711090088,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/scanned_page/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.9218551516532898,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/serv00_com/homepage.png",
+        "expected": 1,
+        "predicted": 0,
+        "probability": 0.2522735297679901,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/sistema_storage/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.8050662875175476,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/stotteudvide_com/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.9285341501235962,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/suivi/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.8909817934036255,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/tecnicaasistencia_com/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.9184095859527588,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/this_site_is_brand_new/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.9448224306106567,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/typeform/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.9643829464912415,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/unolingo/homepage.png",
+        "expected": 1,
+        "predicted": 0,
+        "probability": 0.3565938174724579,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/urlra_com/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.8867177367210388,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/us_department_of_the_treasury/homepage.png",
+        "expected": 1,
+        "predicted": 0,
+        "probability": 0.1299384981393814,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/veinaritin/homepage.png",
+        "expected": 1,
+        "predicted": 0,
+        "probability": 0.11140884459018707,
+        "cohort": "original_test"
+      },
+      {
+        "file": "phishing/verificaci_n_de_seguridad_de_whatsapp/homepage.png",
+        "expected": 1,
+        "predicted": 1,
+        "probability": 0.9497639536857605,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/princeton_technology_advisors/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.16493548452854156,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/south_plains_college/homepage.png",
+        "expected": 0,
+        "predicted": 1,
+        "probability": 0.8958790302276611,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/south_plains_college/signup.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.13919557631015778,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/kirchhoff_automotive/homepage.png",
+        "expected": 0,
+        "predicted": 1,
+        "probability": 0.8899219632148743,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/ross_on_wye_community_hospital/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.12580052018165588,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/varier/homepage.png",
+        "expected": 0,
+        "predicted": 1,
+        "probability": 0.8452818393707275,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/hospitalsanjuandedios_org_ve/homepage.png",
+        "expected": 0,
+        "predicted": 1,
+        "probability": 0.8790137767791748,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/universidad_thomas_more/homepage.png",
+        "expected": 0,
+        "predicted": 1,
+        "probability": 0.8618446588516235,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/com/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.19249765574932098,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/maine_state_archives/dashboard.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.08192829042673111,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/maine_state_archives/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.20412705838680267,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/maine_state_archives/signup.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.19540631771087646,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/porterville_college/homepage.png",
+        "expected": 0,
+        "predicted": 1,
+        "probability": 0.9216777682304382,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/porterville_college/signup.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.11232220381498337,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/ck/homepage.png",
+        "expected": 0,
+        "predicted": 1,
+        "probability": 0.8070001006126404,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/demo_slot_pragmatic/homepage.png",
+        "expected": 0,
+        "predicted": 1,
+        "probability": 0.7737336158752441,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/centre_spatial_guyanais/homepage.png",
+        "expected": 0,
+        "predicted": 1,
+        "probability": 0.873011589050293,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/presidency_university/dashboard.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.12460514903068542,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/presidency_university/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.08679132908582687,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/asius_technologies/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.10457240790128708,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/design_shapes_the_world/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.18927933275699615,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/design_shapes_the_world/signup.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.4552149772644043,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/the_christ_hospital/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.41643357276916504,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/the_christ_hospital/payment.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.4672542214393616,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/facebook/forgot_password.png",
+        "expected": 0,
+        "predicted": 1,
+        "probability": 0.766986072063446,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/facebook/homepage.png",
+        "expected": 0,
+        "predicted": 1,
+        "probability": 0.5295959711074829,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/facebook/login.png",
+        "expected": 0,
+        "predicted": 1,
+        "probability": 0.6668297052383423,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/die_techniker/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.11148648709058762,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/die_techniker/login.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.15577304363250732,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/mesa_fire_medical_department/dashboard.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.08939026296138763,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/mesa_fire_medical_department/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.1354748159646988,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/dak/homepage.png",
+        "expected": 0,
+        "predicted": 1,
+        "probability": 0.8002724647521973,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/amrf/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.041300855576992035,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/amrf/signup.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.17932771146297455,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/niadynepharma/homepage.png",
+        "expected": 0,
+        "predicted": 1,
+        "probability": 0.9116143584251404,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/business_clients/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.18037083745002747,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/priory/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.12133543193340302,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/priory/payment.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.4815100133419037,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/ba_kent_university_ankara_hospital/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.21764716506004333,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/unipiaget/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.11221475899219513,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/commercial_real_estate_property/homepage.png",
+        "expected": 0,
+        "predicted": 1,
+        "probability": 0.748807966709137,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/financing_solutions/account.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.10769100487232208,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/financing_solutions/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.09843345731496811,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/allergy_clinic_of_tulsa/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.2340160310268402,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/bba/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.11411365866661072,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/acefitness/cart.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.4289714992046356,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/acefitness/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.15306177735328674,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/acefitness/login.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.4359038174152374,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/acefitness/signup.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.09149173647165298,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/peerforward/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.11829332262277603,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/passion_skill_and_high/homepage.png",
+        "expected": 0,
+        "predicted": 1,
+        "probability": 0.5444991588592529,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/global_health/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.09118026494979858,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/baptist_health/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.22800438106060028,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/baptist_health/payment.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.08389171957969666,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/baptist_health/signup.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.08704960346221924,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/mildred_elley/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.35228580236434937,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/rubicon_technology/cart.png",
+        "expected": 0,
+        "predicted": 1,
+        "probability": 0.5450931191444397,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/rubicon_technology/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.29403969645500183,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/st_vincent_s_clinic/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.18016906082630157,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/clark_state_college/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.09289375692605972,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/clark_state_college/signup.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.10387967526912689,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/ministry/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.10491926223039627,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/hyogo_university_of_teacher_education/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.08380059152841568,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/northumbria_healthcare_nhs_foundation_trust/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.15331919491291046,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/northumbria_healthcare_nhs_foundation_trust/signup.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.14254038035869598,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/ep_college_of_education/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.3026864230632782,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/national_bank_of_belgium/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.10672751814126968,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/national_bank_of_belgium/payment.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.11385079473257065,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/lantern_community_services/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.16607096791267395,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/antioch_university_win_one_for_humanity/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.13369543850421906,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/wakefield_hospital/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.23596855998039246,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/archaeology/homepage.png",
+        "expected": 0,
+        "predicted": 1,
+        "probability": 0.8996613621711731,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/universit_d_orl_ans/dashboard.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.11235222965478897,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/universit_d_orl_ans/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.15280655026435852,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/hospitals_clinics_doctors_in_il/homepage.png",
+        "expected": 0,
+        "predicted": 1,
+        "probability": 0.6932287812232971,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/hospitals_clinics_doctors_in_il/login.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.15712381899356842,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/hospitals_clinics_doctors_in_il/payment.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.13942129909992218,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/ecosil_tech/homepage.png",
+        "expected": 0,
+        "predicted": 1,
+        "probability": 0.8535980582237244,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/hun_ren_magyar_kutat_si_h_l_zat/dashboard.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.10837093740701675,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/hun_ren_magyar_kutat_si_h_l_zat/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.15648099780082703,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/microfinance_opportunities_microfinance_opportunities_is_a_globa/forgot_password.png",
+        "expected": 0,
+        "predicted": 1,
+        "probability": 0.816103458404541,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/microfinance_opportunities_microfinance_opportunities_is_a_globa/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.1377541720867157,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/afavh_org/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.24064843356609344,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/gnesin_academy/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.13771618902683258,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/gnesin_academy/payment.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.17554201185703278,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/leamington_spa_hospital/dashboard.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.10108095407485962,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/leamington_spa_hospital/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.07494547218084335,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/leamington_spa_hospital/signup.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.11683107912540436,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/royalty_pharma/homepage.png",
+        "expected": 0,
+        "predicted": 1,
+        "probability": 0.8548325896263123,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/utsunomiya_university/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.2384244054555893,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/agence_de_l_innovation_de_d_fense/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.10967792570590973,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/khsc_kingston_health_sciences_centre/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.19152989983558655,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/healthcare/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.2006860375404358,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/fred_pamela_buffett_cancer_center/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.15107795596122742,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/fred_pamela_buffett_cancer_center/payment.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.22801978886127472,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/clinics_locations/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.11728593707084656,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/mdp_jefferson_patterson_park_and_museum/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.17122657597064972,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/serving_our_community/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.053855255246162415,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/serving_our_community/signup.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.10281563550233841,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/lyrasis/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.17362239956855774,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/mercy_health/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.07550141960382462,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/mercy_health/payment.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.09902872890233994,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/schnellwachsendebaumarten/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.1416000872850418,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/stony_brook_university/homepage.png",
+        "expected": 0,
+        "predicted": 1,
+        "probability": 0.7968679070472717,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/christchurch_city_council/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.08931326866149902,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/christchurch_city_council/login.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.2917616665363312,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/promise_project/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.10564321279525757,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/meisei_university/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.08370695263147354,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/welcome_to_esep_le_berger_institute_unversitaire/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.13306009769439697,
+        "cohort": "original_test"
+      },
+      {
+        "file": "legitimate/privo_technologies/homepage.png",
+        "expected": 0,
+        "predicted": 0,
+        "probability": 0.0844007357954979,
+        "cohort": "original_test"
+      }
+    ]
+  },
+  "dependency_check": "pip check: No broken requirements found.",
+  "fixed": [
+    {
+      "issue": "Windows native access violation when ONNX Runtime is loaded after scikit-learn.",
+      "evidence": "Reproduced in fresh subprocess; isolated VAD regression and real mixed-source videos now pass.",
+      "change": "Run Windows VAD in a bounded child process without loading detector models."
+    },
+    {
+      "issue": "Whisper/CTranslate2 model initialization can terminate a Windows API process after text ML.",
+      "change": "Run Windows Whisper inference in a child process and propagate process failures as explicit API errors."
+    },
+    {
+      "issue": "Missing speech or video data automatically contributed a fabricated 25-point score.",
+      "change": "Keep observed scores separate from insufficient-evidence status; show no overall numeric score when evidence is insufficient."
+    },
+    {
+      "issue": "Old tests expected unreadable trusted sites to be declared safe.",
+      "change": "Assert zero observed risk plus insufficient_evidence, without weakening checks for malicious URLs."
+    },
+    {
+      "issue": "HTTP evaluator fed generated Grad-CAM overlays back as labeled input fixtures.",
+      "change": "Exclude generated explanation images from original fixture evaluation."
+    }
+  ],
+  "limitations": [
+    "Qwen audio and generated video samples are synthetic regression fixtures, not independent field accuracy.",
+    "Image holdout is 174 existing test images, classifier only; accuracy approximately 76.4%, with 23 false positives and 18 false negatives.",
+    "The optional Whisper backend only returned suspicious (32/100) for one police-impersonation sample expected to be high risk; Qwen remains configured as default.",
+    "Google Safe Browsing has no configured API key; success/error contracts were tested with controlled responses, not a live reputation lookup.",
+    "Live Gemini vision call was rejected by automatic approval review because the sample image/OCR upload and destination require explicit authorization; it has not been sent.",
+    "Deepfake biometric identity verification, SPF/DKIM/DMARC verification and attachment malware scanning are outside implemented capabilities."
+  ]
+}

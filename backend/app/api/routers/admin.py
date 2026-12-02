@@ -15,6 +15,7 @@ from backend.app.db.models import (
     User,
 )
 from backend.app.evaluation.benchmark import run_detector_benchmark
+from backend.app.evaluation.research import explanation_summary
 from backend.app.schemas.admin import (
     AiModelRequest,
     ModelEvaluationRequest,
@@ -145,6 +146,7 @@ def list_model_evaluations(
             "false_alarm_rate": row.false_alarm_rate,
             "explanation_usefulness": row.explanation_usefulness,
             "evaluated_at": row.evaluated_at,
+            "provenance": "legacy_unverified",
         }
         for row in rows
     ]
@@ -213,6 +215,8 @@ def run_model_evaluation(
         db.commit()
     return {
         **result,
+        "scope": "Regression suite only; not an independent field evaluation.",
+        "explanation_ratings": explanation_summary(db),
         "runtime": runtime_info(),
         "active_model_id": active_model.id if active_model else None,
         "saved_evaluation_id": saved_evaluation_id,

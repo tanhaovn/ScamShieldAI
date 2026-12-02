@@ -10,13 +10,20 @@ const primaryItems = [
 ];
 
 const adminItems = [
-  { page: "admin-dataset", vi: "Dữ liệu", en: "Dataset", icon: "database" },
-  { page: "admin-models", vi: "Mô hình AI", en: "AI Models", icon: "model" },
-  { page: "admin-evaluations", vi: "Đánh giá", en: "Evaluations", icon: "chart" },
-  { page: "admin-keywords", vi: "Từ khóa", en: "Keywords", icon: "keyword" },
-  { page: "admin-feedback", vi: "Phản hồi", en: "Feedback", icon: "message" },
-  { page: "admin-devices", vi: "Thiết bị", en: "Devices", icon: "location" },
-  { page: "admin-logs", vi: "Nhật ký", en: "Logs", icon: "file" },
+  { id: "accounts", vi: "Quản trị tài khoản", en: "Account administration", icon: "user", children: [
+    { page: "admin-accounts", vi: "Người dùng, SME & phân quyền", en: "Users, SMEs & permissions", icon: "user" },
+    { page: "admin-devices", vi: "Thiết bị truy cập", en: "Access devices", icon: "location" },
+  ] },
+  { id: "data", vi: "Quản trị dữ liệu", en: "Data administration", icon: "database", children: [
+    { page: "admin-models", vi: "Mô hình AI", en: "AI Models", icon: "model" },
+    { page: "admin-evaluations", vi: "Đánh giá mô hình", en: "Model evaluations", icon: "chart" },
+    { page: "admin-logs", vi: "Nhật ký hệ thống", en: "System logs", icon: "file" },
+  ] },
+  { id: "alerts", vi: "Quản trị cảnh báo", en: "Alert administration", icon: "message", children: [
+    { page: "admin-keywords", vi: "Từ khóa cảnh báo", en: "Alert keywords", icon: "keyword" },
+    { page: "admin-feedback", vi: "Phản hồi cảnh báo", en: "Alert feedback", icon: "message" },
+  ] },
+  { page: "admin-dataset", vi: "Bộ dữ liệu huấn luyện AI", en: "AI training datasets", icon: "model" },
 ];
 
 const iconPaths = {
@@ -76,6 +83,25 @@ function NavGroup({ label, items, activePage, navigate, language, mobileAction }
       </nav>
     </section>
   );
+}
+
+function AdminNavigation({ activePage, navigate, language }) {
+  const [expandedGroup, setExpandedGroup] = useState("");
+  const en = language === "en";
+  return <section className="sidebar-group admin-menu-groups">
+    <span className="sidebar-group-label">{en ? "Administration" : "Quản trị hệ thống"}</span>
+    <nav aria-label={en ? "Administration" : "Quản trị hệ thống"}>
+      {adminItems.map((item) => {
+        const active = item.children ? item.children.some((child) => child.page === activePage) : item.page === activePage;
+        const expanded = expandedGroup === item.id;
+        if (!item.children) return <button type="button" key={item.page} className={`sidebar-nav-item${active ? " active" : ""}`} aria-current={active ? "page" : undefined} onClick={() => navigate(item.page)}><NavIcon name={item.icon} /><span>{item[language] || item.vi}</span></button>;
+        return <div className="admin-menu-group" key={item.id}>
+          <button type="button" className={`sidebar-nav-item${active ? " active" : ""}`} aria-expanded={expanded} aria-controls={`admin-menu-${item.id}`} onClick={() => setExpandedGroup(expanded ? "" : item.id)}><NavIcon name={item.icon} /><span>{item[language] || item.vi}</span><span className="admin-menu-chevron" aria-hidden="true">{expanded ? "⌃" : "⌄"}</span></button>
+          <div id={`admin-menu-${item.id}`} className="admin-menu-children" hidden={!expanded}>{item.children.map((child) => <button type="button" key={child.page} className={`sidebar-nav-item${child.page === activePage ? " active" : ""}`} aria-current={child.page === activePage ? "page" : undefined} onClick={() => { setExpandedGroup(""); navigate(child.page); }}><NavIcon name={child.icon} /><span>{child[language] || child.vi}</span></button>)}</div>
+        </div>;
+      })}
+    </nav>
+  </section>;
 }
 
 export default function Navbar({ activePage, navigate, user, onLogout, onLogin, onAdminLogin, language = "vi", preferences }) {
@@ -180,9 +206,7 @@ export default function Navbar({ activePage, navigate, user, onLogout, onLogin, 
           }}
         />
         {isAdmin && (
-          <NavGroup
-            label={isEnglish ? "Administration" : "Quản trị hệ thống"}
-            items={adminItems}
+          <AdminNavigation
             activePage={activePage}
             navigate={goTo}
             language={language}

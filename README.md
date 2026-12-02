@@ -123,6 +123,15 @@ Server chạy tại `http://localhost:8000`. Xem docs tự động (Swagger UI) 
 
 ### 6. Tài khoản khách, người dùng và Admin
 
+- Vai trò Admin có phạm vi quản trị tài khoản, dữ liệu, cảnh báo và bộ dữ liệu
+  huấn luyện AI. Hiện giao diện có dữ liệu huấn luyện, mô hình AI, đánh giá,
+  từ khóa, phản hồi, thiết bị, nhật ký và quản lý tài khoản. Cảnh báo hiện được
+  quản lý qua từ khóa và phản hồi.
+- **Quản trị tài khoản → Người dùng, SME & phân quyền**: tìm/lọc tài khoản,
+  đổi nhóm quyền giữa người dùng cá nhân, doanh nghiệp SME và Admin; khóa/mở khóa.
+  Thay đổi được kiểm tra ở backend, có hiệu lực với cả token đã cấp và ghi vào
+  nhật ký hệ thống. Không thể tự khóa hoặc tự thu hồi quyền Admin đang sử dụng.
+  Quyền thành viên trong từng doanh nghiệp vẫn theo cơ chế thành viên hiện có.
 - Khách có thể kiểm tra ngay, không cần đăng nhập; kết quả lưu bằng `localStorage`
   trên trình duyệt hiện tại.
 - Người dùng có thể đăng ký/đăng nhập. Kết quả ảnh, tin nhắn, URL và PDF sau khi
@@ -146,11 +155,11 @@ Nếu khởi động lỗi, xem thông báo trong cửa sổ và hai file
 Nếu báo `lookup api.trycloudflare.com: no such host`, kiểm tra kết nối và DNS.
 
 Nếu Cloudflare trả `429 ... Tunnelstore request failed` lúc cấp link, script sẽ
-giữ backend chạy và in **Link website LOCAL** để dùng trên máy hiện tại.
+chờ và tự động xin lại link Cloudflare, không mở localhost hay chuyển sang local.
 Script lưu khoảng nghỉ 5 phút tại `runtime/cloudflare-cooldown.json` để tránh
 xin link liên tục; đây không phải cam kết Cloudflare sẽ hết giới hạn sau 5 phút.
-Giữ cửa sổ mở khi dùng local, nhấn Ctrl+C để dừng. Có thể thử chạy lại chế độ
-online sau khoảng nghỉ. Quick Tunnel là link thử nghiệm; dùng Cloudflare Tunnel
+Giữ cửa sổ mở để script tự thử lại, nhấn Ctrl+C để dừng. Trình duyệt chỉ mở
+khi có link HTTPS Cloudflare. Quick Tunnel là link thử nghiệm; dùng Cloudflare Tunnel
 có tài khoản và tên miền cố định nếu cần vận hành ổn định.
 
 ## Test nhanh
@@ -206,12 +215,25 @@ Trình duyệt không đăng nhập/gửi biểu mẫu; POST, iframe, service wo
 WebSocket, WebRTC và WebTransport bị chặn. Mọi HTTP GET đi qua transport ghim IP
 (không dùng kết nối mạng trực tiếp của Chromium), bao gồm chuyển hướng do script.
 Ảnh rộng 1280 px, chiều cao tối đa 2400 px; có thể xem bản lớn bằng cách bấm ảnh.
-Giới hạn 70 request và 24 MB mỗi lượt render, tối đa 2 MB mỗi tài nguyên sau giải nén.
+Giới hạn 120 request và 24 MB mỗi lượt render, tối đa 2 MB mỗi tài nguyên sau giải nén;
+tối đa 4 tài nguyên được tải đồng thời qua transport kiểm tra IP.
+Cookie ẩn danh do JavaScript tạo trong phiên Chromium cách ly được dùng cho các lần
+tải tiếp theo; không sử dụng cookie hoặc phiên đăng nhập của người dùng.
 Website cần đăng nhập, CAPTCHA hoặc API POST có thể hiển thị thiếu nội dung.
 Khi không đọc được trang, kết quả báo chưa đủ dữ liệu và yêu cầu kiểm tra thêm;
 không coi lỗi tải trang hoặc thiếu cảnh báo là bằng chứng an toàn.
+Lỗi tải trang không tự cộng điểm 25 hay 8. Khi thiếu nội dung và chưa có dấu hiệu
+rủi ro đủ mạnh, giao diện hiển thị “Chưa đủ dữ liệu” thay điểm số tổng thể.
+Link PDF, ảnh, JSON và tệp được phân loại riêng; không giả định mọi URL có giao diện HTML.
 
 ### Kiểm tra âm thanh và video
+
+Trên Windows, nhận diện vùng lời nói dùng ONNX trong tiến trình cách ly để tránh
+lỗi DLL khi người dùng đã chạy mô hình văn bản/ảnh trước đó. Backend Whisper cũng
+chạy trong tiến trình riêng; Qwen3-ASR vẫn được giữ cache trong backend. Nếu runtime
+phụ lỗi, API trả lỗi xử lý thay vì để lỗi native làm dừng toàn bộ máy chủ.
+Thiếu lời nói hoặc thiếu khung hình không tự cộng 25 điểm: nếu chưa có bằng chứng
+rủi ro đáng kể, kết quả hiển thị “Chưa đủ dữ liệu” và yêu cầu xác minh thêm.
 
 Tab **Âm thanh & Video** nhận MP3, WAV, M4A, MP4, MOV, WEBM, OGG, FLAC, MKV,
 tối đa 30 MB và 3 phút. API `POST /check-media` nhận multipart `file`.
@@ -306,6 +328,54 @@ Pytest dùng database và thư mục upload riêng trong
 GitHub Actions kiểm tra backend, frontend và build frontend mỗi lần push hoặc mở
 pull request. Dockerfile đóng gói backend, frontend đã build, model và OCR trong
 cùng một ứng dụng; `render.yaml` khai báo dịch vụ cùng PostgreSQL.
+
+## Đánh giá phục vụ nghiên cứu
+
+Vào **Quản trị dữ liệu → Đánh giá mô hình**:
+
+- **Explanation Usefulness** lấy từ phiếu chấm 1–5 thật của người dùng đã đăng
+  nhập trên lượt kiểm tra thuộc tài khoản đó. Có điểm trung bình, phân bố, số
+  người/lượt kiểm tra và điểm chuẩn hóa `(trung bình − 1) / 4`. Chưa có phiếu
+  thì hiển thị chưa có đánh giá. Đây là phản hồi tự nguyện gộp nhiều phiên bản,
+  chưa phải thí nghiệm người dùng có kiểm soát và không tự gắn với model cụ thể.
+- **Báo cáo nghiên cứu** nhập dự đoán từng mẫu, tính lại Macro-F1, Recall,
+  False Alarm Rate, ma trận nhầm lẫn và chỉ số từng lớp. Lưu nguồn, dấu vân tay
+  dữ liệu/dự đoán, phiên bản do bên tạo báo cáo cung cấp và xuất JSON đầy đủ.
+- **13 ca hồi quy** vẫn chạy riêng. Số liệu cũ/nhập tay được gắn là tham chiếu
+  chưa xác minh; script seed không còn tạo điểm giải thích hoặc lịch sử giả.
+
+Chạy pipeline văn bản/URL trên CSV có nhãn (không huấn luyện hoặc chỉnh ngưỡng):
+
+```powershell
+.venv\Scripts\python.exe scripts/run_research_evaluation.py `
+  --dataset datasets/vietnamese_sms/test.csv `
+  --training-dataset datasets/vietnamese_sms/train.csv `
+  --source "Vietnamese SMS synthetic test split" `
+  --provenance synthetic_fixture `
+  --out reports/research-sms-predictions.json
+```
+
+Nhập **research-sms-predictions.json** vào trang Admin. File `.report.json`
+đi kèm là báo cáo đọc trực tiếp, không phải tệp nhập. CSV yêu cầu `split=test`,
+`content` hoặc `message`/`url`, nhãn `expected`/`label`/`label_id`; nên có `id`,
+`source`, `origin`, `kind` (text/url). Nhãn nhị phân: 0/legitimate/an_toan và
+1/scam/phishing/nguy_hiem. Thêm `--label-scheme three_class` khi có nhãn đủ ba
+mức an_toan/nghi_ngo/nguy_hiem. Binary gộp nghi_ngo và nguy_hiem thành cảnh báo.
+Recall = TP/(TP+FN); FAR = FP/(FP+TN). Thiếu mẫu số hoặc thiếu một lớp nhãn thật
+để tính Macro-F1 thì báo chưa xác định, không biến thành 0%.
+
+Script từ chối mẫu trùng và trùng nội dung chuẩn hóa với CSV huấn luyện được
+cung cấp; kiểm tra này không loại trừ gần trùng hoặc rò rỉ theo nguồn. Dữ liệu
+SMS sẵn có là tổng hợp, không chứng minh hiệu quả ngoài thực tế. Với dữ liệu
+ngoài dùng `external_unverified` hoặc `declared_holdout`; hệ thống không tự xác
+nhận tính độc lập. Cần giữ tập test tách khỏi việc điều chỉnh mô hình/quy tắc.
+
+Các pipeline ảnh/tài liệu/media có thể xuất dự đoán theo schema API
+`POST /research-evaluations`: dataset_name, source, provenance, label_scheme,
+detector_version và cases gồm id, kind, expected, predicted, source,
+sample_sha256 (SHA-256 nội dung mẫu). API không nhận điểm tổng hợp nhập sẵn;
+chỉ lưu nhãn và hash, không lưu nội dung mẫu thô. Chi tiết định dạng có trong
+`/docs`. Cơ chế này không tự chạy pipeline ảnh/tài liệu/media từ CSV.
 
 ## Về phần "kiểm tra ảnh giả mạo" (visual forensics)
 
@@ -454,13 +524,7 @@ Model ResNet18 ảnh không được chia ngẫu nhiên từng file. Các ảnh 
 cùng template phải nằm trong đúng một split; nếu không, ảnh biến thể của cùng một
 mẫu có thể lọt vào test và làm metric tăng giả tạo.
 
-Tạo manifest mẫu từ thư mục ảnh:
-
-```bash
-python -m backend.app.ai.prepare_image_manifest --dataset phishing_dataset
-```
-
-Sau đó điền `phishing_dataset/manifest.csv` với các cột:
+Chuẩn bị `phishing_dataset/manifest.csv` với các cột:
 
 ```text
 path,label,source,template_id,split
@@ -473,7 +537,7 @@ path,label,source,template_id,split
   một template phải dùng cùng mã.
 - `split`: chỉ dùng `train`, `validation`, hoặc `test`.
 
-Huấn luyện:
+Huấn luyện lại đầu phân loại từ checkpoint ResNet18 cục bộ (không tải model):
 
 ```bash
 python -m backend.app.ai.train_image_model \
@@ -481,11 +545,54 @@ python -m backend.app.ai.train_image_model \
   --manifest phishing_dataset/manifest.csv
 ```
 
-Script sẽ dừng nếu có hash ảnh trùng giữa các split hoặc một cặp
-`source/template_id` xuất hiện ở nhiều split. Augmentation chỉ chạy trên train;
-validation/test giữ nguyên phân phối ảnh. Model được chọn theo `validation_macro_f1`
-và lưu thêm `models/phishing_resnet18.metrics.json` gồm macro-F1, balanced accuracy
-và confusion matrix trên test độc lập.
+Script thử preprocessing và regularization, chỉ fit trên train và chọn theo
+`validation_macro_f1`. Script từ chối source/template đi qua nhiều split và hash
+ảnh trùng giữa train/validation; không mở ảnh test để chọn model. Kết quả nằm ở
+`.codex-work/image-model-upgrade/candidate.pt` và `.metrics.json`, chưa thay model đang dùng.
+
+Tinh chỉnh thêm khối cuối của mạng và hiệu chuẩn confidence trên validation:
+
+```bash
+python -m backend.app.ai.train_image_model --finetune-only --epochs 4 \
+  --checkpoint .codex-work/image-model-upgrade/candidate.pt \
+  --out .codex-work/image-model-upgrade/finetuned.pt
+```
+
+Sau khi chốt model bằng validation, đánh giá một lần trên test:
+
+```bash
+python scripts/evaluate_image_holdout.py \
+  --checkpoint .codex-work/image-model-upgrade/finetuned.pt \
+  --out .codex-work/image-model-upgrade/holdout.json
+```
+
+Chỉ áp dụng sau khi so sánh với baseline và chạy kiểm thử pipeline/Grad-CAM.
+Checkpoint chứa preprocessing và temperature để huấn luyện và suy luận dùng cùng
+cấu hình. Giữ bản sao `models/phishing_resnet18.pt` trước khi thay model.
+
+Có thể thử đầu phân loại RBF trên đặc trưng ResNet18 đã đóng băng:
+
+```bash
+python -m backend.app.ai.train_image_model --rbf-only \
+  --out .codex-work/image-model-upgrade/rbf.pt
+```
+
+Đầu RBF được xuất thành phép tính Torch khả vi, nên Grad-CAM vẫn giải thích
+đúng đầu ra đang dùng để phân loại. Regularization, gamma và temperature chỉ
+được chọn trên validation. Không đổi ngưỡng bằng kết quả test.
+
+Để thử bổ sung ảnh hợp lệ chưa dùng, đồng thời giữ riêng 100 ảnh đo báo nhầm:
+
+```bash
+python scripts/expand_image_training_data.py
+python -m backend.app.ai.train_image_model --rbf-only \
+  --manifest .codex-work/image-model-upgrade/expanded.csv \
+  --out .codex-work/image-model-upgrade/rbf-expanded.pt
+```
+
+Manifest mở rộng giữ nguyên các split cũ, loại hash trùng và tách thêm theo
+thư mục template. Nhóm test bổ sung chỉ có ảnh hợp lệ nên chỉ đo được báo nhầm;
+script đánh giá trả riêng kết quả nhóm cũ và nhóm bổ sung bằng `--manifest`.
 
 Thiết kế này giúp đo khả năng tổng quát hóa sang nguồn/template chưa thấy, nhưng
 không đảm bảo model tự “suy nghĩ” như con người. Model chỉ có thể học các tín hiệu
