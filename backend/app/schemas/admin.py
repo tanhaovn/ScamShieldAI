@@ -11,6 +11,11 @@ class TrainingDatasetRequest(BaseModel):
     is_verified: bool = False
 
 
+class TrainingDatasetReviewRequest(BaseModel):
+    is_anonymized: bool | None = None
+    is_verified: bool | None = None
+
+
 class AiModelRequest(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     version_name: str = Field(min_length=1, max_length=100)

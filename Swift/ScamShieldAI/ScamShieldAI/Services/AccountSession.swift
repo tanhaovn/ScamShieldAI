@@ -35,6 +35,16 @@ final class AccountSession {
         try completeSignIn(response)
     }
 
+    func register(account: String, password: String, fullName: String) async throws {
+        let payload = [
+            "email": account.trimmingCharacters(in: .whitespacesAndNewlines),
+            "password": password,
+            "full_name": fullName.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        ]
+        let data = try await send(path: "/register", method: "POST", payload: payload, authenticated: false)
+        try completeSignIn(JSONDecoder().decode(LoginResponse.self, from: data))
+    }
+
     func updateProfile(fullName: String) async throws {
         let normalized = fullName.split(whereSeparator: \.isWhitespace).joined(separator: " ")
         let data = try await send(path: "/me", method: "PATCH", payload: ["full_name": normalized])
@@ -84,6 +94,14 @@ final class AccountSession {
 
     func post(path: String, payload: [String: Any] = [:]) async throws -> [String: Any] {
         let data = try await send(path: path, method: "POST", payload: payload)
+        guard let object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            throw APIError.invalidResponse
+        }
+        return object
+    }
+
+    func patch(path: String, payload: [String: Any]) async throws -> [String: Any] {
+        let data = try await send(path: path, method: "PATCH", payload: payload)
         guard let object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             throw APIError.invalidResponse
         }

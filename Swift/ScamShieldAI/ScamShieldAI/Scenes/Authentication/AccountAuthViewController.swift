@@ -1,8 +1,11 @@
 import UIKit
 
-/// Sign in to an existing standard account using the same API as the web app.
+/// Sign in or register a standard account using the same API as the web app.
 final class AccountAuthViewController: UIViewController, UITextFieldDelegate {
     private let scrollView = UIScrollView()
+    private let modeControl = UISegmentedControl(items: [L10n.choose("Đăng nhập", "Sign in"), L10n.choose("Đăng ký", "Register")])
+    private let nameField = UITextField()
+    private var nameRow: UIStackView?
     private let emailField = UITextField()
     private let passwordField = UITextField()
     private let errorLabel = UILabel()
@@ -65,6 +68,18 @@ final class AccountAuthViewController: UIViewController, UITextFieldDelegate {
         let card = CardView()
         card.addSubview(form)
 
+        modeControl.selectedSegmentIndex = 0
+        modeControl.accessibilityIdentifier = "account.auth.mode"
+        modeControl.addTarget(self, action: #selector(changeMode), for: .valueChanged)
+        let fullNameRow = fieldRow(L10n.choose("Tên hiển thị", "Display name"), field: nameField,
+                                   placeholder: L10n.choose("Tên của bạn", "Your name"), contentType: .name)
+        nameField.autocapitalizationType = .words
+        nameField.returnKeyType = .next
+        nameField.delegate = self
+        nameField.accessibilityIdentifier = "account.register.name"
+        nameRow = fullNameRow
+        fullNameRow.isHidden = true
+
         let emailRow = fieldRow(L10n.choose("Email", "Email"), field: emailField,
                                 placeholder: "you@example.com", contentType: .username)
         emailField.keyboardType = .emailAddress
@@ -92,7 +107,7 @@ final class AccountAuthViewController: UIViewController, UITextFieldDelegate {
         submitButton.setTitle(L10n.choose("Đăng nhập", "Sign in"), for: .normal)
         submitButton.addTarget(self, action: #selector(submit), for: .touchUpInside)
 
-        [emailRow, passwordRow, errorLabel, submitButton].forEach(form.addArrangedSubview)
+        [modeControl, fullNameRow, emailRow, passwordRow, errorLabel, submitButton].forEach(form.addArrangedSubview)
         [hero, card].forEach(stack.addArrangedSubview)
         NSLayoutConstraint.activate([
             scrollView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
@@ -143,23 +158,37 @@ final class AccountAuthViewController: UIViewController, UITextFieldDelegate {
     }
 
     @objc private func revealFocusedField() {
-        guard let field = [emailField, passwordField].first(where: \.isFirstResponder) else { return }
+        guard let field = [nameField, emailField, passwordField].first(where: \.isFirstResponder) else { return }
         view.layoutIfNeeded()
         scrollView.scrollRectToVisible(field.convert(field.bounds, to: scrollView).insetBy(dx: 0, dy: -16), animated: true)
     }
 
     func textFieldShouldReturn(_ textField: UITextField) -> Bool {
-        if textField === emailField { passwordField.becomeFirstResponder() }
+        if textField === nameField { emailField.becomeFirstResponder() }
+        else if textField === emailField { passwordField.becomeFirstResponder() }
         else { submit() }
         return true
+    }
+
+    @objc private func changeMode() {
+        nameRow?.isHidden = modeControl.selectedSegmentIndex == 0
+        passwordField.textContentType = modeControl.selectedSegmentIndex == 0 ? .password : .newPassword
+        submitButton.setTitle(modeControl.selectedSegmentIndex == 0
+            ? L10n.choose("Đăng nhập", "Sign in") : L10n.choose("Tạo tài khoản", "Create account"), for: .normal)
+        errorLabel.isHidden = true
+        view.endEditing(true)
     }
 
     @objc private func submit() {
         let account = emailField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let password = passwordField.text ?? ""
+        let registering = modeControl.selectedSegmentIndex == 1
+        let fullName = nameField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard account.contains("@"), !account.hasPrefix("@"), !account.hasSuffix("@"),
-              !password.isEmpty else {
-            errorLabel.text = L10n.choose("Nhập email và mật khẩu hợp lệ.", "Enter a valid email and password.")
+              (registering ? password.count >= 8 && password.count <= 128 && fullName.count >= 2 : !password.isEmpty) else {
+            errorLabel.text = registering
+                ? L10n.choose("Nhập tên ít nhất 2 ký tự, email và mật khẩu từ 8 ký tự.", "Enter a name of at least 2 characters, an email and a password of at least 8 characters.")
+                : L10n.choose("Nhập email và mật khẩu hợp lệ.", "Enter a valid email and password.")
             errorLabel.isHidden = false
             return
         }
@@ -169,7 +198,11 @@ final class AccountAuthViewController: UIViewController, UITextFieldDelegate {
         Task { [weak self] in
             guard let self else { return }
             do {
-                try await AccountSession.shared.signIn(account: account, password: password)
+                if registering {
+                    try await AccountSession.shared.register(account: account, password: password, fullName: fullName)
+                } else {
+                    try await AccountSession.shared.signIn(account: account, password: password)
+                }
                 passwordField.text = nil
                 navigationController?.popViewController(animated: true)
             } catch {

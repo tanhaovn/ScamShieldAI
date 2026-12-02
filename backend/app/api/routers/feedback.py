@@ -3,11 +3,29 @@ from sqlalchemy.orm import Session
 
 from backend.app.api.dependencies import get_current_user
 from backend.app.db.database import get_db
-from backend.app.db.models import ScanFeedback, ScanHistory, User
+from backend.app.db.models import ScanFeedback, ScanHistory, SystemActivityLog, User
+from backend.app.schemas.admin import FeedbackReviewUpdateRequest
 from backend.app.schemas.scan import ScanFeedbackRequest
 
 
 router = APIRouter(tags=["Feedback"])
+
+
+@router.patch("/scan-feedback/{feedback_id}")
+def review_scan_feedback(
+    feedback_id: int, payload: FeedbackReviewUpdateRequest,
+    current_user: User = Depends(get_current_user), db: Session = Depends(get_db),
+):
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Chỉ admin mới được duyệt phản hồi")
+    feedback = db.get(ScanFeedback, feedback_id)
+    if feedback is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy phản hồi")
+    feedback.review_status = payload.review_status
+    db.add(SystemActivityLog(admin_id=current_user.id, action_type="review_feedback",
+                             description=f"Feedback #{feedback_id}: {payload.review_status}"))
+    db.commit()
+    return {"id": feedback.id, "review_status": feedback.review_status}
 
 
 @router.post("/scan-feedback", status_code=201)

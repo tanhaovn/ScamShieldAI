@@ -16,17 +16,59 @@ from backend.app.db.models import (
 )
 from backend.app.evaluation.benchmark import run_detector_benchmark
 from backend.app.schemas.admin import (
+    AdminUserUpdateRequest,
     AiModelRequest,
     ModelEvaluationRequest,
     ScamKeywordRequest,
     SystemLogRequest,
     TrainingDatasetRequest,
+    TrainingDatasetReviewRequest,
 )
 from backend.app.services.analysis import analyze_content_payload
 from backend.app.services.runtime import GIT_COMMIT, runtime_info
 
 
 router = APIRouter(tags=["Administration"])
+
+
+def _admin_user_row(user: User) -> dict:
+    return {
+        "id": user.id, "email": user.email, "full_name": user.full_name,
+        "role": user.role, "is_active": user.is_active, "created_at": user.created_at,
+    }
+
+
+@router.get("/admin/users")
+def list_admin_users(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Chỉ admin mới được xem tài khoản")
+    return [_admin_user_row(user) for user in db.query(User).order_by(User.id.desc()).all()]
+
+
+@router.patch("/admin/users/{user_id}")
+def update_admin_user(
+    user_id: int, payload: AdminUserUpdateRequest,
+    current_user: User = Depends(get_current_user), db: Session = Depends(get_db),
+):
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Chỉ admin mới được quản lý tài khoản")
+    target = db.get(User, user_id)
+    if target is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy tài khoản")
+    if target.id == current_user.id:
+        raise HTTPException(status_code=400, detail="Không thể tự thay đổi quyền hoặc khóa tài khoản đang dùng")
+    changes = payload.model_dump(exclude_unset=True)
+    if not changes or any(value is None for value in changes.values()):
+        raise HTTPException(status_code=422, detail="Chưa có thay đổi nào")
+    for key, value in changes.items():
+        setattr(target, key, value)
+    db.add(SystemActivityLog(
+        admin_id=current_user.id, action_type="update_user",
+        description=f"User #{target.id}: " + ", ".join(f"{key}={value}" for key, value in changes.items()),
+    ))
+    db.commit()
+    db.refresh(target)
+    return _admin_user_row(target)
 
 
 @router.get("/scam-categories")
@@ -87,6 +129,27 @@ def create_training_dataset(
     db.commit()
     db.refresh(dataset)
     return {"id": dataset.id, "image_url": dataset.image_url}
+
+
+@router.patch("/training-dataset/{dataset_id}")
+def review_training_dataset(
+    dataset_id: int, payload: TrainingDatasetReviewRequest,
+    current_user: User = Depends(get_current_user), db: Session = Depends(get_db),
+):
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Chỉ admin mới được quản lý dataset")
+    dataset = db.get(TrainingDataset, dataset_id)
+    if dataset is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy mẫu dữ liệu")
+    changes = payload.model_dump(exclude_unset=True)
+    if not changes or any(value is None for value in changes.values()):
+        raise HTTPException(status_code=422, detail="Chưa có thay đổi hợp lệ")
+    for key, value in changes.items():
+        setattr(dataset, key, value)
+    db.add(SystemActivityLog(admin_id=current_user.id, action_type="review_dataset",
+                             description=f"Dataset #{dataset_id}: {changes}"))
+    db.commit()
+    return {"id": dataset.id, "is_anonymized": dataset.is_anonymized, "is_verified": dataset.is_verified}
 
 
 @router.get("/ai-models")

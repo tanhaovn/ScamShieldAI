@@ -2,11 +2,12 @@ import MapKit
 import UIKit
 
 enum AdminSection: String, CaseIterable {
-    case history, dataset, models, evaluations, keywords, feedback, devices, logs
+    case history, accounts, dataset, models, evaluations, keywords, feedback, devices, logs
 
     var title: String {
         switch self {
         case .history: return L10n.choose("Lịch sử kiểm tra", "Check history")
+        case .accounts: return L10n.choose("Tài khoản", "Accounts")
         case .dataset: return L10n.choose("Dữ liệu huấn luyện", "Training dataset")
         case .models: return L10n.choose("Mô hình AI", "AI models")
         case .evaluations: return L10n.choose("Đánh giá mô hình", "Model evaluations")
@@ -20,6 +21,7 @@ enum AdminSection: String, CaseIterable {
     var subtitle: String {
         switch self {
         case .history: return L10n.choose("Lượt quét tài khoản và trên thiết bị", "Account and device scans")
+        case .accounts: return L10n.choose("Vai trò và trạng thái truy cập", "Roles and access status")
         case .dataset: return L10n.choose("Quản lý mẫu huấn luyện", "Manage training samples")
         case .models: return L10n.choose("Phiên bản và trạng thái", "Versions and status")
         case .evaluations: return L10n.choose("Chất lượng bộ phát hiện", "Detector quality")
@@ -33,6 +35,7 @@ enum AdminSection: String, CaseIterable {
     var symbol: String {
         switch self {
         case .history: return "clock.arrow.circlepath"
+        case .accounts: return "person.2.shield.checkmark"
         case .dataset: return "square.stack.3d.up"
         case .models: return "cube.transparent"
         case .evaluations: return "chart.bar.xaxis"
@@ -46,6 +49,7 @@ enum AdminSection: String, CaseIterable {
     var path: String {
         switch self {
         case .history: return "/scan-history"
+        case .accounts: return "/admin/users"
         case .dataset: return "/training-dataset"
         case .models: return "/ai-models"
         case .evaluations: return "/model-evaluations"
@@ -276,6 +280,14 @@ final class AdminSectionViewController: UIViewController, UITableViewDataSource,
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         let record = records[indexPath.row]
+        if section == .accounts {
+            showAccountActions(record.values)
+            return
+        }
+        if section == .dataset || section == .feedback {
+            showReviewActions(record.values)
+            return
+        }
         if let item = record.historyItem {
             navigationController?.pushViewController(HistoryDetailViewController(item: item), animated: true)
         } else {
@@ -283,9 +295,106 @@ final class AdminSectionViewController: UIViewController, UITableViewDataSource,
         }
     }
 
+    private func showAccountActions(_ row: [String: Any]) {
+        guard let id = row["id"] as? Int else { return }
+        let title = string(row["email"])
+        if id == session.user?.id {
+            navigationController?.pushViewController(AdminRecordDetailViewController(title: title, values: row), animated: true)
+            return
+        }
+        let active = (row["is_active"] as? Bool) == true
+        let isAdmin = (row["role"] as? String) == "admin"
+        let alert = UIAlertController(title: title,
+                                      message: L10n.choose("Chọn thay đổi quyền truy cập tài khoản.", "Choose an account access change."),
+                                      preferredStyle: .alert)
+        let accessTitle = active ? L10n.choose("Khóa tài khoản", "Lock account") : L10n.choose("Mở khóa tài khoản", "Unlock account")
+        alert.addAction(UIAlertAction(title: accessTitle, style: .default) { [weak self] _ in
+            self?.confirmAccountChange(id: id, title: accessTitle, payload: ["is_active": !active])
+        })
+        let roleTitle = isAdmin ? L10n.choose("Chuyển thành người dùng", "Set as user") : L10n.choose("Cấp quyền Admin", "Grant Admin access")
+        alert.addAction(UIAlertAction(title: roleTitle, style: .default) { [weak self] _ in
+            self?.confirmAccountChange(id: id, title: roleTitle, payload: ["role": isAdmin ? "user" : "admin"])
+        })
+        alert.addAction(UIAlertAction(title: L10n.choose("Xem chi tiết", "View details"), style: .default) { [weak self] _ in
+            self?.navigationController?.pushViewController(AdminRecordDetailViewController(title: title, values: row), animated: true)
+        })
+        alert.addAction(UIAlertAction(title: L10n.choose("Hủy", "Cancel"), style: .cancel))
+        present(alert, animated: true)
+    }
+
+    private func showReviewActions(_ row: [String: Any]) {
+        guard let id = row["id"] as? Int else { return }
+        let title = recordTitle(row)
+        let alert = UIAlertController(title: title,
+            message: L10n.choose("Cập nhật trạng thái trên máy chủ.", "Update the status on the server."),
+            preferredStyle: .alert)
+        if section == .dataset {
+            let anonymized = (row["is_anonymized"] as? Bool) == true
+            let verified = (row["is_verified"] as? Bool) == true
+            let anonymizeTitle = anonymized ? L10n.choose("Bỏ đánh dấu ẩn danh", "Mark as not anonymized") : L10n.choose("Đã ẩn danh", "Mark anonymized")
+            alert.addAction(UIAlertAction(title: anonymizeTitle, style: .default) { [weak self] _ in
+                self?.confirmReview(path: "/training-dataset/\(id)", title: anonymizeTitle, payload: ["is_anonymized": !anonymized])
+            })
+            let verifyTitle = verified ? L10n.choose("Bỏ xác minh", "Remove verification") : L10n.choose("Xác minh mẫu", "Verify sample")
+            alert.addAction(UIAlertAction(title: verifyTitle, style: .default) { [weak self] _ in
+                self?.confirmReview(path: "/training-dataset/\(id)", title: verifyTitle, payload: ["is_verified": !verified])
+            })
+        } else {
+            for (status, label) in [
+                ("verified", L10n.choose("Đã xác minh", "Verified")),
+                ("dismissed", L10n.choose("Bỏ qua", "Dismissed")),
+                ("pending", L10n.choose("Chờ xử lý", "Pending"))
+            ] {
+                alert.addAction(UIAlertAction(title: label, style: .default) { [weak self] _ in
+                    self?.confirmReview(path: "/scan-feedback/\(id)", title: label, payload: ["review_status": status])
+                })
+            }
+        }
+        alert.addAction(UIAlertAction(title: L10n.choose("Xem chi tiết", "View details"), style: .default) { [weak self] _ in
+            self?.navigationController?.pushViewController(AdminRecordDetailViewController(title: title, values: row), animated: true)
+        })
+        alert.addAction(UIAlertAction(title: L10n.choose("Hủy", "Cancel"), style: .cancel))
+        present(alert, animated: true)
+    }
+
+    private func confirmReview(path: String, title: String, payload: [String: Any]) {
+        let alert = UIAlertController(title: title, message: L10n.choose("Xác nhận lưu thay đổi?", "Save this change?"), preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: L10n.choose("Hủy", "Cancel"), style: .cancel))
+        alert.addAction(UIAlertAction(title: L10n.choose("Lưu", "Save"), style: .default) { [weak self] _ in
+            guard let self else { return }
+            Task {
+                do {
+                    _ = try await self.session.patch(path: path, payload: payload)
+                    self.loadRows()
+                } catch { self.showError(error.localizedDescription) }
+            }
+        })
+        present(alert, animated: true)
+    }
+
+    private func confirmAccountChange(id: Int, title: String, payload: [String: Any]) {
+        let confirmation = UIAlertController(title: title,
+            message: L10n.choose("Thay đổi này có hiệu lực ngay trên máy chủ.", "This change takes effect immediately on the server."),
+            preferredStyle: .alert)
+        confirmation.addAction(UIAlertAction(title: L10n.choose("Hủy", "Cancel"), style: .cancel))
+        confirmation.addAction(UIAlertAction(title: L10n.choose("Xác nhận", "Confirm"), style: .default) { [weak self] _ in
+            guard let self else { return }
+            Task {
+                do {
+                    _ = try await self.session.patch(path: "/admin/users/\(id)", payload: payload)
+                    self.loadRows()
+                } catch {
+                    self.showError(error.localizedDescription)
+                }
+            }
+        })
+        present(confirmation, animated: true)
+    }
+
     private func recordTitle(_ row: [String: Any]) -> String {
         switch section {
         case .history: return string(row["original_filename"], fallback: L10n.choose("Ảnh đã kiểm tra", "Checked image"))
+        case .accounts: return string(row["full_name"], fallback: string(row["email"]))
         case .dataset: return string(row["image_url"], fallback: "Dataset #\(string(row["id"]))")
         case .models: return string(row["version_name"])
         case .evaluations: return "Model #\(string(row["ai_model_id"])) · F1 \(percent(row["macro_f1"]))"
@@ -304,11 +413,14 @@ final class AdminSectionViewController: UIViewController, UITableViewDataSource,
             let location = (row["storage"] as? String) == "device"
                 ? L10n.choose("Trên iPhone", "On iPhone") : L10n.choose("Máy chủ", "Server")
             return "\(string(row["risk_score"])) / 100 · \(level) · \(location)"
-        case .dataset: return "#\(string(row["id"])) · \(string(row["created_at"]))"
+        case .accounts:
+            let active = (row["is_active"] as? Bool) == true
+            return "\(string(row["email"])) · \(string(row["role"])) · \(active ? L10n.choose("Đang hoạt động", "Active") : L10n.choose("Đã khóa", "Locked"))"
+        case .dataset: return "#\(string(row["id"])) · \(string(row["created_at"])) · \(string(row["is_anonymized"])) / \(string(row["is_verified"]))"
         case .models: return "\(string(row["description"])) · \(string(row["is_active"]))"
         case .evaluations: return "Recall \(percent(row["recall"])) · FAR \(percent(row["false_alarm_rate"]))"
         case .keywords: return "\(string(row["category"])) · +\(string(row["weight"]))"
-        case .feedback: return "\(string(row["verdict"])) · \(string(row["risk_score"])) / 100"
+        case .feedback: return "\(string(row["verdict"])) · \(string(row["risk_score"])) / 100 · \(string(row["review_status"]))"
         case .devices: return "\(string(row["platform"])) · \(string(row["browser"])) · \(string(row["visit_count"])) lượt"
         case .logs: return "\(string(row["description"])) · \(string(row["created_at"]))"
         }
