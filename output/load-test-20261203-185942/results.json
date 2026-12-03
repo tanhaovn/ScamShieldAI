@@ -1,0 +1,2624 @@
+{
+  "metadata": {
+    "started_utc": "2026-12-03T11:59:42.218285+00:00",
+    "cpu_logical": 20,
+    "ram_gb": 7.71,
+    "initial_available_mb": 724.8,
+    "workers": 1,
+    "database": "disposable SQLite",
+    "authenticated": false,
+    "levels": [
+      10,
+      25,
+      50,
+      100
+    ],
+    "request_timeout_seconds": 180,
+    "gemini_enabled": true,
+    "vlm_enabled": "true",
+    "speech_backend": "qwen3-onnx",
+    "admission_only": false,
+    "skip_baseline": false,
+    "url_target": "https://example.com",
+    "method": "Single synchronized burst, 1 request per user; page includes HTML+JS+CSS. Baseline n=1. Media p95 is admission latency; completion measured separately.",
+    "scope": "Loopback real HTTP backend, no inference mocks. Independent fresh backend per scenario. URL target is own ngrok-hosted synthetic page, if configured. No browser rendering/user think time/authentication/soak test."
+  },
+  "waves": [
+    {
+      "summary": {
+        "scenario": "url",
+        "users": 1,
+        "elapsed_seconds": 4.036,
+        "ok": 1,
+        "http_429": 0,
+        "http_5xx": 0,
+        "transport_errors": 0,
+        "p50_seconds": 4.036,
+        "p95_seconds": 4.036,
+        "max_seconds": 4.036,
+        "throughput_per_second": 0.248,
+        "full_url_analysis": 0,
+        "jobs_completed": null,
+        "jobs_failed": null,
+        "job_completion_p95_seconds": null,
+        "resource_guard": "",
+        "peak_rss_mb": 211.6,
+        "peak_cpu_core_percent": 94.2,
+        "min_available_mb": 781.3
+      },
+      "requests": [
+        {
+          "user": 0,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "partial",
+          "note": "Không xác minh được chứng chỉ bảo mật HTTPS của website nên hệ thống đã chặn truy cập để bảo vệ bạn.",
+          "full_analysis": false,
+          "response_seconds": 4.036
+        }
+      ]
+    },
+    {
+      "summary": {
+        "scenario": "url",
+        "users": 10,
+        "elapsed_seconds": 0.574,
+        "ok": 10,
+        "http_429": 0,
+        "http_5xx": 0,
+        "transport_errors": 0,
+        "p50_seconds": 0.559,
+        "p95_seconds": 0.563,
+        "max_seconds": 0.563,
+        "throughput_per_second": 17.419,
+        "full_url_analysis": 0,
+        "jobs_completed": null,
+        "jobs_failed": null,
+        "job_completion_p95_seconds": null,
+        "resource_guard": "",
+        "peak_rss_mb": 214.9,
+        "peak_cpu_core_percent": 9.1,
+        "min_available_mb": 893.1
+      },
+      "requests": [
+        {
+          "user": 0,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 0.561
+        },
+        {
+          "user": 1,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 0.558
+        },
+        {
+          "user": 2,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 0.563
+        },
+        {
+          "user": 3,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 0.551
+        },
+        {
+          "user": 4,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 0.518
+        },
+        {
+          "user": 5,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 0.56
+        },
+        {
+          "user": 6,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "partial",
+          "note": "Không xác minh được chứng chỉ bảo mật HTTPS của website nên hệ thống đã chặn truy cập để bảo vệ bạn.",
+          "full_analysis": false,
+          "response_seconds": 0.562
+        },
+        {
+          "user": 7,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "partial",
+          "note": "Không xác minh được chứng chỉ bảo mật HTTPS của website nên hệ thống đã chặn truy cập để bảo vệ bạn.",
+          "full_analysis": false,
+          "response_seconds": 0.563
+        },
+        {
+          "user": 8,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 0.543
+        },
+        {
+          "user": 9,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 0.55
+        }
+      ]
+    },
+    {
+      "summary": {
+        "scenario": "url",
+        "users": 25,
+        "elapsed_seconds": 0.894,
+        "ok": 25,
+        "http_429": 0,
+        "http_5xx": 0,
+        "transport_errors": 0,
+        "p50_seconds": 0.84,
+        "p95_seconds": 0.879,
+        "max_seconds": 0.888,
+        "throughput_per_second": 27.972,
+        "full_url_analysis": 0,
+        "jobs_completed": null,
+        "jobs_failed": null,
+        "job_completion_p95_seconds": null,
+        "resource_guard": "",
+        "peak_rss_mb": 224.1,
+        "peak_cpu_core_percent": 179.5,
+        "min_available_mb": 863.4
+      },
+      "requests": [
+        {
+          "user": 0,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "partial",
+          "note": "Không xác minh được chứng chỉ bảo mật HTTPS của website nên hệ thống đã chặn truy cập để bảo vệ bạn.",
+          "full_analysis": false,
+          "response_seconds": 0.884
+        },
+        {
+          "user": 1,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "partial",
+          "note": "Không xác minh được chứng chỉ bảo mật HTTPS của website nên hệ thống đã chặn truy cập để bảo vệ bạn.",
+          "full_analysis": false,
+          "response_seconds": 0.888
+        },
+        {
+          "user": 2,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 0.583
+        },
+        {
+          "user": 3,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 0.84
+        },
+        {
+          "user": 4,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 0.61
+        },
+        {
+          "user": 5,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 0.847
+        },
+        {
+          "user": 6,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 0.632
+        },
+        {
+          "user": 7,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 0.763
+        },
+        {
+          "user": 8,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 0.861
+        },
+        {
+          "user": 9,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 0.809
+        },
+        {
+          "user": 10,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 0.627
+        },
+        {
+          "user": 11,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 0.787
+        },
+        {
+          "user": 12,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 0.806
+        },
+        {
+          "user": 13,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 0.82
+        },
+        {
+          "user": 14,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 0.843
+        },
+        {
+          "user": 15,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 0.848
+        },
+        {
+          "user": 16,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 0.844
+        },
+        {
+          "user": 17,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 0.83
+        },
+        {
+          "user": 18,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 0.855
+        },
+        {
+          "user": 19,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 0.825
+        },
+        {
+          "user": 20,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 0.857
+        },
+        {
+          "user": 21,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 0.851
+        },
+        {
+          "user": 22,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 0.836
+        },
+        {
+          "user": 23,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 0.843
+        },
+        {
+          "user": 24,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 0.851
+        }
+      ]
+    },
+    {
+      "summary": {
+        "scenario": "url",
+        "users": 50,
+        "elapsed_seconds": 2.338,
+        "ok": 50,
+        "http_429": 0,
+        "http_5xx": 0,
+        "transport_errors": 0,
+        "p50_seconds": 2.21,
+        "p95_seconds": 2.269,
+        "max_seconds": 2.293,
+        "throughput_per_second": 21.388,
+        "full_url_analysis": 0,
+        "jobs_completed": null,
+        "jobs_failed": null,
+        "job_completion_p95_seconds": null,
+        "resource_guard": "",
+        "peak_rss_mb": 234.6,
+        "peak_cpu_core_percent": 319.9,
+        "min_available_mb": 549.6
+      },
+      "requests": [
+        {
+          "user": 0,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "partial",
+          "note": "Không xác minh được chứng chỉ bảo mật HTTPS của website nên hệ thống đã chặn truy cập để bảo vệ bạn.",
+          "full_analysis": false,
+          "response_seconds": 2.293
+        },
+        {
+          "user": 1,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "partial",
+          "note": "Không xác minh được chứng chỉ bảo mật HTTPS của website nên hệ thống đã chặn truy cập để bảo vệ bạn.",
+          "full_analysis": false,
+          "response_seconds": 2.287
+        },
+        {
+          "user": 2,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 1.264
+        },
+        {
+          "user": 3,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 0.877
+        },
+        {
+          "user": 4,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 1.608
+        },
+        {
+          "user": 5,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 1.686
+        },
+        {
+          "user": 6,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 1.863
+        },
+        {
+          "user": 7,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 1.268
+        },
+        {
+          "user": 8,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 1.595
+        },
+        {
+          "user": 9,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 1.952
+        },
+        {
+          "user": 10,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 1.597
+        },
+        {
+          "user": 11,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 1.996
+        },
+        {
+          "user": 12,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.013
+        },
+        {
+          "user": 13,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.004
+        },
+        {
+          "user": 14,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.013
+        },
+        {
+          "user": 15,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 1.986
+        },
+        {
+          "user": 16,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.251
+        },
+        {
+          "user": 17,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.252
+        },
+        {
+          "user": 18,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.048
+        },
+        {
+          "user": 19,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.269
+        },
+        {
+          "user": 20,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.144
+        },
+        {
+          "user": 21,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.215
+        },
+        {
+          "user": 22,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.126
+        },
+        {
+          "user": 23,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.224
+        },
+        {
+          "user": 24,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.244
+        },
+        {
+          "user": 25,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.117
+        },
+        {
+          "user": 26,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.212
+        },
+        {
+          "user": 27,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.16
+        },
+        {
+          "user": 28,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.246
+        },
+        {
+          "user": 29,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.163
+        },
+        {
+          "user": 30,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.169
+        },
+        {
+          "user": 31,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.17
+        },
+        {
+          "user": 32,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.254
+        },
+        {
+          "user": 33,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.214
+        },
+        {
+          "user": 34,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.205
+        },
+        {
+          "user": 35,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.187
+        },
+        {
+          "user": 36,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.213
+        },
+        {
+          "user": 37,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.207
+        },
+        {
+          "user": 38,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.228
+        },
+        {
+          "user": 39,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.264
+        },
+        {
+          "user": 40,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "partial",
+          "note": "Không xác minh được chứng chỉ bảo mật HTTPS của website nên hệ thống đã chặn truy cập để bảo vệ bạn.",
+          "full_analysis": false,
+          "response_seconds": 2.267
+        },
+        {
+          "user": 41,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "partial",
+          "note": "Không xác minh được chứng chỉ bảo mật HTTPS của website nên hệ thống đã chặn truy cập để bảo vệ bạn.",
+          "full_analysis": false,
+          "response_seconds": 2.269
+        },
+        {
+          "user": 42,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.262
+        },
+        {
+          "user": 43,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.249
+        },
+        {
+          "user": 44,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.254
+        },
+        {
+          "user": 45,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.237
+        },
+        {
+          "user": 46,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.249
+        },
+        {
+          "user": 47,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.262
+        },
+        {
+          "user": 48,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "partial",
+          "note": "Không xác minh được chứng chỉ bảo mật HTTPS của website nên hệ thống đã chặn truy cập để bảo vệ bạn.",
+          "full_analysis": false,
+          "response_seconds": 2.264
+        },
+        {
+          "user": 49,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "partial",
+          "note": "Không xác minh được chứng chỉ bảo mật HTTPS của website nên hệ thống đã chặn truy cập để bảo vệ bạn.",
+          "full_analysis": false,
+          "response_seconds": 2.242
+        }
+      ]
+    },
+    {
+      "summary": {
+        "scenario": "url",
+        "users": 100,
+        "elapsed_seconds": 6.646,
+        "ok": 100,
+        "http_429": 0,
+        "http_5xx": 0,
+        "transport_errors": 0,
+        "p50_seconds": 6.033,
+        "p95_seconds": 6.45,
+        "max_seconds": 6.515,
+        "throughput_per_second": 15.046,
+        "full_url_analysis": 0,
+        "jobs_completed": null,
+        "jobs_failed": null,
+        "job_completion_p95_seconds": null,
+        "resource_guard": "",
+        "peak_rss_mb": 177.1,
+        "peak_cpu_core_percent": 350.2,
+        "min_available_mb": 539.3
+      },
+      "requests": [
+        {
+          "user": 0,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.463
+        },
+        {
+          "user": 1,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 1.334
+        },
+        {
+          "user": 2,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.125
+        },
+        {
+          "user": 3,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.068
+        },
+        {
+          "user": 4,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 1.829
+        },
+        {
+          "user": 5,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "partial",
+          "note": "Không xác minh được chứng chỉ bảo mật HTTPS của website nên hệ thống đã chặn truy cập để bảo vệ bạn.",
+          "full_analysis": false,
+          "response_seconds": 4.857
+        },
+        {
+          "user": 6,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.942
+        },
+        {
+          "user": 7,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "partial",
+          "note": "Không xác minh được chứng chỉ bảo mật HTTPS của website nên hệ thống đã chặn truy cập để bảo vệ bạn.",
+          "full_analysis": false,
+          "response_seconds": 4.833
+        },
+        {
+          "user": 8,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 1.745
+        },
+        {
+          "user": 9,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.39
+        },
+        {
+          "user": 10,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.435
+        },
+        {
+          "user": 11,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 3.487
+        },
+        {
+          "user": 12,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.668
+        },
+        {
+          "user": 13,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.391
+        },
+        {
+          "user": 14,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.105
+        },
+        {
+          "user": 15,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.532
+        },
+        {
+          "user": 16,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 3.51
+        },
+        {
+          "user": 17,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 3.014
+        },
+        {
+          "user": 18,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.241
+        },
+        {
+          "user": 19,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 4.121
+        },
+        {
+          "user": 20,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 3.038
+        },
+        {
+          "user": 21,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 3.002
+        },
+        {
+          "user": 22,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 3.142
+        },
+        {
+          "user": 23,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 3.069
+        },
+        {
+          "user": 24,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 3.594
+        },
+        {
+          "user": 25,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 2.999
+        },
+        {
+          "user": 26,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.243
+        },
+        {
+          "user": 27,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 4.171
+        },
+        {
+          "user": 28,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 4.689
+        },
+        {
+          "user": 29,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 3.579
+        },
+        {
+          "user": 30,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 4.111
+        },
+        {
+          "user": 31,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 4.678
+        },
+        {
+          "user": 32,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 5.274
+        },
+        {
+          "user": 33,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 5.325
+        },
+        {
+          "user": 34,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 4.107
+        },
+        {
+          "user": 35,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "partial",
+          "note": "Không xác minh được chứng chỉ bảo mật HTTPS của website nên hệ thống đã chặn truy cập để bảo vệ bạn.",
+          "full_analysis": false,
+          "response_seconds": 5.844
+        },
+        {
+          "user": 36,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 4.167
+        },
+        {
+          "user": 37,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "partial",
+          "note": "Không xác minh được chứng chỉ bảo mật HTTPS của website nên hệ thống đã chặn truy cập để bảo vệ bạn.",
+          "full_analysis": false,
+          "response_seconds": 5.848
+        },
+        {
+          "user": 38,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 4.632
+        },
+        {
+          "user": 39,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 4.129
+        },
+        {
+          "user": 40,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.051
+        },
+        {
+          "user": 41,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 4.883
+        },
+        {
+          "user": 42,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 4.748
+        },
+        {
+          "user": 43,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 5.316
+        },
+        {
+          "user": 44,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 4.616
+        },
+        {
+          "user": 45,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 5.3
+        },
+        {
+          "user": 46,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.111
+        },
+        {
+          "user": 47,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 4.079
+        },
+        {
+          "user": 48,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.211
+        },
+        {
+          "user": 49,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "partial",
+          "note": "Không xác minh được chứng chỉ bảo mật HTTPS của website nên hệ thống đã chặn truy cập để bảo vệ bạn.",
+          "full_analysis": false,
+          "response_seconds": 6.345
+        },
+        {
+          "user": 50,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.334
+        },
+        {
+          "user": 51,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.193
+        },
+        {
+          "user": 52,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "partial",
+          "note": "Không xác minh được chứng chỉ bảo mật HTTPS của website nên hệ thống đã chặn truy cập để bảo vệ bạn.",
+          "full_analysis": false,
+          "response_seconds": 6.323
+        },
+        {
+          "user": 53,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 5.351
+        },
+        {
+          "user": 54,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.288
+        },
+        {
+          "user": 55,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.201
+        },
+        {
+          "user": 56,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "partial",
+          "note": "Không xác minh được chứng chỉ bảo mật HTTPS của website nên hệ thống đã chặn truy cập để bảo vệ bạn.",
+          "full_analysis": false,
+          "response_seconds": 6.049
+        },
+        {
+          "user": 57,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 5.881
+        },
+        {
+          "user": 58,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 5.979
+        },
+        {
+          "user": 59,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 5.985
+        },
+        {
+          "user": 60,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.245
+        },
+        {
+          "user": 61,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.257
+        },
+        {
+          "user": 62,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 5.984
+        },
+        {
+          "user": 63,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "partial",
+          "note": "Không xác minh được chứng chỉ bảo mật HTTPS của website nên hệ thống đã chặn truy cập để bảo vệ bạn.",
+          "full_analysis": false,
+          "response_seconds": 6.24
+        },
+        {
+          "user": 64,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.263
+        },
+        {
+          "user": 65,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.384
+        },
+        {
+          "user": 66,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.253
+        },
+        {
+          "user": 67,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "partial",
+          "note": "Không xác minh được chứng chỉ bảo mật HTTPS của website nên hệ thống đã chặn truy cập để bảo vệ bạn.",
+          "full_analysis": false,
+          "response_seconds": 6.424
+        },
+        {
+          "user": 68,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.49
+        },
+        {
+          "user": 69,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.215
+        },
+        {
+          "user": 70,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "partial",
+          "note": "Không xác minh được chứng chỉ bảo mật HTTPS của website nên hệ thống đã chặn truy cập để bảo vệ bạn.",
+          "full_analysis": false,
+          "response_seconds": 6.017
+        },
+        {
+          "user": 71,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "partial",
+          "note": "Không xác minh được chứng chỉ bảo mật HTTPS của website nên hệ thống đã chặn truy cập để bảo vệ bạn.",
+          "full_analysis": false,
+          "response_seconds": 6.222
+        },
+        {
+          "user": 72,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.141
+        },
+        {
+          "user": 73,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.274
+        },
+        {
+          "user": 74,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "partial",
+          "note": "Không xác minh được chứng chỉ bảo mật HTTPS của website nên hệ thống đã chặn truy cập để bảo vệ bạn.",
+          "full_analysis": false,
+          "response_seconds": 6.515
+        },
+        {
+          "user": 75,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "partial",
+          "note": "Không xác minh được chứng chỉ bảo mật HTTPS của website nên hệ thống đã chặn truy cập để bảo vệ bạn.",
+          "full_analysis": false,
+          "response_seconds": 6.305
+        },
+        {
+          "user": 76,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "partial",
+          "note": "Không xác minh được chứng chỉ bảo mật HTTPS của website nên hệ thống đã chặn truy cập để bảo vệ bạn.",
+          "full_analysis": false,
+          "response_seconds": 6.337
+        },
+        {
+          "user": 77,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.33
+        },
+        {
+          "user": 78,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.356
+        },
+        {
+          "user": 79,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.417
+        },
+        {
+          "user": 80,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.258
+        },
+        {
+          "user": 81,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.372
+        },
+        {
+          "user": 82,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.3
+        },
+        {
+          "user": 83,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.282
+        },
+        {
+          "user": 84,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "partial",
+          "note": "Không xác minh được chứng chỉ bảo mật HTTPS của website nên hệ thống đã chặn truy cập để bảo vệ bạn.",
+          "full_analysis": false,
+          "response_seconds": 6.382
+        },
+        {
+          "user": 85,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.359
+        },
+        {
+          "user": 86,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.311
+        },
+        {
+          "user": 87,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.422
+        },
+        {
+          "user": 88,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.259
+        },
+        {
+          "user": 89,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.366
+        },
+        {
+          "user": 90,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.393
+        },
+        {
+          "user": 91,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.474
+        },
+        {
+          "user": 92,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.479
+        },
+        {
+          "user": 93,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.436
+        },
+        {
+          "user": 94,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "partial",
+          "note": "Không xác minh được chứng chỉ bảo mật HTTPS của website nên hệ thống đã chặn truy cập để bảo vệ bạn.",
+          "full_analysis": false,
+          "response_seconds": 6.461
+        },
+        {
+          "user": 95,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "partial",
+          "note": "Không xác minh được chứng chỉ bảo mật HTTPS của website nên hệ thống đã chặn truy cập để bảo vệ bạn.",
+          "full_analysis": false,
+          "response_seconds": 6.417
+        },
+        {
+          "user": 96,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.37
+        },
+        {
+          "user": 97,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.449
+        },
+        {
+          "user": 98,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "insufficient_evidence",
+          "note": "Máy chủ đang xử lý các trang khác. Vui lòng thử lại sau.",
+          "full_analysis": false,
+          "response_seconds": 6.42
+        },
+        {
+          "user": 99,
+          "status": 200,
+          "ok": true,
+          "webpage_status": "unavailable",
+          "render_status": "unavailable",
+          "assessment_status": "partial",
+          "note": "Không xác minh được chứng chỉ bảo mật HTTPS của website nên hệ thống đã chặn truy cập để bảo vệ bạn.",
+          "full_analysis": false,
+          "response_seconds": 6.433
+        }
+      ]
+    }
+  ],
+  "resource_samples": {
+    "url": [
+      {
+        "time": 1796299182.7621338,
+        "rss_mb": 35.4,
+        "cpu_core_percent": 0.0,
+        "system_cpu_percent": 0.0,
+        "available_mb": 575.1
+      },
+      {
+        "time": 1796299183.2932813,
+        "rss_mb": 49.5,
+        "cpu_core_percent": 85.3,
+        "system_cpu_percent": 50.9,
+        "available_mb": 485.4
+      },
+      {
+        "time": 1796299183.8192997,
+        "rss_mb": 65.3,
+        "cpu_core_percent": 64.7,
+        "system_cpu_percent": 61.4,
+        "available_mb": 458.4
+      },
+      {
+        "time": 1796299184.3663511,
+        "rss_mb": 85.4,
+        "cpu_core_percent": 77.1,
+        "system_cpu_percent": 59.8,
+        "available_mb": 499.7
+      },
+      {
+        "time": 1796299185.0008898,
+        "rss_mb": 99.4,
+        "cpu_core_percent": 50.0,
+        "system_cpu_percent": 79.8,
+        "available_mb": 473.0
+      },
+      {
+        "time": 1796299185.710757,
+        "rss_mb": 118.2,
+        "cpu_core_percent": 71.7,
+        "system_cpu_percent": 67.5,
+        "available_mb": 536.2
+      },
+      {
+        "time": 1796299186.2495825,
+        "rss_mb": 131.1,
+        "cpu_core_percent": 67.7,
+        "system_cpu_percent": 71.5,
+        "available_mb": 586.0
+      },
+      {
+        "time": 1796299186.7828543,
+        "rss_mb": 134.4,
+        "cpu_core_percent": 79.4,
+        "system_cpu_percent": 54.2,
+        "available_mb": 689.0
+      },
+      {
+        "time": 1796299187.3101335,
+        "rss_mb": 136.4,
+        "cpu_core_percent": 29.4,
+        "system_cpu_percent": 46.4,
+        "available_mb": 726.5
+      },
+      {
+        "time": 1796299187.8402328,
+        "rss_mb": 137.1,
+        "cpu_core_percent": 2.9,
+        "system_cpu_percent": 35.3,
+        "available_mb": 781.3
+      },
+      {
+        "time": 1796299188.3661103,
+        "rss_mb": 142.3,
+        "cpu_core_percent": 20.6,
+        "system_cpu_percent": 44.6,
+        "available_mb": 818.9
+      },
+      {
+        "time": 1796299188.8875706,
+        "rss_mb": 146.1,
+        "cpu_core_percent": 69.6,
+        "system_cpu_percent": 43.5,
+        "available_mb": 877.8
+      },
+      {
+        "time": 1796299189.4486818,
+        "rss_mb": 153.3,
+        "cpu_core_percent": 61.2,
+        "system_cpu_percent": 72.3,
+        "available_mb": 856.2
+      },
+      {
+        "time": 1796299189.9836664,
+        "rss_mb": 165.8,
+        "cpu_core_percent": 76.5,
+        "system_cpu_percent": 48.5,
+        "available_mb": 887.4
+      },
+      {
+        "time": 1796299190.508347,
+        "rss_mb": 177.9,
+        "cpu_core_percent": 70.5,
+        "system_cpu_percent": 29.9,
+        "available_mb": 910.6
+      },
+      {
+        "time": 1796299191.0393202,
+        "rss_mb": 187.9,
+        "cpu_core_percent": 94.2,
+        "system_cpu_percent": 16.7,
+        "available_mb": 889.3
+      },
+      {
+        "time": 1796299191.569344,
+        "rss_mb": 203.9,
+        "cpu_core_percent": 79.4,
+        "system_cpu_percent": 20.4,
+        "available_mb": 882.8
+      },
+      {
+        "time": 1796299192.1002905,
+        "rss_mb": 211.6,
+        "cpu_core_percent": 70.6,
+        "system_cpu_percent": 34.8,
+        "available_mb": 819.6
+      },
+      {
+        "time": 1796299192.6362002,
+        "rss_mb": 214.2,
+        "cpu_core_percent": 38.2,
+        "system_cpu_percent": 36.0,
+        "available_mb": 695.8
+      },
+      {
+        "time": 1796299193.1738083,
+        "rss_mb": 212.8,
+        "cpu_core_percent": 0.0,
+        "system_cpu_percent": 30.1,
+        "available_mb": 776.7
+      },
+      {
+        "time": 1796299193.7218125,
+        "rss_mb": 212.8,
+        "cpu_core_percent": 0.0,
+        "system_cpu_percent": 35.7,
+        "available_mb": 851.3
+      },
+      {
+        "time": 1796299194.255848,
+        "rss_mb": 212.8,
+        "cpu_core_percent": 0.0,
+        "system_cpu_percent": 35.3,
+        "available_mb": 899.0
+      },
+      {
+        "time": 1796299194.7839158,
+        "rss_mb": 214.9,
+        "cpu_core_percent": 9.1,
+        "system_cpu_percent": 26.6,
+        "available_mb": 893.1
+      },
+      {
+        "time": 1796299195.3136783,
+        "rss_mb": 221.1,
+        "cpu_core_percent": 167.4,
+        "system_cpu_percent": 27.9,
+        "available_mb": 889.1
+      },
+      {
+        "time": 1796299195.8518877,
+        "rss_mb": 221.1,
+        "cpu_core_percent": 31.5,
+        "system_cpu_percent": 23.8,
+        "available_mb": 838.5
+      },
+      {
+        "time": 1796299196.3790023,
+        "rss_mb": 221.1,
+        "cpu_core_percent": 0.0,
+        "system_cpu_percent": 19.7,
+        "available_mb": 837.4
+      },
+      {
+        "time": 1796299196.9058268,
+        "rss_mb": 221.1,
+        "cpu_core_percent": 0.0,
+        "system_cpu_percent": 40.8,
+        "available_mb": 827.6
+      },
+      {
+        "time": 1796299197.4324281,
+        "rss_mb": 221.1,
+        "cpu_core_percent": 0.0,
+        "system_cpu_percent": 27.4,
+        "available_mb": 863.4
+      },
+      {
+        "time": 1796299197.9639933,
+        "rss_mb": 221.3,
+        "cpu_core_percent": 14.7,
+        "system_cpu_percent": 18.8,
+        "available_mb": 864.6
+      },
+      {
+        "time": 1796299198.4957297,
+        "rss_mb": 224.1,
+        "cpu_core_percent": 179.5,
+        "system_cpu_percent": 30.3,
+        "available_mb": 874.1
+      },
+      {
+        "time": 1796299199.0380685,
+        "rss_mb": 224.0,
+        "cpu_core_percent": 157.1,
+        "system_cpu_percent": 35.3,
+        "available_mb": 880.7
+      },
+      {
+        "time": 1796299199.5652583,
+        "rss_mb": 224.0,
+        "cpu_core_percent": 0.0,
+        "system_cpu_percent": 21.5,
+        "available_mb": 893.8
+      },
+      {
+        "time": 1796299200.093977,
+        "rss_mb": 224.0,
+        "cpu_core_percent": 0.0,
+        "system_cpu_percent": 24.7,
+        "available_mb": 890.4
+      },
+      {
+        "time": 1796299200.6273186,
+        "rss_mb": 224.0,
+        "cpu_core_percent": 0.0,
+        "system_cpu_percent": 37.0,
+        "available_mb": 857.3
+      },
+      {
+        "time": 1796299201.1598794,
+        "rss_mb": 224.0,
+        "cpu_core_percent": 0.0,
+        "system_cpu_percent": 21.5,
+        "available_mb": 870.9
+      },
+      {
+        "time": 1796299201.6921864,
+        "rss_mb": 229.9,
+        "cpu_core_percent": 64.6,
+        "system_cpu_percent": 23.3,
+        "available_mb": 853.0
+      },
+      {
+        "time": 1796299202.2154808,
+        "rss_mb": 232.6,
+        "cpu_core_percent": 197.2,
+        "system_cpu_percent": 53.3,
+        "available_mb": 798.3
+      },
+      {
+        "time": 1796299202.7542818,
+        "rss_mb": 233.5,
+        "cpu_core_percent": 319.9,
+        "system_cpu_percent": 56.5,
+        "available_mb": 745.9
+      },
+      {
+        "time": 1796299203.285947,
+        "rss_mb": 234.6,
+        "cpu_core_percent": 206.0,
+        "system_cpu_percent": 72.6,
+        "available_mb": 549.6
+      },
+      {
+        "time": 1796299203.812104,
+        "rss_mb": 232.0,
+        "cpu_core_percent": 148.4,
+        "system_cpu_percent": 56.8,
+        "available_mb": 474.6
+      },
+      {
+        "time": 1796299204.351902,
+        "rss_mb": 231.4,
+        "cpu_core_percent": 0.0,
+        "system_cpu_percent": 52.6,
+        "available_mb": 496.9
+      },
+      {
+        "time": 1796299204.8840241,
+        "rss_mb": 170.4,
+        "cpu_core_percent": 0.0,
+        "system_cpu_percent": 45.9,
+        "available_mb": 536.4
+      },
+      {
+        "time": 1796299205.4129016,
+        "rss_mb": 170.4,
+        "cpu_core_percent": 0.0,
+        "system_cpu_percent": 50.7,
+        "available_mb": 533.7
+      },
+      {
+        "time": 1796299205.953643,
+        "rss_mb": 170.4,
+        "cpu_core_percent": 0.0,
+        "system_cpu_percent": 56.0,
+        "available_mb": 539.3
+      },
+      {
+        "time": 1796299206.4822047,
+        "rss_mb": 174.8,
+        "cpu_core_percent": 14.7,
+        "system_cpu_percent": 44.5,
+        "available_mb": 544.9
+      },
+      {
+        "time": 1796299207.0173895,
+        "rss_mb": 175.7,
+        "cpu_core_percent": 96.9,
+        "system_cpu_percent": 43.7,
+        "available_mb": 581.2
+      },
+      {
+        "time": 1796299207.5475237,
+        "rss_mb": 177.1,
+        "cpu_core_percent": 238.3,
+        "system_cpu_percent": 59.2,
+        "available_mb": 590.7
+      },
+      {
+        "time": 1796299208.0827196,
+        "rss_mb": 141.3,
+        "cpu_core_percent": 350.2,
+        "system_cpu_percent": 62.7,
+        "available_mb": 610.8
+      },
+      {
+        "time": 1796299208.61688,
+        "rss_mb": 142.2,
+        "cpu_core_percent": 322.8,
+        "system_cpu_percent": 62.5,
+        "available_mb": 706.3
+      },
+      {
+        "time": 1796299209.1479058,
+        "rss_mb": 137.6,
+        "cpu_core_percent": 288.4,
+        "system_cpu_percent": 58.9,
+        "available_mb": 692.0
+      },
+      {
+        "time": 1796299209.684436,
+        "rss_mb": 138.0,
+        "cpu_core_percent": 252.6,
+        "system_cpu_percent": 51.6,
+        "available_mb": 703.1
+      },
+      {
+        "time": 1796299210.2038653,
+        "rss_mb": 135.5,
+        "cpu_core_percent": 276.1,
+        "system_cpu_percent": 57.3,
+        "available_mb": 685.6
+      },
+      {
+        "time": 1796299210.7421112,
+        "rss_mb": 135.6,
+        "cpu_core_percent": 259.9,
+        "system_cpu_percent": 61.0,
+        "available_mb": 623.7
+      },
+      {
+        "time": 1796299211.2856247,
+        "rss_mb": 123.0,
+        "cpu_core_percent": 276.6,
+        "system_cpu_percent": 67.3,
+        "available_mb": 643.1
+      },
+      {
+        "time": 1796299211.811266,
+        "rss_mb": 124.1,
+        "cpu_core_percent": 170.3,
+        "system_cpu_percent": 63.1,
+        "available_mb": 641.9
+      },
+      {
+        "time": 1796299212.3354197,
+        "rss_mb": 119.4,
+        "cpu_core_percent": 156.0,
+        "system_cpu_percent": 56.4,
+        "available_mb": 649.1
+      },
+      {
+        "time": 1796299212.8692465,
+        "rss_mb": 117.7,
+        "cpu_core_percent": 53.0,
+        "system_cpu_percent": 54.3,
+        "available_mb": 633.8
+      },
+      {
+        "time": 1796299213.401645,
+        "rss_mb": 114.7,
+        "cpu_core_percent": 2.9,
+        "system_cpu_percent": 52.8,
+        "available_mb": 655.1
+      },
+      {
+        "time": 1796299213.941203,
+        "rss_mb": 112.2,
+        "cpu_core_percent": 0.0,
+        "system_cpu_percent": 57.8,
+        "available_mb": 656.5
+      },
+      {
+        "time": 1796299214.4841373,
+        "rss_mb": 112.2,
+        "cpu_core_percent": 0.0,
+        "system_cpu_percent": 47.4,
+        "available_mb": 720.4
+      }
+    ]
+  },
+  "skipped": []
+}

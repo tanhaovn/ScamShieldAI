@@ -1,5 +1,6 @@
 """Administrator account management using the existing authentication roles."""
 import json
+from datetime import datetime, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -10,7 +11,11 @@ from sqlalchemy.orm import Session, selectinload
 from backend.app.api.dependencies import get_current_user
 from backend.app.core.security import resolve_account_type
 from backend.app.db.database import get_db
-from backend.app.db.models import SystemActivityLog, User, UserProfile
+from backend.app.db.models import (
+    AuthIdentity, ExplanationRating, Incident, IncidentEvent, OrganizationMember,
+    ResearchEvaluation, ScanFeedback, ScanHistory, SystemActivityLog,
+    TrainingDataset, User, UserProfile,
+)
 
 
 router = APIRouter(prefix="/admin/accounts", tags=["Account administration"])
@@ -91,3 +96,60 @@ def update_account(
     db.commit()
     db.refresh(user)
     return account_record(user)
+
+
+@router.delete("/{user_id}")
+def delete_account(
+    user_id: int,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    user = db.query(User).filter(User.id == user_id).with_for_update().first()
+    if user is None:
+        raise HTTPException(status_code=404, detail="Tài khoản không tồn tại")
+    if user.role == "admin":
+        raise HTTPException(status_code=409, detail="Không thể xóa tài khoản Admin")
+    # Shared incident records retain their original authors and audit history.
+    if (
+        db.query(Incident.id).filter(Incident.created_by == user.id).first()
+        or db.query(IncidentEvent.id).filter(IncidentEvent.user_id == user.id).first()
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail="Tài khoản có lịch sử xử lý sự cố doanh nghiệp. Hãy khóa tài khoản để giữ nguyên lịch sử này.",
+        )
+
+    scan_ids = db.query(ScanHistory.id).filter(ScanHistory.user_id == user.id)
+    db.query(ScanFeedback).filter(ScanFeedback.scan_id.in_(scan_ids)).update(
+        {ScanFeedback.scan_id: None}, synchronize_session=False,
+    )
+    db.query(Incident).filter(Incident.scan_id.in_(scan_ids)).update(
+        {Incident.scan_id: None}, synchronize_session=False,
+    )
+    db.query(Incident).filter(Incident.assignee_id == user.id).update(
+        {Incident.assignee_id: None}, synchronize_session=False,
+    )
+    db.query(ExplanationRating).filter(or_(
+        ExplanationRating.user_id == user.id, ExplanationRating.scan_id.in_(scan_ids),
+    )).delete(synchronize_session=False)
+    db.query(ScanHistory).filter(ScanHistory.user_id == user.id).delete(synchronize_session=False)
+    db.query(TrainingDataset).filter(TrainingDataset.uploaded_by == user.id).delete(synchronize_session=False)
+    db.query(OrganizationMember).filter(OrganizationMember.user_id == user.id).delete(synchronize_session=False)
+    db.query(AuthIdentity).filter(AuthIdentity.user_id == user.id).delete(synchronize_session=False)
+    db.query(UserProfile).filter(UserProfile.user_id == user.id).delete(synchronize_session=False)
+    db.query(SystemActivityLog).filter(SystemActivityLog.admin_id == user.id).update(
+        {SystemActivityLog.admin_id: None}, synchronize_session=False,
+    )
+    db.query(ResearchEvaluation).filter(ResearchEvaluation.admin_id == user.id).update(
+        {ResearchEvaluation.admin_id: None}, synchronize_session=False,
+    )
+    deleted = {"id": user.id, "email": user.email}
+    db.delete(user)
+    db.add(SystemActivityLog(
+        admin_id=admin.id,
+        action_type="account_deleted",
+        description=json.dumps({"user_id": deleted["id"], "email": deleted["email"]}, ensure_ascii=False),
+        created_at=datetime.now(timezone.utc),
+    ))
+    db.commit()
+    return deleted

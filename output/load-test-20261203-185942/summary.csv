@@ -1,0 +1,6 @@
+﻿scenario,users,elapsed_seconds,ok,http_429,http_5xx,transport_errors,p50_seconds,p95_seconds,max_seconds,throughput_per_second,full_url_analysis,jobs_completed,jobs_failed,job_completion_p95_seconds,resource_guard,peak_rss_mb,peak_cpu_core_percent,min_available_mb
+url,1,4.036,1,0,0,0,4.036,4.036,4.036,0.248,0,,,,,211.6,94.2,781.3
+url,10,0.574,10,0,0,0,0.559,0.563,0.563,17.419,0,,,,,214.9,9.1,893.1
+url,25,0.894,25,0,0,0,0.84,0.879,0.888,27.972,0,,,,,224.1,179.5,863.4
+url,50,2.338,50,0,0,0,2.21,2.269,2.293,21.388,0,,,,,234.6,319.9,549.6
+url,100,6.646,100,0,0,0,6.033,6.45,6.515,15.046,0,,,,,177.1,350.2,539.3

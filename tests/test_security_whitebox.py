@@ -12,6 +12,7 @@ from backend.app.core.security import (
     verify_password,
 )
 from backend.app.db.database import configured_engine_options
+from backend.app.db.models import SystemActivityLog
 
 
 class _FakeQuery:
@@ -24,13 +25,16 @@ class _FakeQuery:
     def first(self):
         return self.user
 
+    def order_by(self, *_args):
+        return self
+
 
 class _FakeDb:
     def __init__(self, user=None):
         self.user = user
 
     def query(self, _model):
-        return _FakeQuery(self.user)
+        return _FakeQuery(None if _model is SystemActivityLog else self.user)
 
 
 def _user(*, active=True):

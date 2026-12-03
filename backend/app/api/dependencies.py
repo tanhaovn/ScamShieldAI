@@ -15,7 +15,7 @@ def get_current_user(
 
     token = authorization.replace("Bearer ", "", 1).strip()
     try:
-        user_id = decode_token(token)
+        user_id = decode_token(token, db=db)
     except Exception as exc:
         raise HTTPException(status_code=401, detail="Token không hợp lệ") from exc
 
@@ -39,7 +39,7 @@ def get_optional_current_user(
 
     token = authorization.replace("Bearer ", "", 1).strip()
     try:
-        user_id = decode_token(token)
+        user_id = decode_token(token, db=db)
     except Exception as exc:
         raise HTTPException(status_code=401, detail="Token không hợp lệ hoặc đã hết hạn") from exc
 

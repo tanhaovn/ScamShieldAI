@@ -1,0 +1,909 @@
+{
+  "metadata": {
+    "started_utc": "2026-12-03T12:00:31.189663+00:00",
+    "cpu_logical": 20,
+    "ram_gb": 7.71,
+    "initial_available_mb": 690.4,
+    "workers": 1,
+    "database": "disposable SQLite",
+    "authenticated": false,
+    "levels": [
+      100
+    ],
+    "request_timeout_seconds": 180,
+    "gemini_enabled": true,
+    "vlm_enabled": "true",
+    "speech_backend": "qwen3-onnx",
+    "admission_only": true,
+    "skip_baseline": true,
+    "url_target": "own ngrok fixture",
+    "method": "Single synchronized burst, 1 request per user; page includes HTML+JS+CSS. Baseline n=1. Media p95 is admission latency; completion measured separately.",
+    "scope": "Loopback real HTTP backend, no inference mocks. Independent fresh backend per scenario. URL target is own ngrok-hosted synthetic page, if configured. No browser rendering/user think time/authentication/soak test."
+  },
+  "waves": [
+    {
+      "summary": {
+        "scenario": "audio",
+        "users": 100,
+        "elapsed_seconds": 1.901,
+        "ok": 2,
+        "http_429": 98,
+        "http_5xx": 0,
+        "transport_errors": 0,
+        "p50_seconds": 1.371,
+        "p95_seconds": 1.816,
+        "max_seconds": 1.884,
+        "throughput_per_second": 52.602,
+        "full_url_analysis": null,
+        "jobs_completed": 0,
+        "jobs_failed": 0,
+        "job_completion_p95_seconds": null,
+        "resource_guard": "",
+        "peak_rss_mb": 215.8,
+        "peak_cpu_core_percent": 105.7,
+        "min_available_mb": 658.3
+      },
+      "requests": [
+        {
+          "user": 0,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.711
+        },
+        {
+          "user": 1,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.735
+        },
+        {
+          "user": 2,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.736
+        },
+        {
+          "user": 3,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.739
+        },
+        {
+          "user": 4,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.852
+        },
+        {
+          "user": 5,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.884
+        },
+        {
+          "user": 6,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.74
+        },
+        {
+          "user": 7,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.855
+        },
+        {
+          "user": 8,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.739
+        },
+        {
+          "user": 9,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.749
+        },
+        {
+          "user": 10,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.753
+        },
+        {
+          "user": 11,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.796
+        },
+        {
+          "user": 12,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.858
+        },
+        {
+          "user": 13,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.847
+        },
+        {
+          "user": 14,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.812
+        },
+        {
+          "user": 15,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.814
+        },
+        {
+          "user": 16,
+          "status": 202,
+          "ok": true,
+          "response_seconds": 1.18,
+          "job_status": "admitted_only_not_awaited"
+        },
+        {
+          "user": 17,
+          "status": 202,
+          "ok": true,
+          "response_seconds": 1.244,
+          "job_status": "admitted_only_not_awaited"
+        },
+        {
+          "user": 18,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.17
+        },
+        {
+          "user": 19,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.221
+        },
+        {
+          "user": 20,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.236
+        },
+        {
+          "user": 21,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.202
+        },
+        {
+          "user": 22,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.22
+        },
+        {
+          "user": 23,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.161
+        },
+        {
+          "user": 24,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.163
+        },
+        {
+          "user": 25,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.156
+        },
+        {
+          "user": 26,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.154
+        },
+        {
+          "user": 27,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.151
+        },
+        {
+          "user": 28,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.159
+        },
+        {
+          "user": 29,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.134
+        },
+        {
+          "user": 30,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.142
+        },
+        {
+          "user": 31,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.201
+        },
+        {
+          "user": 32,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.138
+        },
+        {
+          "user": 33,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.136
+        },
+        {
+          "user": 34,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.201
+        },
+        {
+          "user": 35,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.213
+        },
+        {
+          "user": 36,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.367
+        },
+        {
+          "user": 37,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.212
+        },
+        {
+          "user": 38,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.185
+        },
+        {
+          "user": 39,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.199
+        },
+        {
+          "user": 40,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.194
+        },
+        {
+          "user": 41,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.391
+        },
+        {
+          "user": 42,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.345
+        },
+        {
+          "user": 43,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.634
+        },
+        {
+          "user": 44,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.491
+        },
+        {
+          "user": 45,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.514
+        },
+        {
+          "user": 46,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.342
+        },
+        {
+          "user": 47,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.334
+        },
+        {
+          "user": 48,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.522
+        },
+        {
+          "user": 49,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.23
+        },
+        {
+          "user": 50,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.264
+        },
+        {
+          "user": 51,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.361
+        },
+        {
+          "user": 52,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.322
+        },
+        {
+          "user": 53,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.228
+        },
+        {
+          "user": 54,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.308
+        },
+        {
+          "user": 55,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.374
+        },
+        {
+          "user": 56,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.358
+        },
+        {
+          "user": 57,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.224
+        },
+        {
+          "user": 58,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.232
+        },
+        {
+          "user": 59,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.308
+        },
+        {
+          "user": 60,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.379
+        },
+        {
+          "user": 61,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.2
+        },
+        {
+          "user": 62,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.29
+        },
+        {
+          "user": 63,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.218
+        },
+        {
+          "user": 64,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.246
+        },
+        {
+          "user": 65,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.247
+        },
+        {
+          "user": 66,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.671
+        },
+        {
+          "user": 67,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.631
+        },
+        {
+          "user": 68,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.6
+        },
+        {
+          "user": 69,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.326
+        },
+        {
+          "user": 70,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.189
+        },
+        {
+          "user": 71,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.679
+        },
+        {
+          "user": 72,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.207
+        },
+        {
+          "user": 73,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.536
+        },
+        {
+          "user": 74,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.651
+        },
+        {
+          "user": 75,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.183
+        },
+        {
+          "user": 76,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.501
+        },
+        {
+          "user": 77,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.182
+        },
+        {
+          "user": 78,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.566
+        },
+        {
+          "user": 79,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.446
+        },
+        {
+          "user": 80,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.463
+        },
+        {
+          "user": 81,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.562
+        },
+        {
+          "user": 82,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.468
+        },
+        {
+          "user": 83,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.445
+        },
+        {
+          "user": 84,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.477
+        },
+        {
+          "user": 85,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.639
+        },
+        {
+          "user": 86,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.352
+        },
+        {
+          "user": 87,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.248
+        },
+        {
+          "user": 88,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.412
+        },
+        {
+          "user": 89,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.529
+        },
+        {
+          "user": 90,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.495
+        },
+        {
+          "user": 91,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.6
+        },
+        {
+          "user": 92,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.496
+        },
+        {
+          "user": 93,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.498
+        },
+        {
+          "user": 94,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.64
+        },
+        {
+          "user": 95,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.44
+        },
+        {
+          "user": 96,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.497
+        },
+        {
+          "user": 97,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.527
+        },
+        {
+          "user": 98,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.498
+        },
+        {
+          "user": 99,
+          "status": 429,
+          "ok": false,
+          "detail": "Máy chủ đã có file đang xử lý và file chờ. Vui lòng chờ lượt hiện tại hoàn tất.",
+          "response_seconds": 1.499
+        }
+      ]
+    }
+  ],
+  "resource_samples": {
+    "audio": [
+      {
+        "time": 1796299231.723465,
+        "rss_mb": 38.5,
+        "cpu_core_percent": 0.0,
+        "system_cpu_percent": 0.0,
+        "available_mb": 753.0
+      },
+      {
+        "time": 1796299232.239424,
+        "rss_mb": 53.2,
+        "cpu_core_percent": 90.8,
+        "system_cpu_percent": 48.1,
+        "available_mb": 695.4
+      },
+      {
+        "time": 1796299232.7710736,
+        "rss_mb": 67.5,
+        "cpu_core_percent": 73.6,
+        "system_cpu_percent": 58.1,
+        "available_mb": 623.2
+      },
+      {
+        "time": 1796299233.326144,
+        "rss_mb": 76.3,
+        "cpu_core_percent": 65.7,
+        "system_cpu_percent": 73.5,
+        "available_mb": 631.2
+      },
+      {
+        "time": 1796299233.8648722,
+        "rss_mb": 81.5,
+        "cpu_core_percent": 65.7,
+        "system_cpu_percent": 77.7,
+        "available_mb": 547.0
+      },
+      {
+        "time": 1796299234.417233,
+        "rss_mb": 91.2,
+        "cpu_core_percent": 40.0,
+        "system_cpu_percent": 81.8,
+        "available_mb": 538.4
+      },
+      {
+        "time": 1796299235.1177516,
+        "rss_mb": 75.3,
+        "cpu_core_percent": 20.5,
+        "system_cpu_percent": 85.5,
+        "available_mb": 627.7
+      },
+      {
+        "time": 1796299235.7388678,
+        "rss_mb": 103.3,
+        "cpu_core_percent": 50.0,
+        "system_cpu_percent": 73.4,
+        "available_mb": 691.1
+      },
+      {
+        "time": 1796299236.361329,
+        "rss_mb": 110.9,
+        "cpu_core_percent": 60.0,
+        "system_cpu_percent": 77.0,
+        "available_mb": 700.6
+      },
+      {
+        "time": 1796299236.9739273,
+        "rss_mb": 119.1,
+        "cpu_core_percent": 38.4,
+        "system_cpu_percent": 80.0,
+        "available_mb": 685.3
+      },
+      {
+        "time": 1796299237.5549068,
+        "rss_mb": 123.7,
+        "cpu_core_percent": 52.6,
+        "system_cpu_percent": 79.8,
+        "available_mb": 636.8
+      },
+      {
+        "time": 1796299238.2570224,
+        "rss_mb": 124.7,
+        "cpu_core_percent": 18.2,
+        "system_cpu_percent": 93.6,
+        "available_mb": 601.7
+      },
+      {
+        "time": 1796299238.8586142,
+        "rss_mb": 129.2,
+        "cpu_core_percent": 64.1,
+        "system_cpu_percent": 78.7,
+        "available_mb": 632.8
+      },
+      {
+        "time": 1796299239.391994,
+        "rss_mb": 132.9,
+        "cpu_core_percent": 55.8,
+        "system_cpu_percent": 50.1,
+        "available_mb": 712.5
+      },
+      {
+        "time": 1796299239.9332252,
+        "rss_mb": 133.7,
+        "cpu_core_percent": 5.7,
+        "system_cpu_percent": 47.1,
+        "available_mb": 762.9
+      },
+      {
+        "time": 1796299240.4591591,
+        "rss_mb": 140.2,
+        "cpu_core_percent": 11.8,
+        "system_cpu_percent": 57.4,
+        "available_mb": 765.2
+      },
+      {
+        "time": 1796299240.9969249,
+        "rss_mb": 167.6,
+        "cpu_core_percent": 76.5,
+        "system_cpu_percent": 52.9,
+        "available_mb": 722.2
+      },
+      {
+        "time": 1796299241.5469122,
+        "rss_mb": 175.7,
+        "cpu_core_percent": 105.7,
+        "system_cpu_percent": 74.4,
+        "available_mb": 705.6
+      },
+      {
+        "time": 1796299242.07912,
+        "rss_mb": 215.8,
+        "cpu_core_percent": 26.5,
+        "system_cpu_percent": 68.6,
+        "available_mb": 658.3
+      },
+      {
+        "time": 1796299242.604546,
+        "rss_mb": 240.5,
+        "cpu_core_percent": 53.0,
+        "system_cpu_percent": 51.7,
+        "available_mb": 593.4
+      },
+      {
+        "time": 1796299243.1453185,
+        "rss_mb": 173.3,
+        "cpu_core_percent": 20.6,
+        "system_cpu_percent": 33.9,
+        "available_mb": 847.1
+      },
+      {
+        "time": 1796299243.68199,
+        "rss_mb": 380.9,
+        "cpu_core_percent": 208.5,
+        "system_cpu_percent": 38.3,
+        "available_mb": 608.9
+      }
+    ]
+  },
+  "skipped": []
+}

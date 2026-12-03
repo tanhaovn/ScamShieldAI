@@ -6,6 +6,7 @@ import { hasInsufficientUrlEvidence } from "../../utils/urlAssessment";
 import WebpageReport from "../../components/WebpageReport";
 import MediaReport from "../../components/MediaReport";
 import ExplanationRating from "../../components/ExplanationRating";
+import ResultGuidance from "../../components/ResultGuidance";
 import "./ScanPage.css";
 import "./scan-redesign.css";
 
@@ -355,34 +356,7 @@ function ResultConsole({ result, apiBase, language, mediaFile, imageSource }) {
         </div>
       </header>
 
-      <section className={`scan-plain-verdict ${result.risk_level}`}>
-        <span>{levelCopy.icon || "i"}</span>
-        <div className="scan-verdict-copy">
-          <small>{en ? "SUMMARY IN PLAIN LANGUAGE" : "TÓM TẮT DỄ HIỂU"}</small>
-          <h3>{levelCopy.title || level}</h3>
-          <p>{breakdown.verdict?.reason || result.explanation || (en ? "The system summarizes the signals used for this result." : "Hệ thống tổng hợp các tín hiệu đã dùng để đưa ra kết quả.")}</p>
-          {highlights.length > 0 && (
-            <ul className="scan-key-highlights">
-              {highlights.map((item, idx) => (
-                <li key={`${item.title}-${idx}`} className={`highlight-${item.severity || "warning"}`}>
-                  <strong>{item.title}:</strong> {item.detail}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </section>
-
-      {result.suggested_action && (
-        <section className={`scan-primary-action action-${result.risk_level || "an_toan"}`}>
-          <span>{result.risk_level === "nguy_hiem" ? "!" : "✓"}</span>
-          <div>
-            <small>{en ? "WHAT YOU SHOULD DO NOW" : "BẠN NÊN LÀM GÌ NGAY LÚC NÀY"}</small>
-            <strong>{en ? "Recommended safe action" : "Hướng dẫn xử lý an toàn"}</strong>
-            <p>{result.suggested_action}</p>
-          </div>
-        </section>
-      )}
+      <ResultGuidance title={levelCopy.title || level} icon={levelCopy.icon} explanation={breakdown.verdict?.reason || result.explanation || (en ? "The system summarizes the signals used for this result." : "Hệ thống tổng hợp các tín hiệu đã dùng để đưa ra kết quả.")} highlights={highlights} action={result.suggested_action} riskLevel={result.risk_level} language={language} />
 
       {result.source_type === "image" && imageSource && (
         <section className="scan-image-review-card" aria-label={en ? "Inspected image and highlighted regions" : "Ảnh đã kiểm tra và vùng đáng chú ý"}>

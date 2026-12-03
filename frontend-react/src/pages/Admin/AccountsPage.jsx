@@ -30,7 +30,11 @@ export default function AccountsPage({ token, currentUser, language }) {
         const data = await readJsonResponse(response);
         if (response.status === 404) throw new Error(en ? "The backend has not loaded the account API. Restart the backend, then press Refresh." : "Backend chưa nạp API quản lý tài khoản. Khởi động lại backend, sau đó bấm Làm mới.");
         if (!response.ok) throw new Error(data.detail || (en ? "Cannot load accounts." : "Không tải được danh sách tài khoản."));
-        if (!controller.signal.aborted) setResult(data);
+        if (!controller.signal.aborted) {
+          const lastPage = Math.max(1, Math.ceil(data.total / data.page_size));
+          if (page > lastPage) setPage(lastPage);
+          else setResult(data);
+        }
       } catch (err) {
         if (!controller.signal.aborted) { setError(err.message); setResult({ items: [], total: 0, page_size: 20 }); }
       } finally {
@@ -73,6 +77,29 @@ export default function AccountsPage({ token, currentUser, language }) {
     finally { setSaving(false); }
   }
 
+  async function deleteAccount(user) {
+    if (saving || user.role === "admin") return;
+    const message = en
+      ? `Permanently delete ${user.email}? Their account, scan history and uploaded training records will be deleted. This cannot be undone.`
+      : `Xóa vĩnh viễn tài khoản ${user.email}? Tài khoản, lịch sử kiểm tra và bản ghi dữ liệu huấn luyện do tài khoản tải lên sẽ bị xóa. Không thể hoàn tác.`;
+    if (!window.confirm(message)) return;
+    setSaving(true);
+    setError("");
+    setNotice("");
+    try {
+      const response = await fetch(`${API_BASE}/admin/accounts/${user.id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await readJsonResponse(response);
+      if (!response.ok) throw new Error(data.detail || (en ? "Cannot delete account." : "Không xóa được tài khoản."));
+      if (editing?.id === user.id) setEditing(null);
+      setNotice(en ? `Deleted ${data.email}.` : `Đã xóa tài khoản ${data.email}.`);
+      setRefresh((value) => value + 1);
+    } catch (err) { setError(err.message); }
+    finally { setSaving(false); }
+  }
+
   const pageCount = Math.max(1, Math.ceil(result.total / result.page_size));
   return <section className="panel admin-accounts-page">
     <div className="admin-evaluation-heading"><div className="admin-section-intro"><h3>{en ? "Users, SMEs and permissions" : "Người dùng, SME và phân quyền"}</h3><p>{en ? "Manage account types, system access and account status." : "Quản lý loại tài khoản, phân quyền truy cập và trạng thái hoạt động."}</p></div><button type="button" className="admin-refresh-button" disabled={loading || saving} onClick={() => setRefresh((value) => value + 1)}>{en ? "Refresh" : "Làm mới"}</button></div>
@@ -102,7 +129,7 @@ export default function AccountsPage({ token, currentUser, language }) {
         <td><strong>{user.full_name || "—"}</strong><span className="admin-cell-note">{user.email}</span><small>#{user.id}{user.id === currentUser.id ? (en ? " · Your account" : " · Tài khoản của bạn") : ""}</small></td>
         <td>{kindLabel(user.role === "admin" ? "admin" : user.account_type)}</td><td><span className={`admin-state${user.is_active ? " positive" : ""}`}>{user.is_active ? (en ? "Active" : "Hoạt động") : (en ? "Locked" : "Bị khóa")}</span></td>
         <td>{user.created_at ? new Date(user.created_at).toLocaleDateString(en ? "en-US" : "vi-VN") : "—"}</td>
-        <td><button type="button" disabled={saving || user.id === currentUser.id} onClick={() => { setEditing(user); setDraft({ kind: user.role === "admin" ? "admin" : user.account_type, is_active: user.is_active }); setNotice(""); setError(""); }}>{en ? "Edit permissions" : "Sửa quyền / Khóa"}</button></td>
+        <td><div className="accounts-row-actions"><button type="button" disabled={saving || user.id === currentUser.id} onClick={() => { setEditing(user); setDraft({ kind: user.role === "admin" ? "admin" : user.account_type, is_active: user.is_active }); setNotice(""); setError(""); }}>{en ? "Edit permissions" : "Sửa quyền / Khóa"}</button>{user.role !== "admin" && <button type="button" className="accounts-delete-button" disabled={saving} aria-label={en ? `Delete account ${user.email}` : `Xóa tài khoản ${user.email}`} onClick={() => deleteAccount(user)}>{en ? "Delete account" : "Xóa tài khoản"}</button>}</div></td>
       </tr>) : <tr><td colSpan={5} className="admin-records-empty">{error ? (en ? "Account data could not be loaded." : "Chưa tải được dữ liệu tài khoản.") : (en ? "No matching accounts." : "Không có tài khoản phù hợp.")}</td></tr>}
     </tbody></table></div></div>
     <footer className="registry-pagination"><span>{result.total} {en ? "accounts" : "tài khoản"} · {en ? "Page" : "Trang"} {page}/{pageCount}</span><div><button type="button" disabled={page <= 1 || loading || saving} onClick={() => { setPage(page - 1); setEditing(null); }}>{en ? "Previous" : "Trước"}</button><button type="button" disabled={page >= pageCount || loading || saving} onClick={() => { setPage(page + 1); setEditing(null); }}>{en ? "Next" : "Sau"}</button></div></footer>

@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 import jwt
 
 from backend.app.core.config import JWT_ALGORITHM, JWT_EXPIRE_MINUTES, JWT_SECRET
-from backend.app.db.models import User
+from backend.app.db.models import SystemActivityLog, User
 
 
 def hash_password(password: str) -> str:
@@ -41,16 +41,32 @@ def verify_password(password: str, password_hash: str) -> bool:
 
 
 def create_token(user_id: int) -> str:
+    now = datetime.now(timezone.utc)
     payload = {
         "sub": str(user_id),
-        "exp": datetime.now(timezone.utc) + timedelta(minutes=JWT_EXPIRE_MINUTES),
+        "iat": now.timestamp(),
+        "exp": now + timedelta(minutes=JWT_EXPIRE_MINUTES),
     }
     return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
 
 
-def decode_token(token: str) -> int:
+def decode_token(token: str, db=None) -> int:
     payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
-    return int(payload["sub"])
+    user_id = int(payload["sub"])
+    if db is not None:
+        # SQLite can reuse a deleted row's ID. Earlier sessions must never
+        # authenticate as a replacement account with that ID.
+        deletion = db.query(SystemActivityLog).filter(
+            SystemActivityLog.action_type == "account_deleted",
+            SystemActivityLog.description.contains(f'"user_id": {user_id},'),
+        ).order_by(SystemActivityLog.id.desc()).first()
+        if deletion is not None:
+            deleted_at = deletion.created_at
+            if deleted_at.tzinfo is None:
+                deleted_at = deleted_at.replace(tzinfo=timezone.utc)
+            if payload.get("iat", 0) <= deleted_at.timestamp():
+                raise jwt.InvalidTokenError("Account session was deleted")
+    return user_id
 
 
 def resolve_account_type(user: User) -> str:

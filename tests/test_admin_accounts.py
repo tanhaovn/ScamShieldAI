@@ -3,19 +3,27 @@ import json
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from backend.app.api.routers import accounts, auth
 from backend.app.core.security import create_token, hash_password
 from backend.app.db.database import Base, get_db
-from backend.app.db.models import SystemActivityLog, User, UserProfile
+from backend.app.db.models import (
+    AuthIdentity, ExplanationRating, Incident, IncidentEvent, Organization,
+    OrganizationMember, ResearchEvaluation, ScanFeedback, ScanHistory,
+    SystemActivityLog, TrainingDataset, User, UserProfile,
+)
 
 
 @pytest.fixture
 def account_app():
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    @event.listens_for(engine, "connect")
+    def enable_foreign_keys(connection, _):
+        connection.execute("PRAGMA foreign_keys=ON")
+
     Base.metadata.create_all(engine)
     sessions = sessionmaker(bind=engine)
     with sessions() as db:
@@ -55,6 +63,7 @@ def test_account_management_requires_admin(account_app, index):
     expected = 401 if index is None else 403
     assert client.get("/admin/accounts", headers=auth_headers).status_code == expected
     assert client.patch(f"/admin/accounts/{ids[1]}", headers=auth_headers, json=update("admin")).status_code == expected
+    assert client.delete(f"/admin/accounts/{ids[1]}", headers=auth_headers).status_code == expected
 
 
 def test_list_filters_pagination_and_private_fields(account_app):
@@ -120,3 +129,100 @@ def test_legacy_profile_is_created_and_invalid_updates_do_not_mutate(account_app
         user = db.get(User, ids[3])
         assert user.is_active and user.profile.account_type == "sme"
         assert db.query(SystemActivityLog).count() == 1
+
+
+@pytest.mark.parametrize("index", [1, 2, 3])
+def test_admin_deletes_non_admin_accounts_and_revokes_sessions(account_app, index):
+    client, sessions, ids, headers = account_app
+    response = client.delete(f"/admin/accounts/{ids[index]}", headers=headers[0])
+    assert response.status_code == 200, response.text
+    assert response.json()["id"] == ids[index]
+    assert client.get("/me", headers=headers[index]).status_code == 401
+    assert client.post("/login", json={"email": response.json()["email"], "password": "TestPass123!"}).status_code == 401
+    assert client.get("/admin/accounts", headers=headers[0]).json()["total"] == 3
+    with sessions() as db:
+        assert db.get(User, ids[index]) is None
+        assert db.get(UserProfile, ids[index]) is None
+        log = db.query(SystemActivityLog).one()
+        assert log.admin_id == ids[0] and log.action_type == "account_deleted"
+        assert json.loads(log.description)["user_id"] == ids[index]
+
+
+def test_admin_accounts_cannot_be_deleted_even_when_locked(account_app):
+    client, sessions, ids, headers = account_app
+    assert client.delete(f"/admin/accounts/{ids[0]}", headers=headers[0]).status_code == 409
+    assert client.patch(f"/admin/accounts/{ids[1]}", headers=headers[0], json=update("admin", False)).status_code == 200
+    assert client.delete(f"/admin/accounts/{ids[1]}", headers=headers[0]).status_code == 409
+    assert client.delete("/admin/accounts/999999", headers=headers[0]).status_code == 404
+    with sessions() as db:
+        assert db.query(User).count() == 4
+        assert db.query(SystemActivityLog).filter_by(action_type="account_deleted").count() == 0
+
+
+def test_deleted_account_token_cannot_access_reused_user_id(account_app):
+    client, sessions, ids, headers = account_app
+    assert client.delete(f"/admin/accounts/{ids[3]}", headers=headers[0]).status_code == 200
+    with sessions() as db:
+        db.add(User(id=ids[3], email="replacement@example.test", password_hash=hash_password("NewPass123!"), role="user"))
+        db.commit()
+    assert client.get("/me", headers=headers[3]).status_code == 401
+    token = client.post("/login", json={"email": "replacement@example.test", "password": "NewPass123!"}).json()["token"]
+    assert client.get("/me", headers={"Authorization": f"Bearer {token}"}).status_code == 200
+
+
+def test_delete_cleans_foreign_keys_and_preserves_shared_incidents(account_app):
+    client, sessions, ids, headers = account_app
+    with sessions() as db:
+        scan = ScanHistory(user_id=ids[1], image_url="/uploads/test.png", risk_score=10, risk_level="an_toan")
+        organization = Organization(name="Test company")
+        db.add_all([scan, organization])
+        db.flush()
+        scan_id = scan.id
+        incident = Incident(organization_id=organization.id, created_by=ids[0], assignee_id=ids[1], scan_id=scan.id, title="Shared incident", risk_score=10, evidence={})
+        db.add_all([
+            incident,
+            OrganizationMember(organization_id=organization.id, user_id=ids[1]),
+            AuthIdentity(user_id=ids[1], provider="google", provider_subject="test-subject"),
+            TrainingDataset(uploaded_by=ids[1], image_url="/uploads/training.png"),
+            ExplanationRating(scan_id=scan.id, user_id=ids[2], usefulness=4),
+            ExplanationRating(scan_id=scan.id, user_id=ids[1], usefulness=5),
+            ScanFeedback(scan_id=scan.id, verdict="correct", predicted_level="an_toan", risk_score=10, source_type="image"),
+            SystemActivityLog(admin_id=ids[1], action_type="historical_admin_action"),
+            ResearchEvaluation(admin_id=ids[1], report={}),
+        ])
+        db.commit()
+    response = client.delete(f"/admin/accounts/{ids[1]}", headers=headers[0])
+    assert response.status_code == 200, response.text
+    with sessions() as db:
+        assert db.get(ScanHistory, scan_id) is None
+        assert db.query(ExplanationRating).count() == 0
+        assert db.query(AuthIdentity).count() == 0
+        assert db.query(TrainingDataset).count() == 0
+        assert db.query(OrganizationMember).count() == 0
+        assert db.query(ScanFeedback).one().scan_id is None
+        retained = db.query(Incident).one()
+        assert retained.assignee_id is None and retained.scan_id is None
+        assert retained.created_by == ids[0]
+        assert db.query(SystemActivityLog).filter_by(action_type="historical_admin_action").one().admin_id is None
+        assert db.query(ResearchEvaluation).one().admin_id is None
+
+
+@pytest.mark.parametrize("is_author", [True, False])
+def test_incident_authorship_requires_locking_instead_of_deletion(account_app, is_author):
+    client, sessions, ids, headers = account_app
+    with sessions() as db:
+        organization = Organization(name="Test company")
+        db.add(organization)
+        db.flush()
+        incident = Incident(organization_id=organization.id, created_by=ids[1] if is_author else ids[0], title="Shared incident", risk_score=10, evidence={})
+        db.add(incident)
+        db.flush()
+        if not is_author:
+            db.add(IncidentEvent(incident_id=incident.id, user_id=ids[1], action="note", note="Audit history"))
+        db.commit()
+    response = client.delete(f"/admin/accounts/{ids[1]}", headers=headers[0])
+    assert response.status_code == 409
+    with sessions() as db:
+        assert db.get(User, ids[1]) is not None
+        assert db.query(Incident).count() == 1
+        assert db.query(SystemActivityLog).filter_by(action_type="account_deleted").count() == 0

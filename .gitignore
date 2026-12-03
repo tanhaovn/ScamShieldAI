@@ -28,6 +28,7 @@ frontend-react/node_modules/
 frontend-react/dist/
 frontend-react/.vite/
 cloudflared.exe
+ngrok.exe
 source_inventory.json
 .DS_Store
 *.log

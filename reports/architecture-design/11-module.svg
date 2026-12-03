@@ -1,0 +1,228 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1790" height="1570" viewBox="0 0 1790 1570"><rect width="100%" height="100%" fill="white"/>
+<text x="40" y="50" font-family="Arial, sans-serif" font-size="30" fill="#263b47" font-weight="bold">SFDS MODULE VIEW</text>
+<text x="42" y="86" font-family="Arial, sans-serif" font-size="19" fill="#263b47">Scam Shield AI  /  Source modules and key dependencies</text>
+<rect x="40" y="135" width="1160" height="145" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<rect x="40" y="110" width="194" height="25" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<text x="50" y="129" font-family="Arial, sans-serif" font-size="18" fill="#263b47" font-weight="bold">Application Layer</text>
+<rect x="70" y="175" width="340" height="76" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<text x="240.0" y="207.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">main.py</text>
+<text x="240.0" y="233.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">FastAPI app + lifespan</text>
+<rect x="385" y="183" width="15" height="20" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="380" y="186" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="380" y="196" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="760" y="175" width="410" height="76" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<text x="965.0" y="207.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">frontend App.jsx / pages / hooks</text>
+<text x="965.0" y="233.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">React UI + API requests</text>
+<rect x="1145" y="183" width="15" height="20" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="1140" y="186" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="1140" y="196" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="40" y="365" width="1160" height="120" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<rect x="40" y="340" width="170" height="25" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<text x="50" y="359" font-family="Arial, sans-serif" font-size="18" fill="#263b47" font-weight="bold">Routing</text>
+<rect x="70" y="390" width="1100" height="70" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<text x="620.0" y="419.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">api/router.py</text>
+<text x="620.0" y="445.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">Feature router assembly</text>
+<rect x="1145" y="398" width="15" height="20" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="1140" y="401" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="1140" y="411" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="40" y="570" width="1160" height="145" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<rect x="40" y="545" width="324" height="25" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<text x="50" y="564" font-family="Arial, sans-serif" font-size="18" fill="#263b47" font-weight="bold">Controller Layer - api/routers</text>
+<rect x="70" y="610" width="340" height="76" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<text x="240.0" y="642.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">auth / accounts / history</text>
+<text x="240.0" y="668.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">feedback / account + result handlers</text>
+<rect x="385" y="618" width="15" height="20" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="380" y="621" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="380" y="631" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="460" y="610" width="340" height="76" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<text x="630.0" y="642.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">scans / media / email</text>
+<text x="630.0" y="668.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">Text, URL, image, PDF, audio/video</text>
+<rect x="775" y="618" width="15" height="20" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="770" y="621" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="770" y="631" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="850" y="610" width="320" height="76" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<text x="1010.0" y="642.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">admin / incidents / devices</text>
+<text x="1010.0" y="668.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">research / system</text>
+<rect x="1145" y="618" width="15" height="20" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="1140" y="621" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="1140" y="631" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="40" y="835" width="1160" height="145" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<rect x="40" y="810" width="224" height="25" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<text x="50" y="829" font-family="Arial, sans-serif" font-size="18" fill="#263b47" font-weight="bold">Application Services</text>
+<rect x="70" y="875" width="340" height="76" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<text x="240.0" y="907.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">services/history.py</text>
+<text x="240.0" y="933.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">Save history + account responses</text>
+<rect x="385" y="883" width="15" height="20" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="380" y="886" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="380" y="896" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="460" y="875" width="340" height="76" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<text x="630.0" y="907.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">services/analysis.py</text>
+<text x="630.0" y="933.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">Shared analysis + evidence fusion</text>
+<rect x="775" y="883" width="15" height="20" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="770" y="886" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="770" y="896" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="850" y="875" width="320" height="76" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<text x="1010.0" y="907.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">url_analysis / email_analysis</text>
+<text x="1010.0" y="933.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">media_jobs / media_analysis</text>
+<rect x="1145" y="883" width="15" height="20" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="1140" y="886" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="1140" y="896" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="430" y="1090" width="770" height="145" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<rect x="430" y="1065" width="234" height="25" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<text x="440" y="1084" font-family="Arial, sans-serif" font-size="18" fill="#263b47" font-weight="bold">Analysis &amp; Extraction</text>
+<rect x="460" y="1130" width="340" height="76" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<text x="630.0" y="1162.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">ai / risk</text>
+<text x="630.0" y="1188.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">Models, rules + explanations</text>
+<rect x="775" y="1138" width="15" height="20" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="770" y="1141" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="770" y="1151" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="830" y="1130" width="340" height="76" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<text x="1000.0" y="1162.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">ocr / visual / document</text>
+<text x="1000.0" y="1188.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">OCR + QR + PDF + forensics</text>
+<rect x="1145" y="1138" width="15" height="20" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="1140" y="1141" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="1140" y="1151" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="40" y="1350" width="1160" height="145" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<rect x="40" y="1325" width="254" height="25" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<text x="50" y="1344" font-family="Arial, sans-serif" font-size="18" fill="#263b47" font-weight="bold">Infrastructure &amp; Assets</text>
+<rect x="70" y="1390" width="340" height="76" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<text x="240.0" y="1422.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">db/database.py + db/models.py</text>
+<text x="240.0" y="1448.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">SQLAlchemy sessions + entities</text>
+<rect x="385" y="1398" width="15" height="20" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="380" y="1401" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="380" y="1411" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="460" y="1390" width="340" height="76" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<text x="630.0" y="1422.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">models/</text>
+<text x="630.0" y="1448.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">Local model checkpoints</text>
+<rect x="775" y="1398" width="15" height="20" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="770" y="1401" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="770" y="1411" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="830" y="1390" width="340" height="76" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<text x="1000.0" y="1422.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">tessdata/ + uploads/</text>
+<text x="1000.0" y="1448.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">OCR language data + files</text>
+<rect x="1145" y="1398" width="15" height="20" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="1140" y="1401" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="1140" y="1411" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="1370" y="135" width="370" height="145" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<rect x="1370" y="110" width="184" height="25" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<text x="1380" y="129" font-family="Arial, sans-serif" font-size="18" fill="#263b47" font-weight="bold">Client Utilities</text>
+<rect x="1385" y="175" width="340" height="76" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<text x="1555.0" y="207.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">browserStorage / mediaJobs</text>
+<text x="1555.0" y="233.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">scanRequestGate / apiResponse</text>
+<rect x="1700" y="183" width="15" height="20" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="1695" y="186" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="1695" y="196" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="1370" y="365" width="370" height="145" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<rect x="1370" y="340" width="264" height="25" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<text x="1380" y="359" font-family="Arial, sans-serif" font-size="18" fill="#263b47" font-weight="bold">Contracts &amp; Dependencies</text>
+<rect x="1385" y="405" width="340" height="76" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<text x="1555.0" y="437.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">schemas / api/dependencies</text>
+<text x="1555.0" y="463.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">Validation + current-user lookup</text>
+<rect x="1700" y="413" width="15" height="20" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="1695" y="416" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="1695" y="426" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="1370" y="570" width="370" height="145" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<rect x="1370" y="545" width="174" height="25" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<text x="1380" y="564" font-family="Arial, sans-serif" font-size="18" fill="#263b47" font-weight="bold">Core / Security</text>
+<rect x="1385" y="610" width="340" height="76" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<text x="1555.0" y="642.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">core/config.py / security.py</text>
+<text x="1555.0" y="668.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">Settings, JWT + password helpers</text>
+<rect x="1700" y="618" width="15" height="20" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="1695" y="621" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="1695" y="631" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="1370" y="1090" width="370" height="145" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<rect x="1370" y="1065" width="170" height="25" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<text x="1380" y="1084" font-family="Arial, sans-serif" font-size="18" fill="#263b47" font-weight="bold">External APIs</text>
+<rect x="1385" y="1130" width="340" height="76" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<text x="1555.0" y="1162.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">Gemini / Google Safe Browsing</text>
+<text x="1555.0" y="1188.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">Optional remote AI + reputation</text>
+<rect x="1700" y="1138" width="15" height="20" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="1695" y="1141" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="1695" y="1151" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="1370" y="1350" width="370" height="145" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<rect x="1370" y="1325" width="170" height="25" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<text x="1380" y="1344" font-family="Arial, sans-serif" font-size="18" fill="#263b47" font-weight="bold">Evaluation</text>
+<rect x="1385" y="1390" width="340" height="76" fill="white" stroke="#263b47" stroke-width="1.5"/>
+<text x="1555.0" y="1422.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">evaluation/benchmark.py</text>
+<text x="1555.0" y="1448.0" font-family="Arial, sans-serif" font-size="19" fill="#263b47" text-anchor="middle">research.py / admin quality metrics</text>
+<rect x="1700" y="1398" width="15" height="20" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="1695" y="1401" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<rect x="1695" y="1411" width="8" height="5" fill="white" stroke="#263b47" stroke-width="1"/>
+<polyline points="240,251 240,390" fill="none" stroke="#263b47" stroke-width="2" stroke-dasharray="8 6"/>
+<polyline points="234.78041359066523,379.1946347717679 240,390 245.21958640933477,379.1946347717679" fill="none" stroke="#263b47" stroke-width="2"/>
+<rect x="245" y="313" width="89.33333333333333" height="23" fill="white" stroke="white" stroke-width="0"/>
+<text x="250" y="331" font-family="Arial, sans-serif" font-size="16" fill="#263b47">assembles</text>
+<polyline points="965,251 965,390" fill="none" stroke="#17649b" stroke-width="2"/>
+<polyline points="959.7804135906653,379.1946347717679 965,390 970.2195864093347,379.1946347717679" fill="none" stroke="#17649b" stroke-width="2"/>
+<polygon points="959.7804135906653,379.1946347717679 965,390 970.2195864093347,379.1946347717679" fill="#17649b"/>
+<rect x="975" y="313" width="112.66666666666667" height="23" fill="white" stroke="white" stroke-width="0"/>
+<text x="980" y="331" font-family="Arial, sans-serif" font-size="16" fill="#17649b">HTTP / JSON</text>
+<polyline points="1170,213 1385,213" fill="none" stroke="#263b47" stroke-width="2" stroke-dasharray="8 6"/>
+<polyline points="1374.1946347717678,218.21958640933477 1385,213 1374.1946347717678,207.78041359066523" fill="none" stroke="#263b47" stroke-width="2"/>
+<rect x="1230" y="186" width="47.333333333333336" height="23" fill="white" stroke="white" stroke-width="0"/>
+<text x="1235" y="204" font-family="Arial, sans-serif" font-size="16" fill="#263b47">uses</text>
+<polyline points="630,460 630,570" fill="none" stroke="#263b47" stroke-width="2" stroke-dasharray="8 6"/>
+<polyline points="624.7804135906653,559.1946347717678 630,570 635.2195864093347,559.1946347717678" fill="none" stroke="#263b47" stroke-width="2"/>
+<rect x="640" y="516" width="179.33333333333334" height="23" fill="white" stroke="white" stroke-width="0"/>
+<text x="645" y="534" font-family="Arial, sans-serif" font-size="16" fill="#263b47">includes feature routers</text>
+<polyline points="1200,590 1270,590 1270,443 1385,443" fill="none" stroke="#263b47" stroke-width="2" stroke-dasharray="8 6"/>
+<polyline points="1374.1946347717678,448.21958640933474 1385,443 1374.1946347717678,437.78041359066526" fill="none" stroke="#263b47" stroke-width="2"/>
+<rect x="1220" y="409" width="152.66666666666666" height="23" fill="white" stroke="white" stroke-width="0"/>
+<text x="1225" y="427" font-family="Arial, sans-serif" font-size="16" fill="#263b47">validates / Depends</text>
+<polyline points="1200,660 1385,660" fill="none" stroke="#263b47" stroke-width="2" stroke-dasharray="8 6"/>
+<polyline points="1374.1946347717678,665.2195864093347 1385,660 1374.1946347717678,654.7804135906653" fill="none" stroke="#263b47" stroke-width="2"/>
+<rect x="1215" y="633" width="105.33333333333333" height="23" fill="white" stroke="white" stroke-width="0"/>
+<text x="1220" y="651" font-family="Arial, sans-serif" font-size="16" fill="#263b47">auth + config</text>
+<polyline points="1555,481 1555,610" fill="none" stroke="#263b47" stroke-width="2" stroke-dasharray="8 6"/>
+<polyline points="1549.7804135906651,599.1946347717678 1555,610 1560.2195864093349,599.1946347717678" fill="none" stroke="#263b47" stroke-width="2"/>
+<rect x="1565" y="532" width="103.33333333333333" height="23" fill="white" stroke="white" stroke-width="0"/>
+<text x="1570" y="550" font-family="Arial, sans-serif" font-size="16" fill="#263b47">decode JWT</text>
+<polyline points="630,715 630,835" fill="none" stroke="#263b47" stroke-width="2" stroke-dasharray="8 6"/>
+<polyline points="624.7804135906653,824.1946347717678 630,835 635.2195864093347,824.1946347717678" fill="none" stroke="#263b47" stroke-width="2"/>
+<rect x="640" y="768" width="187.33333333333334" height="23" fill="white" stroke="white" stroke-width="0"/>
+<text x="645" y="786" font-family="Arial, sans-serif" font-size="16" fill="#263b47">calls application services</text>
+<polyline points="1010,875 1010,860 240,860 240,875" fill="none" stroke="#263b47" stroke-width="2" stroke-dasharray="8 6"/>
+<polyline points="234.78041359066523,864.1946347717678 240,875 245.21958640933477,864.1946347717678" fill="none" stroke="#263b47" stroke-width="2"/>
+<polyline points="850,913 800,913" fill="none" stroke="#263b47" stroke-width="2" stroke-dasharray="8 6"/>
+<polyline points="810.8053652282322,907.7804135906653 800,913 810.8053652282322,918.2195864093347" fill="none" stroke="#263b47" stroke-width="2"/>
+<polyline points="240,951 240,1390" fill="none" stroke="#263b47" stroke-width="2" stroke-dasharray="8 6"/>
+<polyline points="234.78041359066523,1379.1946347717678 240,1390 245.21958640933477,1379.1946347717678" fill="none" stroke="#263b47" stroke-width="2"/>
+<rect x="245" y="1247" width="68.66666666666666" height="23" fill="white" stroke="white" stroke-width="0"/>
+<text x="250" y="1265" font-family="Arial, sans-serif" font-size="16" fill="#263b47">persists</text>
+<polyline points="40,650 20,650 20,1428 70,1428" fill="none" stroke="#263b47" stroke-width="2" stroke-dasharray="8 6"/>
+<polyline points="59.19463477176788,1433.2195864093349 70,1428 59.19463477176788,1422.7804135906651" fill="none" stroke="#263b47" stroke-width="2"/>
+<polyline points="700,951 700,1130" fill="none" stroke="#263b47" stroke-width="2" stroke-dasharray="8 6"/>
+<polyline points="694.7804135906653,1119.1946347717678 700,1130 705.2195864093347,1119.1946347717678" fill="none" stroke="#263b47" stroke-width="2"/>
+<rect x="705" y="1028" width="76.0" height="23" fill="white" stroke="white" stroke-width="0"/>
+<text x="710" y="1046" font-family="Arial, sans-serif" font-size="16" fill="#263b47">analyzes</text>
+<polyline points="760,951 760,1010 900,1010 900,1130" fill="none" stroke="#263b47" stroke-width="2" stroke-dasharray="8 6"/>
+<polyline points="894.7804135906653,1119.1946347717678 900,1130 905.2195864093347,1119.1946347717678" fill="none" stroke="#263b47" stroke-width="2"/>
+<rect x="780" y="984" width="121.33333333333333" height="23" fill="white" stroke="white" stroke-width="0"/>
+<text x="785" y="1002" font-family="Arial, sans-serif" font-size="16" fill="#263b47">visual evidence</text>
+<polyline points="1200,690 1245,690 1245,1040 1100,1040 1100,1130" fill="none" stroke="#263b47" stroke-width="2" stroke-dasharray="8 6"/>
+<polyline points="1094.7804135906651,1119.1946347717678 1100,1130 1105.2195864093349,1119.1946347717678" fill="none" stroke="#263b47" stroke-width="2"/>
+<rect x="1085" y="1012" width="116.66666666666667" height="23" fill="white" stroke="white" stroke-width="0"/>
+<text x="1090" y="1030" font-family="Arial, sans-serif" font-size="16" fill="#263b47">extracts inputs</text>
+<polyline points="630,1206 630,1390" fill="none" stroke="#263b47" stroke-width="2" stroke-dasharray="8 6"/>
+<polyline points="624.7804135906653,1379.1946347717678 630,1390 635.2195864093347,1379.1946347717678" fill="none" stroke="#263b47" stroke-width="2"/>
+<rect x="637" y="1285" width="51.333333333333336" height="23" fill="white" stroke="white" stroke-width="0"/>
+<text x="642" y="1303" font-family="Arial, sans-serif" font-size="16" fill="#263b47">loads</text>
+<polyline points="1000,1206 1000,1390" fill="none" stroke="#263b47" stroke-width="2" stroke-dasharray="8 6"/>
+<polyline points="994.7804135906653,1379.1946347717678 1000,1390 1005.2195864093347,1379.1946347717678" fill="none" stroke="#263b47" stroke-width="2"/>
+<rect x="1007" y="1285" width="108.66666666666667" height="23" fill="white" stroke="white" stroke-width="0"/>
+<text x="1012" y="1303" font-family="Arial, sans-serif" font-size="16" fill="#263b47">reads / writes</text>
+<polyline points="460,1168 360,1168 360,1390" fill="none" stroke="#263b47" stroke-width="2" stroke-dasharray="8 6"/>
+<polyline points="354.78041359066526,1379.1946347717678 360,1390 365.21958640933474,1379.1946347717678" fill="none" stroke="#263b47" stroke-width="2"/>
+<rect x="365" y="1262" width="111.33333333333333" height="23" fill="white" stroke="white" stroke-width="0"/>
+<text x="370" y="1280" font-family="Arial, sans-serif" font-size="16" fill="#263b47">keyword rules</text>
+<polyline points="800,1168 815,1168 815,1060 1320,1060 1320,1168 1385,1168" fill="none" stroke="#263b47" stroke-width="2" stroke-dasharray="8 6"/>
+<polyline points="1374.1946347717678,1173.2195864093349 1385,1168 1374.1946347717678,1162.7804135906651" fill="none" stroke="#263b47" stroke-width="2"/>
+<rect x="905" y="1062" width="129.33333333333331" height="23" fill="white" stroke="white" stroke-width="0"/>
+<text x="910" y="1080" font-family="Arial, sans-serif" font-size="16" fill="#263b47">remote adapters</text>
+<polyline points="1170,630 1340,630 1340,1000 1760,1000 1760,1428 1725,1428" fill="none" stroke="#263b47" stroke-width="2" stroke-dasharray="8 6"/>
+<polyline points="1735.8053652282322,1422.7804135906651 1725,1428 1735.8053652282322,1433.2195864093349" fill="none" stroke="#263b47" stroke-width="2"/>
+<rect x="1500" y="972" width="120.66666666666667" height="23" fill="white" stroke="white" stroke-width="0"/>
+<text x="1505" y="990" font-family="Arial, sans-serif" font-size="16" fill="#263b47">runs evaluation</text>
+<text x="40" y="1528" font-family="Arial, sans-serif" font-size="18" fill="#263b47">Dashed open arrow: source depends on target. Blue arrow: runtime HTTP request.</text>
+<text x="40" y="1557" font-family="Arial, sans-serif" font-size="17" fill="#263b47">Layer-level arrows summarize grouped modules; selected dependencies only. JWT uses Depends; CORS is HTTP middleware.</text>
+</svg>

@@ -1,20 +1,20 @@
 <?xml version='1.0' encoding='utf-8'?>
 <mxfile host="app.diagrams.net" type="device" version="26.0.0" compressed="false">
   <diagram id="13-storage" name="13 SFDS DATA STORAGE ALLOCATION">
-    <mxGraphModel dx="1400" dy="1190" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1190" math="0" shadow="0" background="#ffffff">
+    <mxGraphModel dx="1440" dy="1230" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1440" pageHeight="1230" math="0" shadow="0" background="#ffffff">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="text-0" value="SFDS DATA STORAGE ALLOCATION" parent="1" style="shape=text;html=0;whiteSpace=wrap;overflow=visible;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=28;fontStyle=1;fontColor=#18232b;" vertex="1">
-          <mxGeometry as="geometry" x="20" y="10.8" width="545.0" height="39.56" />
+          <mxGeometry as="geometry" x="40" y="30.8" width="545.0" height="39.56" />
         </mxCell>
         <mxCell id="text-1" value="SFDS / Scam Shield AI — Module / Allocation View" parent="1" style="shape=text;html=0;whiteSpace=wrap;overflow=visible;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#46515c;" vertex="1">
-          <mxGeometry as="geometry" x="22" y="49.6" width="430.0" height="24.32" />
+          <mxGeometry as="geometry" x="42" y="69.6" width="430.0" height="24.32" />
         </mxCell>
         <mxCell id="group-2" value="" parent="1" style="rounded=0;arcSize=10;html=0;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;connectable=0;fillColor=white;strokeColor=#394651;strokeWidth=1.4;dashed=0;fontFamily=Arial;fontSize=21;fontStyle=1;fontColor=#18232b;align=left;verticalAlign=top;spacingTop=10;spacingLeft=14;spacingRight=10;" vertex="1" connectable="0">
-          <mxGeometry as="geometry" x="20" y="125" width="670" height="995" />
+          <mxGeometry as="geometry" x="40" y="145" width="670" height="995" />
         </mxCell>
-        <mxCell id="group-2-tab" value="SQLAlchemy Database — configured engine" parent="group-2" style="html=0;rounded=0;fillColor=white;strokeColor=#394651;strokeWidth=1.3;fontFamily=Arial;fontSize=17;fontStyle=1;align=left;spacingLeft=10;" vertex="1">
+        <mxCell id="group-2-tab" value="SQLAlchemy Database — configured engine" parent="group-2" style="html=0;rounded=0;fillColor=white;strokeColor=#394651;strokeWidth=1.3;fontFamily=Arial;fontSize=17;fontStyle=1;fontColor=#18232b;align=left;spacingLeft=10;" vertex="1">
           <mxGeometry as="geometry" x="0" y="-21" width="410" height="21" />
         </mxCell>
         <mxCell id="node-users" value="users / user_profiles / auth_identities&#10;Account identity + profile" parent="group-2" style="rounded=0;arcSize=16;html=0;whiteSpace=wrap;fillColor=white;strokeColor=#303b42;strokeWidth=1.8;dashed=0;fontFamily=Arial;fontSize=24;fontColor=#18232b;align=center;verticalAlign=middle;spacing=4;" vertex="1">
@@ -103,26 +103,26 @@
         </mxCell>
         <mxCell id="edge-32" value="" parent="1" edge="1" source="node-users" target="node-scans" style="html=0;rounded=0;edgeStyle=none;endArrow=classic;endFill=1;endSize=8;strokeColor=#263b47;strokeWidth=2.2;dashed=0;dashPattern=8 6;fontFamily=Arial;fontSize=17;fontColor=#263b47;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;">
           <mxGeometry as="geometry" relative="1">
-            <mxPoint as="sourcePoint" x="355.0" y="257" />
-            <mxPoint as="targetPoint" x="355.0" y="297" />
+            <mxPoint as="sourcePoint" x="375.0" y="277" />
+            <mxPoint as="targetPoint" x="375.0" y="317" />
           </mxGeometry>
         </mxCell>
         <mxCell id="edge-33" value="" parent="1" edge="1" source="node-scans" target="node-feedback" style="html=0;rounded=0;edgeStyle=none;endArrow=classic;endFill=1;endSize=8;strokeColor=#263b47;strokeWidth=2.2;dashed=0;dashPattern=8 6;fontFamily=Arial;fontSize=17;fontColor=#263b47;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;">
           <mxGeometry as="geometry" relative="1">
-            <mxPoint as="sourcePoint" x="355.0" y="389" />
-            <mxPoint as="targetPoint" x="355.0" y="429" />
+            <mxPoint as="sourcePoint" x="375.0" y="409" />
+            <mxPoint as="targetPoint" x="375.0" y="449" />
           </mxGeometry>
         </mxCell>
         <mxCell id="edge-34" value="" parent="1" edge="1" source="node-org" target="node-cases" style="html=0;rounded=0;edgeStyle=none;endArrow=classic;endFill=1;endSize=8;strokeColor=#263b47;strokeWidth=2.2;dashed=0;dashPattern=8 6;fontFamily=Arial;fontSize=17;fontColor=#263b47;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;">
           <mxGeometry as="geometry" relative="1">
-            <mxPoint as="sourcePoint" x="355.0" y="653" />
-            <mxPoint as="targetPoint" x="355.0" y="693" />
+            <mxPoint as="sourcePoint" x="375.0" y="673" />
+            <mxPoint as="targetPoint" x="375.0" y="713" />
           </mxGeometry>
         </mxCell>
         <mxCell id="group-35" value="" parent="1" style="rounded=0;arcSize=10;html=0;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;connectable=0;fillColor=white;strokeColor=#394651;strokeWidth=1.4;dashed=0;fontFamily=Arial;fontSize=21;fontStyle=1;fontColor=#18232b;align=left;verticalAlign=top;spacingTop=10;spacingLeft=14;spacingRight=10;" vertex="1" connectable="0">
-          <mxGeometry as="geometry" x="750" y="125" width="625" height="350" />
+          <mxGeometry as="geometry" x="770" y="145" width="625" height="350" />
         </mxCell>
-        <mxCell id="group-35-tab" value="Application Filesystem" parent="group-35" style="html=0;rounded=0;fillColor=white;strokeColor=#394651;strokeWidth=1.3;fontFamily=Arial;fontSize=17;fontStyle=1;align=left;spacingLeft=10;" vertex="1">
+        <mxCell id="group-35-tab" value="Application Filesystem" parent="group-35" style="html=0;rounded=0;fillColor=white;strokeColor=#394651;strokeWidth=1.3;fontFamily=Arial;fontSize=17;fontStyle=1;fontColor=#18232b;align=left;spacingLeft=10;" vertex="1">
           <mxGeometry as="geometry" x="0" y="-21" width="240" height="21" />
         </mxCell>
         <mxCell id="node-models" value="models/ + tessdata/&#10;Image / URL / text / speech model assets&#10;Tesseract language data" parent="group-35" style="rounded=0;arcSize=16;html=0;whiteSpace=wrap;fillColor=white;strokeColor=#303b42;strokeWidth=1.8;dashed=0;fontFamily=Arial;fontSize=23;fontColor=#18232b;align=center;verticalAlign=middle;spacing=4;" vertex="1">
@@ -150,9 +150,9 @@
           <mxGeometry as="geometry" x="539" y="18" width="7" height="4" />
         </mxCell>
         <mxCell id="group-45" value="" parent="1" style="rounded=0;arcSize=10;html=0;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;connectable=0;fillColor=white;strokeColor=#394651;strokeWidth=1.4;dashed=0;fontFamily=Arial;fontSize=21;fontStyle=1;fontColor=#18232b;align=left;verticalAlign=top;spacingTop=10;spacingLeft=14;spacingRight=10;" vertex="1" connectable="0">
-          <mxGeometry as="geometry" x="750" y="555" width="625" height="220" />
+          <mxGeometry as="geometry" x="770" y="575" width="625" height="220" />
         </mxCell>
-        <mxCell id="group-45-tab" value="Browser Storage" parent="group-45" style="html=0;rounded=0;fillColor=white;strokeColor=#394651;strokeWidth=1.3;fontFamily=Arial;fontSize=17;fontStyle=1;align=left;spacingLeft=10;" vertex="1">
+        <mxCell id="group-45-tab" value="Browser Storage" parent="group-45" style="html=0;rounded=0;fillColor=white;strokeColor=#394651;strokeWidth=1.3;fontFamily=Arial;fontSize=17;fontStyle=1;fontColor=#18232b;align=left;spacingLeft=10;" vertex="1">
           <mxGeometry as="geometry" x="0" y="-21" width="170" height="21" />
         </mxCell>
         <mxCell id="node-guest" value="localStorage → session fallback&#10;Guest history / preferences / client token&#10;Not a synchronized account database" parent="group-45" style="rounded=0;arcSize=16;html=0;whiteSpace=wrap;fillColor=white;strokeColor=#303b42;strokeWidth=1.8;dashed=0;fontFamily=Arial;fontSize=23;fontColor=#18232b;align=center;verticalAlign=middle;spacing=4;" vertex="1">
@@ -168,9 +168,9 @@
           <mxGeometry as="geometry" x="539" y="18" width="7" height="4" />
         </mxCell>
         <mxCell id="group-51" value="" parent="1" style="rounded=0;arcSize=10;html=0;whiteSpace=wrap;container=1;collapsible=0;recursiveResize=0;connectable=0;fillColor=white;strokeColor=#394651;strokeWidth=1.4;dashed=0;fontFamily=Arial;fontSize=21;fontStyle=1;fontColor=#18232b;align=left;verticalAlign=top;spacingTop=10;spacingLeft=14;spacingRight=10;" vertex="1" connectable="0">
-          <mxGeometry as="geometry" x="750" y="855" width="625" height="265" />
+          <mxGeometry as="geometry" x="770" y="875" width="625" height="265" />
         </mxCell>
-        <mxCell id="group-51-tab" value="Process Memory" parent="group-51" style="html=0;rounded=0;fillColor=white;strokeColor=#394651;strokeWidth=1.3;fontFamily=Arial;fontSize=17;fontStyle=1;align=left;spacingLeft=10;" vertex="1">
+        <mxCell id="group-51-tab" value="Process Memory" parent="group-51" style="html=0;rounded=0;fillColor=white;strokeColor=#394651;strokeWidth=1.3;fontFamily=Arial;fontSize=17;fontStyle=1;fontColor=#18232b;align=left;spacingLeft=10;" vertex="1">
           <mxGeometry as="geometry" x="0" y="-21" width="160" height="21" />
         </mxCell>
         <mxCell id="node-jobs" value="_jobs dictionary + executor state&#10;Queued / processing / completed / failed&#10;TTL 1800 sec; max 20 completed jobs&#10;Restart loses state; raw media not retained" parent="group-51" style="rounded=0;arcSize=16;html=0;whiteSpace=wrap;fillColor=white;strokeColor=#303b42;strokeWidth=1.8;dashed=0;fontFamily=Arial;fontSize=23;fontColor=#18232b;align=center;verticalAlign=middle;spacing=4;" vertex="1">
@@ -187,13 +187,13 @@
         </mxCell>
         <mxCell id="edge-57" value="image/report URL" parent="1" edge="1" source="node-scans" target="node-uploads" style="html=0;rounded=0;edgeStyle=none;endArrow=classic;endFill=1;endSize=8;strokeColor=#263b47;strokeWidth=2.2;dashed=0;dashPattern=8 6;fontFamily=Arial;fontSize=17;fontColor=#263b47;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;">
           <mxGeometry as="geometry" relative="1">
-            <mxPoint as="sourcePoint" x="660" y="343.0" />
-            <mxPoint as="targetPoint" x="780" y="370.0" />
+            <mxPoint as="sourcePoint" x="680" y="363.0" />
+            <mxPoint as="targetPoint" x="800" y="390.0" />
             <mxPoint as="offset" x="-7.0" y="2.5500000000000007" />
           </mxGeometry>
         </mxCell>
         <mxCell id="node-apiresponse" value="Scan API result — guest response" parent="1" style="rounded=0;arcSize=16;html=0;whiteSpace=wrap;fillColor=white;strokeColor=#303b42;strokeWidth=1.8;dashed=0;fontFamily=Arial;fontSize=22;fontColor=#18232b;align=center;verticalAlign=middle;spacing=4;" vertex="1">
-          <mxGeometry as="geometry" x="810" y="492" width="500" height="48" />
+          <mxGeometry as="geometry" x="830" y="512" width="500" height="48" />
         </mxCell>
         <mxCell id="node-apiresponse-glyph" value="" parent="node-apiresponse" style="rounded=0;fillColor=white;strokeColor=#394651;strokeWidth=1;connectable=0;movable=0;resizable=0;" vertex="1">
           <mxGeometry as="geometry" x="478" y="7" width="14" height="18" />
@@ -206,24 +206,24 @@
         </mxCell>
         <mxCell id="edge-62" value="client-side save" parent="1" edge="1" source="node-apiresponse" target="node-guest" style="html=0;rounded=0;edgeStyle=none;endArrow=classic;endFill=1;endSize=8;strokeColor=#263b47;strokeWidth=2.2;dashed=0;dashPattern=8 6;fontFamily=Arial;fontSize=17;fontColor=#263b47;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;">
           <mxGeometry as="geometry" relative="1">
-            <mxPoint as="sourcePoint" x="1060.0" y="540" />
-            <mxPoint as="targetPoint" x="1062.5" y="605" />
+            <mxPoint as="sourcePoint" x="1080.0" y="560" />
+            <mxPoint as="targetPoint" x="1082.5" y="625" />
             <mxPoint as="offset" x="148.75" y="1.5500000000000007" />
           </mxGeometry>
         </mxCell>
         <mxCell id="edge-63" value="account result on completion" parent="1" edge="1" source="node-jobs" target="node-scans" style="html=0;rounded=0;edgeStyle=none;endArrow=classic;endFill=1;endSize=8;strokeColor=#263b47;strokeWidth=2.2;dashed=0;dashPattern=8 6;fontFamily=Arial;fontSize=17;fontColor=#263b47;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;">
           <mxGeometry as="geometry" relative="1">
-            <mxPoint as="sourcePoint" x="780" y="980.0" />
-            <mxPoint as="targetPoint" x="660" y="343.0" />
+            <mxPoint as="sourcePoint" x="800" y="1000.0" />
+            <mxPoint as="targetPoint" x="680" y="363.0" />
             <Array as="points">
-              <mxPoint x="712" y="980" />
-              <mxPoint x="712" y="343" />
+              <mxPoint x="732" y="1000" />
+              <mxPoint x="732" y="363" />
             </Array>
             <mxPoint as="offset" x="208.0" y="149.55" />
           </mxGeometry>
         </mxCell>
         <mxCell id="text-64" value="Tables and stores have different lifetimes. Backup of the database alone does not restore upload files or active media jobs." parent="1" style="shape=text;html=0;whiteSpace=wrap;overflow=visible;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=20;fontStyle=0;fontColor=#18232b;" vertex="1">
-          <mxGeometry as="geometry" x="25" y="1144.0" width="1232.0" height="29.4" />
+          <mxGeometry as="geometry" x="45" y="1164.0" width="1232.0" height="29.4" />
         </mxCell>
       </root>
     </mxGraphModel>

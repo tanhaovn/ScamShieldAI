@@ -8,6 +8,48 @@ import pytest
 from scripts import run_online
 
 
+def test_ngrok_returns_only_started_https_endpoint():
+    lines = queue.Queue()
+    lines.put('{"msg":"help", "url":"https://dashboard.ngrok.com"}\n')
+    lines.put('{"msg":"started tunnel", "url":"https://demo.ngrok-free.app"}\n')
+    assert run_online.wait_for_ngrok(Mock(), lines) == 'https://demo.ngrok-free.app'
+
+
+def test_ngrok_auth_failure_explains_setup_without_opening_dashboard_as_endpoint():
+    lines = queue.Queue()
+    lines.put('not json\n')
+    lines.put('{"msg":"authentication failed", "url":"https://dashboard.ngrok.com"}\n')
+    lines.put(None)
+    with pytest.raises(RuntimeError, match='NGROK_AUTHTOKEN'):
+        run_online.wait_for_ngrok(Mock(), lines)
+
+
+def test_ngrok_startup_uses_account_domain_and_ignores_cloudflare_cooldown(tmp_path, monkeypatch):
+    monkeypatch.setattr(run_online, 'ROOT', tmp_path)
+    monkeypatch.setenv('NGROK_DOMAIN', 'demo.ngrok-free.app')
+    (tmp_path / 'ngrok.exe').write_text('placeholder')
+    backend, tunnel = Mock(), Mock()
+    backend.poll.return_value = tunnel.poll.return_value = None
+    with patch.object(run_online, 'load_dotenv'), patch.object(run_online, 'build_frontend'), \
+         patch.object(run_online, 'choose_backend_port', return_value=8123), \
+         patch.object(run_online, 'wait_for_backend'), \
+         patch.object(run_online, 'wait_for_ngrok', return_value='https://demo.ngrok-free.app'), \
+         patch.object(run_online, 'cooldown_remaining') as cooldown, \
+         patch.object(run_online.subprocess, 'Popen', side_effect=[backend, tunnel]) as spawn, \
+         patch.object(run_online.threading, 'Thread'), \
+         patch.object(run_online, 'stop_process') as stop, \
+         patch.object(run_online.webbrowser, 'open') as browser, \
+         patch.object(run_online.time, 'sleep', side_effect=KeyboardInterrupt):
+        assert run_online.main(['--provider', 'ngrok']) == 0
+        command = spawn.call_args.args[0]
+        assert command[1:3] == ['http', 'http://127.0.0.1:8123']
+        assert command[-2:] == ['--url', 'https://demo.ngrok-free.app']
+        cooldown.assert_not_called()
+        browser.assert_called_once_with('https://demo.ngrok-free.app')
+        stop.assert_any_call(backend)
+        stop.assert_any_call(tunnel)
+
+
 def test_online_uses_an_available_port_when_another_backend_is_running():
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as occupied:
         occupied.bind(('127.0.0.1', 0))
@@ -52,6 +94,24 @@ def test_provisioning_429_is_reported_as_rate_limit_immediately():
     lines.put(None)
     with pytest.raises(run_online.TunnelRateLimited, match='HTTP 429'):
         run_online.wait_for_tunnel(Mock(), lines)
+
+
+@pytest.mark.parametrize('status', [500, 502, 503, 504])
+def test_provisioning_server_error_is_retryable(status):
+    lines = queue.Queue()
+    lines.put(f'quick tunnel provisioning failed with status {status}: [10000] Tunnelstore request failed\n')
+    lines.put(None)
+    with pytest.raises(run_online.TunnelProvisioningUnavailable, match=f'HTTP {status}'):
+        run_online.wait_for_tunnel(Mock(), lines)
+
+
+def test_provisioning_auth_error_is_not_retryable():
+    lines = queue.Queue()
+    lines.put('quick tunnel provisioning failed with status 403: Forbidden\n')
+    lines.put(None)
+    with pytest.raises(RuntimeError) as error:
+        run_online.wait_for_tunnel(Mock(), lines)
+    assert not isinstance(error.value, run_online.TunnelProvisioningUnavailable)
 
 
 def test_rate_limit_cooldown_expires_without_restarting_the_clock(tmp_path):
@@ -107,7 +167,11 @@ def test_backend_exit_fails_before_opening_a_tunnel():
     health.assert_not_called()
 
 
-def test_rate_limit_retries_and_opens_only_the_cloudflare_url(tmp_path, monkeypatch, capsys):
+@pytest.mark.parametrize('error', [
+    run_online.TunnelRateLimited('HTTP 429'),
+    run_online.TunnelProvisioningUnavailable('HTTP 503'),
+])
+def test_rate_limit_retries_and_opens_only_the_cloudflare_url(tmp_path, monkeypatch, capsys, error):
     monkeypatch.setattr(run_online, 'ROOT', tmp_path)
     monkeypatch.setattr(run_online, 'COOLDOWN_FILE', tmp_path / 'cooldown.json')
     (tmp_path / 'cloudflared.exe').write_text('test placeholder', encoding='utf-8')
@@ -118,7 +182,7 @@ def test_rate_limit_retries_and_opens_only_the_cloudflare_url(tmp_path, monkeypa
          patch.object(run_online, 'choose_backend_port', return_value=8123), \
          patch.object(run_online, 'wait_for_backend'), \
          patch.object(run_online, 'cooldown_remaining', return_value=0), \
-         patch.object(run_online, 'wait_for_tunnel', side_effect=[run_online.TunnelRateLimited('HTTP 429'), url]), \
+         patch.object(run_online, 'wait_for_tunnel', side_effect=[error, url]), \
          patch.object(run_online.subprocess, 'Popen', side_effect=[backend, rejected_tunnel, working_tunnel]) as spawn, \
          patch.object(run_online.threading, 'Thread'), \
          patch.object(run_online, 'stop_process') as stop, \

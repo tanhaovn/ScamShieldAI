@@ -1,0 +1,10 @@
+{
+  "email": "codex-delete-test-3fdb142e3384@example.test",
+  "user_id": 12,
+  "registration_http": 201,
+  "delete_http": 200,
+  "remaining_accounts": 0,
+  "old_session_http": 401,
+  "login_after_deletion_http": 401,
+  "public_delete_route_available": true
+}

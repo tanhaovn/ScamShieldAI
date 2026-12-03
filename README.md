@@ -147,17 +147,30 @@ Server chạy tại `http://localhost:8000`. Xem docs tự động (Swagger UI) 
 
 Nhấp đúp `START_ONLINE.bat` hoặc chạy `.\START_ONLINE.bat` trong PowerShell.
 Script build giao diện,
-chờ backend sẵn sàng, rồi tạo link HTTPS bằng Cloudflare. Giữ cửa sổ mở để duy trì
+chờ backend sẵn sàng, rồi tạo link HTTPS cố định bằng ngrok. Giữ cửa sổ mở để duy trì
 link; nhấn Ctrl+C để dừng.
 
+Thiết lập lần đầu: tải ngrok Windows từ https://ngrok.com/download và đặt
+`ngrok.exe` tại thư mục dự án (hoặc cài vào PATH). Đăng nhập tài khoản ngrok Free,
+lấy authtoken tại https://dashboard.ngrok.com/get-started/your-authtoken và lưu
+`NGROK_AUTHTOKEN=...` trong `.env` riêng. Không gửi token lên chat hoặc commit token.
+Ngrok tự chọn dev domain cố định của tài khoản; có thể đặt `NGROK_DOMAIN` trong
+`.env` bằng domain được cấp tại https://dashboard.ngrok.com/domains.
+Máy phải bật, có Internet và giữ cửa sổ chạy. Gói Free giới hạn 1 GB dữ liệu ra
+và 20.000 HTTP request/tháng; trình duyệt có thể hiện trang Visit Site của ngrok.
+
 Nếu khởi động lỗi, xem thông báo trong cửa sổ và hai file
-`runtime/online-backend.log`, `runtime/online-cloudflared.log`.
+`runtime/online-backend.log`, `runtime/online-ngrok.log`.
+
+Để chạy chế độ Cloudflare Quick Tunnel cũ, dùng
+`.\START_ONLINE.bat --provider cloudflare` (cần `cloudflared.exe`); chế độ này
+dùng log `runtime/online-cloudflared.log` và link thay đổi mỗi lần chạy.
 Nếu báo `lookup api.trycloudflare.com: no such host`, kiểm tra kết nối và DNS.
 
-Nếu Cloudflare trả `429 ... Tunnelstore request failed` lúc cấp link, script sẽ
+Nếu Cloudflare trả `429 ... Tunnelstore request failed` hoặc lỗi `5xx` lúc cấp link, script sẽ
 chờ và tự động xin lại link Cloudflare, không mở localhost hay chuyển sang local.
 Script lưu khoảng nghỉ 5 phút tại `runtime/cloudflare-cooldown.json` để tránh
-xin link liên tục; đây không phải cam kết Cloudflare sẽ hết giới hạn sau 5 phút.
+xin link liên tục; đây không phải cam kết Cloudflare sẽ phục hồi sau 5 phút.
 Giữ cửa sổ mở để script tự thử lại, nhấn Ctrl+C để dừng. Trình duyệt chỉ mở
 khi có link HTTPS Cloudflare. Quick Tunnel là link thử nghiệm; dùng Cloudflare Tunnel
 có tài khoản và tên miền cố định nếu cần vận hành ổn định.
